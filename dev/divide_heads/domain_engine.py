@@ -22,7 +22,7 @@ import sys
 import numpy as np
 from scipy.ndimage import gaussian_filter
 from rivernetworkx import dreich as D
-from rivernetworkx.dreich import _find_farthest_upslope, _build_channel_chi
+from rivernetworkx.dreich import _find_farthest_upslope, _build_channel_chi, _calculate_channel_head, _reg32
 
 
 def derive(dem, nodata, cellsize, sigma=1.5):
@@ -94,6 +94,74 @@ def profile_through(E, node, down_to=3e5, win=15.0):
             slope[i] = abs(np.linalg.lstsq(A, elev[sel], rcond=None)[0][0])
     curv = E['curv'][nsq]
     return dict(node=nsq, dist=dist, elev=elev, area=area, slope=slope, curv=curv, chi=chi)
+
+
+def _uppermost_convergence(curv, hi, k=8, frac=0.6):
+    """Uppermost sustained convex(-)->concave(+) onset above index `hi` = valley head
+    (x-z/curvature lens). Returns a profile index."""
+    n = len(curv); hi = min(hi, n)
+    cs = np.convolve(curv, np.ones(7) / 7, mode='same')
+    for i in range(2, max(3, hi)):
+        j = min(hi, i + k)
+        if cs[i] > 0 and np.mean(cs[i:j] > 0) >= frac:
+            return i
+    return max(1, hi // 3)
+
+
+def _sa_rollover(area, slope, hi):
+    """S-A rollover (peak of smoothed slope) above index `hi`; the hillslope->colluvial
+    onset in the S-A lens. Returns (index, peakedness 0..1). Ill-defined (flat) at high
+    E* -> low peakedness."""
+    hi = min(hi, len(area))
+    s = np.array([np.nanmean(slope[max(0, i - 3):i + 4]) for i in range(hi)])
+    if hi < 6 or not np.any(np.isfinite(s)):
+        return max(1, hi // 3), 0.0
+    i = int(np.nanargmax(s))
+    lo, pk = np.nanmin(s), s[i]
+    return i, float((pk - lo) / (pk + 1e-9))               # relative prominence of the peak
+
+
+def segment(E, profile, min_segment_length=10):
+    """Segment one valley profile into hillslope | colluvial | fluvial.
+      channel head (colluvial->fluvial) = DrEICH chi-z break (validated fluvial onset)
+      valley head  (hillslope->colluvial) = uppermost curvature convergence, x-check S-A
+    Always emits both, with a confidence (fluvial-segment linearity + lens agreement)."""
+    nsq = np.asarray(profile['node']); chi = np.asarray(profile['chi'])
+    elev = np.asarray(profile['elev']); area = np.asarray(profile['area'])
+    curv = np.asarray(profile['curv']); slope = np.asarray(profile['slope'])
+    n = len(nsq)
+    ch_node = int(_calculate_channel_head(list(nsq), chi, elev, min_segment_length))
+    ch_i = int(np.where(nsq == ch_node)[0][0])
+    fluv_r2 = float(_reg32(chi[ch_i:], elev[ch_i:])[0]) if n - ch_i >= 3 else float('nan')  # chi-z linearity (tautological)
+    # MEANINGFUL channel-head confidence: is the EXTENDED trunk below the head actually
+    # fluvial in S-A (theta~0.45), or still flat debris-flow to large area (theta~0)?
+    # Measured on the real downstream reach (head -> ~3e5 m2), not the bounded segment.
+    # Separates topographic (Ohio) from hydrologic (steep CA, debris-flow) heads.
+    pxa = E['pxa']; recv = E['recv']; nconE = E['ncon']; slopeE = E['slope']
+    cur = ch_node; ea, es = [], []
+    while nconE[cur] * pxa < 3e5:
+        ea.append(nconE[cur] * pxa); es.append(slopeE[cur])
+        nx = int(recv[cur])
+        if nx == cur:
+            break
+        cur = nx
+    ea, es = np.array(ea, float), np.array(es, float)
+    mE = np.isfinite(es) & (es > 0) & (ea > 0)
+    fluv_theta = (float(-np.polyfit(np.log10(ea[mE]), np.log10(es[mE]), 1)[0])
+                  if mE.sum() >= 8 else float('nan'))
+    ch_conf = float(np.clip(fluv_theta / 0.45, 0, 1)) if np.isfinite(fluv_theta) else float('nan')
+    vh_i = _uppermost_convergence(curv, ch_i)
+    sa_i, sa_peak = _sa_rollover(area, slope, ch_i)
+    # valley-head confidence = agreement (log-area) between curvature & S-A rollover
+    la_v, la_s = np.log10(max(area[vh_i], 1)), np.log10(max(area[sa_i], 1))
+    vh_agree = float(np.exp(-abs(la_v - la_s)))            # 1 = same decade, ->0 as they diverge
+    dom = np.where(np.arange(n) < vh_i, 0, np.where(np.arange(n) < ch_i, 1, 2))  # 0 hill 1 coll 2 fluv
+    return dict(valley_head_i=vh_i, valley_head_area=float(area[vh_i]),
+                channel_head_i=ch_i, channel_head_area=float(area[ch_i]), channel_head_node=ch_node,
+                sa_rollover_area=float(area[sa_i]),
+                fluvial_r2=fluv_r2, fluvial_theta=fluv_theta, channel_head_conf=ch_conf,
+                valley_head_agree=vh_agree, sa_peakedness=sa_peak,
+                colluvial_ratio=float(area[ch_i] / max(area[vh_i], 1e-9)), domain=dom)
 
 
 # --------------------------------------------------------------------------- demo
