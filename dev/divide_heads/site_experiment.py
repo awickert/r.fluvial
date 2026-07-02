@@ -25,6 +25,9 @@ SITES = {
     # Feather River, CA: 15 heads in two clusters split at N~4,394,000 (10 S, 5 N)
     'feather_s': dict(name='Feather River South, CA', flt='/tmp/feather_south/output.tin.tif',
                       key='Feather', nfilter=('<', 4394000.0)),
+    # bare-earth (Zmin, despiked) rebuild of Feather South -- the canopy TIN above is a DSM
+    'feather_s_be': dict(name='Feather River South, CA (bare earth)', flt='/tmp/feather_south_be.tif',
+                         key='Feather', nfilter=('<', 4394000.0)),
     'feather_n': dict(name='Feather River North, CA', flt='/tmp/feather_north/output.tin.tif',
                       key='Feather', nfilter=('>', 4394000.0)),
 }
@@ -82,7 +85,7 @@ def anchor_check_loader():
         print('anchor (head loader): skipped (%s)' % e)
 
 
-def run_site(key, buf=400, hullbuf=50.0):
+def run_site(key, buf=400, hullbuf=50.0, det_kwargs=None):
     cfg = SITES[key]
     z, west, north, res, nd = read_flt(cfg['flt'])
     z = np.where(z == nd, np.nan, z)
@@ -115,7 +118,7 @@ def run_site(key, buf=400, hullbuf=50.0):
     for T_M2 in T_LIST:
         T = max(2, int(round(T_M2 / (res * res))))
         heads = D.extract_channel_heads(dem, nodata=nd, cellsize=float(res),
-                                        valleys='divides', threshold=T)
+                                        valleys='divides', threshold=T, **(det_kwargs or {}))
         hxy = np.array([[X0 + (c + 0.5) * res, Y0 - (r + 0.5) * res] for (r, c) in heads]) \
             if len(heads) else np.empty((0, 2))
         hin = hxy[in_hull(hxy)] if len(hxy) else hxy
