@@ -28,6 +28,11 @@ SITES = {
     # bare-earth (Zmin, despiked) rebuild of Feather South -- the canopy TIN above is a DSM
     'feather_s_be': dict(name='Feather River South, CA (bare earth)', flt='/tmp/feather_south_be.tif',
                          key='Feather', nfilter=('<', 4394000.0)),
+    # GOLD STANDARD: USGS 3DEP 1 m ground-classified bare earth (EPSG:26910), both clusters
+    'feather_s_3dep': dict(name='Feather River South, CA (USGS 3DEP)', flt='/tmp/feather_s_3dep.tif',
+                           key='Feather', nfilter=('<', 4394000.0)),
+    'feather_n_3dep': dict(name='Feather River North, CA (USGS 3DEP)', flt='/tmp/feather_n_3dep.tif',
+                           key='Feather', nfilter=('>', 4394000.0)),
     'feather_n': dict(name='Feather River North, CA', flt='/tmp/feather_north/output.tin.tif',
                       key='Feather', nfilter=('>', 4394000.0)),
 }
