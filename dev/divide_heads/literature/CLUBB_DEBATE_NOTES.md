@@ -170,9 +170,13 @@ for us are #1–#5 above.
 
 ---
 
-## New references to fold into the bibliography
+## References from this exchange (now in [`../BIBLIOGRAPHY.md`](../BIBLIOGRAPHY.md))
 
-Verified from these two papers' reference lists (DOIs as printed):
+Folded into the main bibliography: the GeoNet lineage (Lashermes 2007; Passalacqua
+2010a/2010b/2012; Perona & Malik 1990) has its own section there, as do the
+drainage-density controls (Tucker & Bras 1998; Istanbulluoglu & Bras 2005;
+Oguchi 1997) and the TP/FP/FN metric (Orlandini 2011). Listed here too for a
+self-contained record. DOIs as printed in the two papers' reference lists:
 
 - **Lashermes, B., Foufoula-Georgiou, E., & Dietrich, W. E. (2007). Channel
   network extraction from high resolution topography using wavelets.** *Geophys.
