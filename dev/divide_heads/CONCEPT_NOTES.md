@@ -5,6 +5,39 @@ Newest at top. See [`BIBLIOGRAPHY.md`](BIBLIOGRAPHY.md) for the literature.
 
 ---
 
+## 2026-07-03 (latest) — Does curvature stand in for the transport law? (Andy's question)
+
+Andy's sharp catch: the "empirical order" of the five markers is largely my own
+question rephrased — the ordering is baked into how the detectors are defined, and it
+does NOT establish *process domains*. Process domains = transport MECHANISM, which only
+the S-A exponent θ and chi-z linearity measure; xz/lapc/tcurv are geometry. So I ran
+the real test (`process_domains.py`): define domains by θ, then ask if the clean
+curvature markers coincide with the physical boundaries. Full write-up:
+[`results/PROCESS_DOMAINS.md`](results/PROCESS_DOMAINS.md).
+
+**(1) Do we see the domains?** Hillslope (θ<0) — yes, everywhere. Clean *colluvial*
+flat reach (θ≈0-0.2) — no, never distinct. Fluvial (θ≈0.4-0.5) — only at gentle Ohio
+(MBR 0.45, Indian 0.39). **Feather θ_fluv 0.09-0.23 = still debris-flow/colluvial**:
+at steep Feather there is NO clean fluvial reach at first-order scale → the physical
+reason meter-precision channel heads were never findable there. Regime story: Ohio =
+hillslope→fluvial (colluvial squeezed); Feather = hillslope→colluvial (fluvial not yet
+reached).
+
+**(2) Do curvature markers stand in?** xz/lapc: **NO** — 1.3-2.6 decades above the
+S-A valley head, ρ≈0 (they mark the *hollow*, not a transport boundary; drop the
+"valley head" label for them). **tcurv: PARTIALLY YES — the find.** It coincides with
+the S-A valley head (hillslope→colluvial) in the median at ALL four sites (offset
+≈0: +0.03/−0.03/+0.11/+0.03 dec) with moderate per-valley ρ=0.32-0.50 (the strongest
+in the table). So the clean/reproducible tcurv IS a usable proxy for the noisy but
+physical S-A valley head — the "clean stands in for noisy" win, for the valley head
+(not the channel head; no marker proxies B2). Caveat: B1 is itself noisy, so ρ~0.4 is
+a LOWER bound on true tracking; the offset≈0 coincidence is the trustworthy part.
+
+**Net reframe:** tcurv = operational valley head; label the reach below it fluvial vs
+colluvial by its θ (regime-dependent), don't assume a universal colluvial band.
+
+---
+
 ## 2026-07-03 (later) — Built & ran #3 and #4; the valley head is a *zone*
 
 Built the two tests Andy green-lit (`internal_validation.py` #3,
