@@ -1,0 +1,143 @@
+# Annotated bibliography — channel heads, process domains, valley structure
+
+The literature this channel-head / process-domain work rests on. Each entry: the
+core idea, and **why it matters to us** (which finding, script, or decision it
+grounds). Citations verified against journal/ADS records where noted; a few page
+ranges for very well-known papers are from memory (flagged).
+
+---
+
+## Channel initiation & channel heads
+
+**Montgomery, D. R., & Dietrich, W. E. (1988). Where do channels begin?**
+*Nature*, 336, 232–234.
+The founding statement of the problem. Source (drainage) area above the channel head
+*decreases* with increasing valley gradient — i.e. channel initiation follows an
+**area–slope threshold**, not a fixed area. → Grounds our whole "area sets the scale,
+slope modulates it" framing and the S-A lens.
+
+**Montgomery, D. R., & Dietrich, W. E. (1989). Source areas, drainage density, and
+channel initiation.** *Water Resources Research*, 25(8), 1907–1918.
+Links the channel-head threshold to drainage density and landscape dissection.
+
+**Montgomery, D. R., & Dietrich, W. E. (1992). Channel initiation and the problem of
+landscape scale.** *Science*, 255, 826–830.
+The channelization threshold sets a **finite scale** to the landscape: it marks the
+border between smooth, undissected hillslopes and the valleys they drain. → This is
+the intellectual root of treating the **valley head** (hillslope→valley border) as
+the structural feature — central to our "map the structure, not the ephemeral head"
+pivot (see [`CONCEPT_NOTES.md`](CONCEPT_NOTES.md)).
+
+**Montgomery, D. R., & Foufoula-Georgiou, E. (1993). Channel network source
+representation using digital elevation models.** *Water Resources Research*, 29(12),
+3925–3934.
+The standard **slope–area** approach to extracting channel networks from DEMs; the
+S-A inflection / threshold. → Our S-A lens and the slope–area rollover diagnostic.
+
+**Clubb, F. J., Mudd, S. M., Milodowski, D. T., Hurst, M. D., & Slater, L. J. (2014).
+Objective extraction of channel heads from high-resolution topographic data.**
+*Water Resources Research*, 50(5), 4283–4304. doi:10.1002/2013WR015167.
+The **DrEICH** method (χ-z linearity break to locate the fluvial signature) **and** the
+multi-site field-mapped channel-head dataset (Mid Bailey Run, Indian Creek, Feather
+River, Piedmont) we validate against. Reported DrEICH mean location error: **MBR 3 m,
+Indian 12 m, Feather 34 m, Piedmont −58 m** — i.e. ~10× worse in steep terrain even
+for the purpose-built method. → Our `rivernetworkx.dreich` port; the benchmark heads;
+the accuracy context that reframed our Feather struggle as *intrinsically hard, not
+our failure*.
+
+**Pelletier, J. D. (2013). A robust, two-parameter method for the extraction of
+drainage networks from high-resolution DEMs.** *Water Resources Research*, 49(1),
+75–89. doi:10.1029/2012WR012452.
+Tangential-**curvature**–based network extraction. In Clubb's comparison it was the
+*best* at Feather (−11 m). → Motivates our curvature lens; a fuller connected-component
+curvature method (vs our per-node threshold) is the likely Feather lever.
+
+**Passalacqua, P., et al. (2015). Comment on "Objective extraction of channel heads…"**
+*Water Resources Research* (with Clubb et al. reply).
+The published debate over channel-head definition/extraction. → Evidence that the
+*definition* of a channel head is genuinely contested — supports our skepticism of
+meter-precision validation against any single mapped set.
+
+---
+
+## Process domains & the colluvial/debris-flow reach
+
+**Stock, J. D., & Dietrich, W. E. (2003). Valley incision by debris flows: Evidence of
+a topographic signature.** *Water Resources Research*, 39(4), 1089.
+doi:10.1029/2001WR001057.
+Colluvial/debris-flow valleys have a **distinct slope–area signature** — flatter than
+the fluvial power law, rejoining it at a threshold area downstream. → The exact rule
+behind `test_colluvium_rule.py`; explains why Feather's colluvial reach is long and
+why the "channel head" there sits far downstream / is hard to place topographically.
+
+**Dietrich, W. E., & Dunne, T. (1978). Sediment budget for a small catchment in
+mountainous terrain.** *Zeitschrift für Geomorphologie*, Suppl. 29, 191–206.
+The **colluvial hollow cycle**: unchanneled valleys (hollows) fill with colluvium and
+are episodically evacuated by landslides/debris flows. → The physical basis for the
+**colluvial domain** and — crucially — for the **channel head being temporally
+mobile/ephemeral** (it advances and retreats over the fill–evacuation cycle). Anchors
+our argument that the *valley* is structural while the *channel head* is a fluctuating
+process boundary.
+
+---
+
+## Hillslope sediment transport & threshold hillslopes
+
+**Roering, J. J., Kirchner, J. W., & Dietrich, W. E. (1999). Evidence for nonlinear,
+diffusive sediment transport on hillslopes and implications for landscape
+morphology.** *Water Resources Research*, 35(3), 853–870. doi:10.1029/1998WR900090.
+(NB — **Kirchner**, not Kirkby.) Nonlinear/threshold hillslope flux: slope asymptotes
+to a critical gradient S_c; dS/dx *decreases* as slope rises. → The physics behind our
+**threshold-hillslope continuum** (`hillslope_continuum.py`): why gentle Ohio shows a
+rising S-A limb and steep Feather a flat S_c plateau.
+
+**Roering, J. J., Perron, J. T., & Kirchner, J. W. (2007). Functional relationships
+between denudation and hillslope form and relief.** *Earth and Planetary Science
+Letters*, 264(1–2), 245–258.
+Nondimensional erosion rate **E\*** and relief R\*; hilltop curvature ∝ erosion rate.
+→ Our E\* = |C_HT|·L_H/S_c formulation and the (later corrected) Feather-vs-MBR
+curvature contrast.
+
+**Hurst, M. D., Mudd, S. M., Walcott, R., Hurst, ... (2012). Using hilltop curvature
+to derive the spatial distribution of erosion rates.** *Journal of Geophysical
+Research: Earth Surface*, 117, F02017. *(page/vol from memory — confirm.)*
+Operationalizes hilltop curvature → erosion rate. → Supports reading C_HT as a
+regime/erosion proxy (channel-free), and the "estimate, don't assume" principle.
+
+---
+
+## χ / integral river-profile analysis
+
+**Perron, J. T., & Royden, L. (2013). An integral approach to bedrock river profile
+analysis.** *Earth Surface Processes and Landforms*, 38(6), 570–576.
+The **χ transformation** — integrates area along the profile so a steady-state fluvial
+channel plots linearly. → The mathematical basis of the chi-z lens (DrEICH).
+
+**Mudd, S. M., Attal, M., Milodowski, D. T., Grieve, S. W. D., & Valters, D. A. (2014).
+A statistical framework to quantify spatial variation in channel gradients using the
+integral method of channel profile analysis.** *Journal of Geophysical Research: Earth
+Surface*, 119. *(pages from memory — confirm.)*
+Statistical **χ-segmentation** of river profiles. → The model for multi-segment
+profile analysis if we break the profile into hillslope/colluvial/fluvial pieces.
+
+---
+
+## Drainage divides & flow routing (methods we implement)
+
+**Scherler, D., & Schwanghart, W. (2020). Drainage divide networks – Part 1:
+Identification and ordering in digital elevation models.** *Earth Surface Dynamics*,
+8(2), 245–259. doi:10.5194/esurf-8-245-2020.
+Extracts and orders **drainage-divide networks** from DEMs (TopoToolbox DIVIDEobj). →
+Reproduced in `rivernetworkx.divides`; the divide network is a core structural
+deliverable (valley boundaries).
+
+**Braun, J., & Willett, S. D. (2013). A very efficient O(n), implicit and parallel
+method to solve the stream power equation governing fluvial incision and landscape
+evolution.** *Geomorphology*, 180–181, 170–179.
+The ordered-stack (donor/receiver) formulation for O(n) flow routing. → The
+`build_svector` stack in our engine; O(catchment) subtree extraction for valleys.
+
+---
+
+*Maintenance: add DOIs and confirm the memory-flagged page ranges (Hurst 2012, Mudd
+2014) before any of this leaves `dev/`. Could be promoted to a repo-level `REFERENCES.md`.*
