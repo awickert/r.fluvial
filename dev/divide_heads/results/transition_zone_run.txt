@@ -1,0 +1,25 @@
+Fri Jul  3 11:02:11 AM CEST 2026
+TRANSITION-ZONE descriptor  (T=5000 m2; markers by increasing area)
+
+mbr             160 val | empirical order:  xz(8) < lapc(38) < sa(1643) < tcurv(1888) < chan(6100)
+                   | order-consistency 0.89 | zone width 2.82 decades of area
+                   | wrote dev/divide_heads/figures/transition_zone_mbr.png
+
+indian           91 val | empirical order:  xz(3) < lapc(12) < tcurv(898) < sa(2599) < chan(4884)
+                   | order-consistency 0.90 | zone width 3.08 decades of area
+                   | wrote dev/divide_heads/figures/transition_zone_indian.png
+
+feather_s       160 val | empirical order:  xz(6) < lapc(46) < sa(2300) < tcurv(2441) < chan(5855)
+                   | order-consistency 0.89 | zone width 2.99 decades of area
+                   | wrote dev/divide_heads/figures/transition_zone_feather_s_3dep.png
+
+feather_n        43 val | empirical order:  xz(11) < lapc(50) < sa(3575) < tcurv(3984) < chan(5579)
+                   | order-consistency 0.87 | zone width 2.91 decades of area
+                   | wrote dev/divide_heads/figures/transition_zone_feather_n_3dep.png
+
+Read: the empirical order is the sequence the five metrics mark (by median
+      area). order-consistency ~1 => that sequence is repeated valley-to-valley
+      (a real, ordered transition zone); ~0.5 => the metrics cross randomly.
+      zone width = decades of drainage area the whole transition spans.
+=== DONE ===
+Fri Jul  3 11:05:26 AM CEST 2026
