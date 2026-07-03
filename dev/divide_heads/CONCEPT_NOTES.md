@@ -5,7 +5,48 @@ Newest at top. See [`BIBLIOGRAPHY.md`](BIBLIOGRAPHY.md) for the literature.
 
 ---
 
-## 2026-07-03 (latest) — Does curvature stand in for the transport law? (Andy's question)
+## 2026-07-03 (evening) — Physical interpretation + two DEFERRED tests
+
+Two conceptual threads from talking through the process-domain result. Both recorded
+here to carry forward; neither run yet.
+
+**(a) Hydrologic "river start" ≠ fluvial channel head.** The geomorphic domains split
+sediment transport into THREE (hillslope | colluvial | fluvial). The HYDROLOGIC
+partition of *water routing speed* is only TWO — unconcentrated hillslope flow (slow)
+vs concentrated channel flow (fast) — split at the **topographic convergence = the
+valley head** (tcurv / S-A rollover), which is the FIRST geomorphic boundary, not the
+fluvial onset. A colluvial/ephemeral valley is hydrologically already a channel. So for
+lumped-reservoir response times, "where the river starts" = the convergence, and using
+the fluvial onset would badly overestimate hillslope length in steep terrain (Feather
+fluvial onset is 2nd–3rd order). Nuance: real hydrologic head is a *band* (perennial
+below, storm-expanded up into hollows); the convergence is its topographic centerline.
+→ **Deferred deliverable:** per site, hillslope length L_H = divide→valley-head flow
+distance, drainage density D_d≈1/(2 L_H), and hillslope response time τ_H≈L_H/v_H —
+the GIUH-style inputs. This is also the channel-end of the L_H in E*=C_HT·L_H/S_c.
+
+**(b) Fluvial onset = a Shields COMPETENCE threshold (Andy).** Above the fluvial onset,
+the bed is coarse blocks delivered by hillslope/debris-flow processes that the small
+(area-limited) discharge cannot entrain — the reach is debris-flow-dominated (θ≈0,
+steep). At the onset, Q (∝A) has grown enough that Shields stress clears critical for
+the supplied grain size and *persistent fluvial transport overtakes episodic debris
+flow*. The fluvial reach is then a **threshold channel** (τ*≈τ*_c): τ_b=ρghS=τ*_c(ρ_s−ρ)gD
+with Q∝A and hydraulic geometry ⇒ **S∝D·A^−θ, θ≈0.4–0.5** — so the θ≈0.45 signature
+emerging IS competence-limited transport beginning (not a coincidence). This PREDICTS
+our regime result: Feather's coarse boulders (large D) push the onset to large area
+(~order 2.5); Ohio's fine sediment → small area (~order 1.6). At steep slopes critical
+Shields itself rises (Lamb, Dietrich & Venditti 2008), reinforcing the steep-terrain
+onset. Refs: Henderson 1966 / Parker 1978 (threshold channel); Phillips & Jerolmack
+2016 *Science*, Pfeiffer et al. 2017 *PNAS* (near-threshold); Stock & Dietrich 2003/2006
+(debris flow); Lamb et al. 2008 (slope-dependent τ*_c).
+→ **Deferred test (Andy: too many params to guess now):** back out the implied
+entrainable grain size D at each onset from τ_b=τ*_c(ρ_s−ρ)gD; predict boulder-scale at
+Feather, cobble/gravel at Ohio. Needs pinned first: formative discharge (recurrence /
+runoff coefficient), hydraulic-geometry + roughness closure (Manning n, width scaling),
+and slope-dependent τ*_c for the steep sites.
+
+---
+
+## 2026-07-03 (transport-law test) — Does curvature stand in for the transport law? (Andy's question)
 
 Andy's sharp catch: the "empirical order" of the five markers is largely my own
 question rephrased — the ordering is baked into how the detectors are defined, and it
