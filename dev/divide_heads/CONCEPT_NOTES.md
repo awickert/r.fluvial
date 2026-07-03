@@ -5,6 +5,44 @@ Newest at top. See [`BIBLIOGRAPHY.md`](BIBLIOGRAPHY.md) for the literature.
 
 ---
 
+## 2026-07-03 (later) — Built & ran #3 and #4; the valley head is a *zone*
+
+Built the two tests Andy green-lit (`internal_validation.py` #3,
+`catchment_containment.py` #4) and ran them unsupervised across all four sites.
+Full numbers + interpretation: [`results/VALIDATION_SUMMARY.md`](results/VALIDATION_SUMMARY.md).
+
+**#3 internal validation — mixed, honest.**
+- **Reproducible: YES** (the defensible win). The curvature valley head moves only
+  **1.4–4 % of valley length** (4–8.5 m) when we re-run the whole pipeline under
+  0.15 m noise + alternate smoothing scales. It's a stable property of the
+  topography, not of the parameters. (Tail exists; 22–49 % of the smallest
+  *sources* don't persist under perturbation — worse at steep/sparse Feather.)
+- **Sharp: only modestly** (head at ~0.64–0.71 curvature-edge percentile vs a
+  ~0.5 null). The convergence is a **gradual rollover**, as threshold-hillslope
+  physics predicts — not a knife-edge.
+- **Concordant: NO — and that's the real finding.** Curvature / S-A / x-z sit
+  **2–3 decades of area** apart. They aren't measuring the same transition:
+  x-z & S-A onset mark the **hollow** (tens of m²); curvature marks where flow
+  starts gathering (~10³ m²). **Complementary, not redundant.** So "cross-lens
+  agreement" was the wrong ask; the honest object is the **transition ZONE** the
+  lenses bracket, with **curvature-convergence as the single reproducible valley
+  head** when one point is needed. → refines the deliverable: carry the zone (and
+  its width), not a fake-crisp point.
+
+**#4 Clubb catchment/divide test — works on Ohio, under-powered at Feather.**
+At T ≈ the field-head area scale, **~90 % of MBR heads map one-to-one into their
+own first-order valley** (Indian ~75 %, denser network); our divides split 75 %
+of near head-pairs. This **validates the divide/catchment delineation** where heads
+are dense. Feather (4–10 sparse, large-area heads): purity/1-to-1 trivially 1.0,
+the only informative metric is containment, which needs T≈10⁴ m² to reach 0.5–0.75
+— Feather's "first-order" is 5–10× the Ohio area scale (→ the per-site
+[[field-free-t-estimator]] problem, not a divide failure).
+
+**Net:** the *structure* claim holds up internally (reproducible valley head,
+one-to-one Ohio catchments); the *single-point valley head* does not — it's a zone.
+
+---
+
 ## 2026-07-03 — The pivot: map structure, not the ephemeral head
 
 **Core reframe (Andy).** A *channel head* is a **threshold crossing** (overland flow
