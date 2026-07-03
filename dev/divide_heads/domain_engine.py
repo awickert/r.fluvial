@@ -36,10 +36,13 @@ def derive(dem, nodata, cellsize, sigma=1.5):
     zs = gaussian_filter(zs, sigma)
     gy, gx = np.gradient(zs, cellsize)
     slope2d = np.sqrt(gx ** 2 + gy ** 2)                                  # tan(theta)
-    lap2d = (np.gradient(np.gradient(zs, cellsize, axis=0), cellsize, axis=0)
-             + np.gradient(np.gradient(zs, cellsize, axis=1), cellsize, axis=1))
+    fxx = np.gradient(gx, cellsize, axis=1); fyy = np.gradient(gy, cellsize, axis=0)
+    fxy = np.gradient(gx, cellsize, axis=0)
+    lap2d = fxx + fyy
+    p = gx ** 2 + gy ** 2                                                  # |grad|^2
+    tcurv2d = (fxx * gy ** 2 - 2 * fxy * gx * gy + fyy * gx ** 2) / (p * np.sqrt(1 + p) + 1e-12)
     return dict(fi=fi, filled=filled, nodata=nodata, res=float(cellsize), pxa=cellsize * cellsize,
-                slope=slope2d[ro, co], curv=lap2d[ro, co],                # per-node (nodata-robust)
+                slope=slope2d[ro, co], curv=lap2d[ro, co], tcurv=tcurv2d[ro, co],  # per-node (nodata-robust)
                 ncon=fi['ncontrib'], recv=fi['recv'], fd=fi['fd'], ro=ro, co=co,
                 delta=fi['delta'], ds=fi['donorstack'])
 
@@ -92,8 +95,8 @@ def profile_through(E, node, down_to=3e5, win=15.0):
         if sel.sum() >= 3:
             A = np.vstack([dist[sel], np.ones(sel.sum())]).T
             slope[i] = abs(np.linalg.lstsq(A, elev[sel], rcond=None)[0][0])
-    curv = E['curv'][nsq]
-    return dict(node=nsq, dist=dist, elev=elev, area=area, slope=slope, curv=curv, chi=chi)
+    curv = E['curv'][nsq]; tcurv = E['tcurv'][nsq]
+    return dict(node=nsq, dist=dist, elev=elev, area=area, slope=slope, curv=curv, tcurv=tcurv, chi=chi)
 
 
 def _uppermost_convergence(curv, hi, k=8, frac=0.6):
