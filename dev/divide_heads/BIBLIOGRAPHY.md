@@ -83,8 +83,20 @@ behind our first-order-basin TP/FP/FN validation.
 The other major family of extraction methods — geometric/statistical rather than
 process-based. GeoNet is the reference implementation; it is an important piece of
 software and the intellectual counterpart to DrEICH in the Comment/Reply debate.
-Software: **GeoNet home**, <https://sites.google.com/site/geonethome/> (per the
-Comment's acknowledgments; now maintained as the Python **pyGeoNet**).
+Software: **GeoNet home** (MATLAB), <https://sites.google.com/site/geonethome/>
+(per the Comment's acknowledgments).
+
+**pyGeoNet — a Python implementation of GeoNet** (GitHub *harish2rb*, 2015).
+Software, <https://github.com/harish2rb/pyGeoNet> (docs
+<http://harish2rb.github.io/pyGeoNet/>).
+A Python (2.7) port of the MATLAB GeoNet toolbox — "the algorithm remains the same"
+— built on GDAL, NumPy, and **scikit-fmm** (fast-marching for the geodesic
+minimum-cost channel tracing), with GRASS GIS for some operations; last release
+v1.0, March 2015 (now inactive). → The most direct route to *running* GeoNet's
+data-emergent curvature threshold and geodesic network extraction on our DEMs for a
+head-to-head against our lenses; worth citing as the practical GeoNet reference.
+(Author given only as the GitHub handle *harish2rb* on the repo — resolve the
+citable name/affiliation before this leaves `dev/`.)
 
 **Lashermes, B., Foufoula-Georgiou, E., & Dietrich, W. E. (2007). Channel network
 extraction from high resolution topography using wavelets.** *Geophysical Research
