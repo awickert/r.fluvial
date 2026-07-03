@@ -80,6 +80,39 @@ therefore a **lower bound** on its true tracking of the "real" valley head — t
 cannot separate "imperfect proxy" from "noisy target." The median-offset coincidence
 (offset ≈ 0 at every site) is the more trustworthy statistic, and it is strong.
 
+## Follow-up: are Feather first-order basins fully colluvial? (pooled S-A vs basin order)
+
+Pooled, network-wide slope-area (Stock & Dietrich style; `../pooled_slope_area.py`,
+run [`pooled_slope_area_run.txt`](pooled_slope_area_run.txt)): θ(area) over all valley
+nodes, find the fluvial-onset area (θ rises to ~0.4-0.5), compare to the first-order
+mouth scale (~6.5-7k m² at all sites).
+
+| site | fluvial onset (m²) | × first-order mouth | ~Strahler order (R_A≈4.3) |
+|------|:------------------:|:-------------------:|:-------------------------:|
+| MBR       | 20,000 | 2.8× | ~1.7 |
+| Indian    | 17,000 | 2.4× | ~1.6 |
+| **Feather S** | **57,000** | **8.5×** | **~2.5** |
+| **Feather N** | **65,000** | **10×**  | **~2.6** |
+
+**Yes — Feather first-order basins are fully colluvial/debris-flow.** θ stays flat
+(~0-0.2) all the way through the first-order basin; fluvial scaling (θ≈0.4-0.5) only
+begins at **~8.5-10× the first-order mouth area ≈ Strahler order 2.5-2.6**. The Feather
+colluvial reach is long and flat (medS ~0.55-0.60, θ~0-0.1 up to ~40k m²) — the
+debris-flow signature dominating the whole first-order network.
+
+At gentle **Ohio the opposite**: fluvial onset at only ~2.5× the first-order mouth
+(~order 1.6-1.7) — first-order basins already reach fluvial, colluvial band thin.
+
+**So moving to 2nd–3rd-order basins is exactly where fluvial appears at Feather.** Note
+the field context: Clubb's Feather channel heads sit at ~14k m² (~2× first-order),
+which is *below* our 57k fluvial onset — i.e. the field-mapped Feather "channel heads"
+are in the **colluvial/debris-flow reach**, not the stream-power fluvial reach. That is
+the same fact, from the network side, that made them un-findable by fluvial signatures.
+
+(Order numbers are estimated from a Horton area ratio, not measured Strahler — the
+robust measurement is the area ratio 8.5-10× (Feather) vs 2.5× (Ohio); exact Strahler
+would sharpen the order label.)
+
 ## What this changes
 
 - **tcurv = the operational valley head** (hillslope→valley), backed by the S-A
