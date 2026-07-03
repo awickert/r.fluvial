@@ -84,6 +84,42 @@ a fixed small first-order scale.
 
 ---
 
+## Transition-zone descriptor (the reframed deliverable)
+
+Following the #3 concordance result, we stopped forcing a single valley head and
+mapped the **ordered sequence** of transitions each metric marks
+([`../transition_zone.py`](../transition_zone.py); figures
+`../figures/transition_zone_*.png`). Five signals per first-order valley, order
+*measured* not assumed:
+
+| site | empirical order (median drainage area, m²) | consistency | width |
+|------|---------------------------------------------|:-----------:|:-----:|
+| MBR       | xz(8) < lapc(38) < sa(1643) < tcurv(1888) < chan(6100) | 0.89 | 2.82 dec |
+| Indian    | xz(3) < lapc(12) < tcurv(898) < sa(2599) < chan(4884) | 0.90 | 3.08 dec |
+| Feather S | xz(6) < lapc(46) < sa(2300) < tcurv(2441) < chan(5855) | 0.89 | 2.99 dec |
+| Feather N | xz(11) < lapc(50) < sa(3575) < tcurv(3984) < chan(5579) | 0.87 | 2.91 dec |
+
+**The transition is an ordered, cross-site-repeatable ZONE.** Order-consistency
+**0.87–0.90 at all four sites** (fraction of the 10 marker-pairs holding the
+population order valley-by-valley), spanning **~2.8–3.1 decades of drainage area**.
+The sequence is a legible process cascade:
+
+  crest → **xz / lapc** (curvature concavity onset, ~3–50 m²: the hollow / planform
+  convergence — the *reproducible* structural head from #3) → **S-A rollover /
+  tcurv** (~10³ m²: threshold-hillslope steepening limit + tangential-curvature
+  channelization) → **chan** (chi-z fluvial-incision onset, ~5–6×10³ m²).
+
+**Solid vs. soft.** Rock-solid at every site: the two curvature-concavity markers
+sit at the top (~10¹ m²) and the chi-z channel head at the bottom (~10³·⁷ m²). The
+one soft spot is the **middle pair**: S-A rollover ↔ tangential channelization are
+close (~10³ m²) and swap order between sites (Indian tcurv<sa; the rest sa<tcurv) —
+the S-A rollover is the noisy lens (global slope-max can grab an early local peak;
+visible as orange landing high in some figure panels). Consistent with our
+long-standing read that S-A is the least reliable metric.
+
+Absolute areas ride up with regime (Feather N sa 3575 vs MBR 1643) while the *order*
+holds — the sequence is scale-adaptive, the ordering is invariant.
+
 ## What this changes
 
 - **Keep** curvature-convergence as the operational **valley head** — it is the
