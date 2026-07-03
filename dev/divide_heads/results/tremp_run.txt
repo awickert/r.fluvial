@@ -1,0 +1,31 @@
+DEM 1600x3467 @ 1.50 m  (5.20 x 2.40 km); elev 196-362 m
+deriving (fill/route/curvature)...
+  911 valley-head sources at T=3000 m2 (1334 cells)
+  accepted 574 | rejected 337  (floodplain/low relief 335, edge 32)
+  relief at heads: median 21.8 m; accepted-head relief median 29.3 m
+  pooled S-A theta(area)   [* = reliable middle used for onset search]:
+         127 m2  S=0.280  theta=+0.15  n=124049  
+         203 m2  S=0.261  theta=+0.11  n=85477  
+         326 m2  S=0.244  theta=+0.08  n=57234  
+         523 m2  S=0.241  theta=+0.05  n=37262  
+         839 m2  S=0.241  theta=+0.05  n=24739  
+        1345 m2  S=0.232  theta=+0.07  n=17815 *
+        2158 m2  S=0.222  theta=+0.11  n=13129 *
+        3461 m2  S=0.211  theta=+0.15  n=9432 *
+        5552 m2  S=0.194  theta=+0.18  n=6732 *
+        8906 m2  S=0.172  theta=+0.21  n=6102 *
+       14286 m2  S=0.161  theta=+0.25  n=4125 *
+       22916 m2  S=0.142  theta=+0.24  n=3592 *
+       36760 m2  S=0.120  theta=+0.26  n=2895 *
+       58967 m2  S=0.114  theta=+0.23  n=2395 *
+       94588 m2  S=0.096  theta=+0.33  n=1269 *
+      151729 m2  S=0.092  theta=+0.19  n=1348 *
+      243388 m2  S=0.061  theta=-0.31  n=648  
+      390417 m2  S=0.092  theta=-0.10  n=875  
+      626266 m2  S=0.199  theta=+3.22  n=176  
+     1004590 m2  S=0.065  theta=+4.63  n=395  
+     2584933 m2  S=0.000  theta=+6.63  n=90  
+  => NO clean fluvial signature (theta stays 0.07-0.21, max 0.33 < 0.35) across the reliable
+     range => Trempealeau uplands are COLLUVIAL / valley-fill dominated (channels that seldom flow).
+  wrote dev/divide_heads/figures/tremp_ourmethod.png
+=== END ===
