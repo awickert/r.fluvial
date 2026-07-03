@@ -41,6 +41,18 @@ the only informative metric is containment, which needs T≈10⁴ m² to reach 0
 **Net:** the *structure* claim holds up internally (reproducible valley head,
 one-to-one Ohio catchments); the *single-point valley head* does not — it's a zone.
 
+**Prototyped the zone (`transition_zone.py`).** Five signals per valley, order
+*measured* not assumed. Result across all 4 sites: an **ordered, repeatable
+sequence** — `xz < lapc < {sa, tcurv} < chan` — order-consistency **0.87–0.90**,
+spanning **~3 decades of area**. A legible process cascade: curvature concavity
+onset (hollow, ~10¹ m²) → threshold-hillslope steepening + channelization curvature
+(~10³ m²) → chi-z fluvial incision (~10³·⁷ m²). Top two (curvature) and bottom
+(chi-z) rock-solid at every site; the middle **sa↔tcurv** pair is close and swaps
+between sites (S-A is the noisy lens). Absolute areas scale with regime, the *order*
+is invariant. → **This is the deliverable shape**: map the ordered marker sequence
+(a transition zone with width), not a single head. See
+[`results/VALIDATION_SUMMARY.md`](results/VALIDATION_SUMMARY.md).
+
 ---
 
 ## 2026-07-03 — The pivot: map structure, not the ephemeral head
