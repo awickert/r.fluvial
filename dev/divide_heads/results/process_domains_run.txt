@@ -1,0 +1,46 @@
+Fri Jul  3 01:04:06 PM CEST 2026
+PROCESS DOMAINS vs curvature markers  (theta from S-A; B1=slope-peak, B2=chi-z)
+
+mbr             139 val
+  (1) DOMAINS  theta_hill -0.25  theta_coll +0.37  theta_fluv +0.45  (expect <0, 0-0.2, 0.4-0.5)
+      regime ordering+signature seen in 20% of valleys | colluvial zone (>0.3 dec) in 71% | med width 0.64 dec
+      chi-z channel head vs theta-fluvial onset: median |offset| 0.36 decades
+  (2) COINCIDENCE (median signed off / median |off| decades / rank-corr rho):
+      xz     vs B1(valley head) -2.11/2.11/rho=+0.10 | vs B2(channel head) -2.81/2.81/rho=+0.05
+      lapc   vs B1(valley head) -1.53/1.53/rho=+0.08 | vs B2(channel head) -2.19/2.19/rho=+0.06
+      tcurv  vs B1(valley head) +0.03/0.46/rho=+0.10 | vs B2(channel head) -0.53/0.54/rho=+0.03
+
+indian           55 val
+  (1) DOMAINS  theta_hill -0.48  theta_coll +0.33  theta_fluv +0.39  (expect <0, 0-0.2, 0.4-0.5)
+      regime ordering+signature seen in 27% of valleys | colluvial zone (>0.3 dec) in 58% | med width 0.43 dec
+      chi-z channel head vs theta-fluvial onset: median |offset| 0.23 decades
+  (2) COINCIDENCE (median signed off / median |off| decades / rank-corr rho):
+      xz     vs B1(valley head) -2.58/2.58/rho=-0.24 | vs B2(channel head) -3.24/3.24/rho=-0.08
+      lapc   vs B1(valley head) -2.04/2.04/rho=-0.41 | vs B2(channel head) -2.60/2.60/rho=-0.22
+      tcurv  vs B1(valley head) -0.03/0.40/rho=+0.32 | vs B2(channel head) -0.68/0.68/rho=+0.09
+
+feather_s       120 val
+  (1) DOMAINS  theta_hill -0.16  theta_coll +0.24  theta_fluv +0.23  (expect <0, 0-0.2, 0.4-0.5)
+      regime ordering+signature seen in 18% of valleys | colluvial zone (>0.3 dec) in 69% | med width 0.70 dec
+      chi-z channel head vs theta-fluvial onset: median |offset| 0.48 decades
+  (2) COINCIDENCE (median signed off / median |off| decades / rank-corr rho):
+      xz     vs B1(valley head) -2.03/2.03/rho=-0.07 | vs B2(channel head) -2.97/2.97/rho=-0.06
+      lapc   vs B1(valley head) -1.34/1.34/rho=+0.14 | vs B2(channel head) -2.14/2.14/rho=+0.21
+      tcurv  vs B1(valley head) +0.11/0.39/rho=+0.39 | vs B2(channel head) -0.41/0.42/rho=+0.27
+
+feather_n        32 val
+  (1) DOMAINS  theta_hill -0.15  theta_coll +0.21  theta_fluv +0.09  (expect <0, 0-0.2, 0.4-0.5)
+      regime ordering+signature seen in 3% of valleys | colluvial zone (>0.3 dec) in 62% | med width 0.51 dec
+      chi-z channel head vs theta-fluvial onset: median |offset| 0.32 decades
+  (2) COINCIDENCE (median signed off / median |off| decades / rank-corr rho):
+      xz     vs B1(valley head) -2.16/2.16/rho=-0.57 | vs B2(channel head) -2.72/2.72/rho=-0.10
+      lapc   vs B1(valley head) -1.51/1.51/rho=+0.00 | vs B2(channel head) -2.22/2.22/rho=+0.34
+      tcurv  vs B1(valley head) +0.03/0.23/rho=+0.50 | vs B2(channel head) -0.21/0.38/rho=+0.23
+
+Read (1): if theta_hill<0, theta_coll~0-0.2, theta_fluv~0.4-0.5 => the three
+          transport regimes are really present; colluvial% => does that domain exist.
+Read (2): small median |offset| AND high rho => the curvature marker reliably
+          locates that physical boundary (proxy works). High rho w/ constant offset
+          => proxy works after a calibration shift. Low rho => it does NOT stand in.
+=== DONE ===
+Fri Jul  3 01:06:45 PM CEST 2026
