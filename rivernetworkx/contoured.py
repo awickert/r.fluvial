@@ -321,7 +321,7 @@ def seeds_beside(x, y, offset):
 
 
 def trace(surface, network, x, y, step, reach=None, divide=None,
-          max_steps=100000, flat=1e-12):
+          max_steps=100000, flat=1e-12, shorter=6):
     """
     Trace a line of steepest descent from each seed to the network.
 
@@ -329,9 +329,9 @@ def trace(surface, network, x, y, step, reach=None, divide=None,
     rule: the direction is taken half a step on). It ends when it comes
     within ``reach`` of a channel, at the point of the channel nearest it,
     and the network vertex nearest that point is its foot; when the gradient
-    under it falls below ``flat`` or a step fails to take it lower (a pit, or
-    a hollow smaller than the step); when it runs off the surface; or after
-    ``max_steps``. Nothing is dropped: every seed gives a ``SlopeLine``, and
+    under it falls below ``flat``; when it is in a pit (no step takes it
+    lower, along the floor of a crease or otherwise, down to ``step`` halved
+    ``shorter`` times); when it runs off the surface; or after ``max_steps``. Nothing is dropped: every seed gives a ``SlopeLine``, and
     its ``status`` says which of these happened.
 
     ``surface`` has ``elevation(x, y)`` and ``gradient(x, y)``. ``network``
@@ -372,27 +372,49 @@ def trace(surface, network, x, y, step, reach=None, divide=None,
                 ys[i].append(ey)
         return there
 
+    def stride(px, py, h):
+        """One step of length ``h`` from each point: where to, how high, and
+        whether it ran off the surface or found the ground flat."""
+        ux, uy, off, still = unit_descent(px, py)
+        ux2, uy2, off2, still2 = unit_descent(px + 0.5 * h * ux, py + 0.5 * h * uy)
+        qx, qy = px + h * ux2, py + h * uy2
+        qz = np.asarray(surface.elevation(qx, qy), dtype=float)
+        return qx, qy, qz, off | off2 | np.isnan(qz), still | still2
+
     live = np.arange(n)
     live = live[~arrive(live, x, y)]
     for _ in range(max_steps):
         if live.size == 0:
             break
         px, py = x[live], y[live]
-        ux, uy, off, still = unit_descent(px, py)
-        mx, my = px + 0.5 * step * ux, py + 0.5 * step * uy
-        ux2, uy2, off2, still2 = unit_descent(mx, my)
-        status[live[off | off2]] = LEFT
-        status[live[(still | still2) & ~(off | off2)]] = STALLED
-        go = ~(off | off2 | still | still2)
-        live = live[go]
-        nx_, ny_ = px[go] + step * ux2[go], py[go] + step * uy2[go]
-        nz = np.asarray(surface.elevation(nx_, ny_), dtype=float)
-        gone = np.isnan(nz)
+        nx_, ny_, nz, gone, still = stride(px, py, step)
+        # Steepest descent goes down. Where a step does not, it has crossed
+        # a crease: the floor of a hollow, where the lines from either side
+        # meet and the way down is along the floor. The line then takes the
+        # direction between the two it finds, here and across the crease,
+        # with the step halved until that takes it lower. It is in a pit
+        # only if no halving does, or the two directions are opposite.
+        up = ~gone & ~still & (nz >= z[live])
+        h = step
+        for _ in range(shorter + 1):
+            if not up.any():
+                break
+            w = np.flatnonzero(up)
+            ax, ay, off, flat0 = unit_descent(px[w], py[w])
+            bx, by, off2, _ = unit_descent(px[w] + h * ax, py[w] + h * ay)
+            cx, cy = ax + bx, ay + by
+            norm = np.hypot(cx, cy)
+            turn = ~(off | off2 | flat0) & (norm > 1e-9)
+            norm = np.where(turn, norm, 1.0)
+            qx, qy = px[w] + h * cx / norm, py[w] + h * cy / norm
+            qz = np.asarray(surface.elevation(qx, qy), dtype=float)
+            lower = turn & (qz < z[live][w])
+            nx_[w[lower]], ny_[w[lower]], nz[w[lower]] = qx[lower], qy[lower], qz[lower]
+            up[w[lower]] = False
+            h = 0.5 * h
         status[live[gone]] = LEFT
-        # Steepest descent goes down: a step that does not is in a pit.
-        pit = ~gone & (nz >= z[live])
-        status[live[pit]] = STALLED
-        keep = ~(gone | pit)
+        status[live[(still | up) & ~gone]] = STALLED
+        keep = ~(gone | still | up)
         live = live[keep]
         x[live], y[live], z[live] = nx_[keep], ny_[keep], nz[keep]
         for i in live:

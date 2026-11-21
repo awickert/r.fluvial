@@ -172,7 +172,23 @@ def test_every_seed_gives_a_line_and_its_status_says_how_it_ended():
     pit = cg.AnalyticSurface(lambda x, y: np.hypot(x, y), lambda x, y: (
         x / np.maximum(np.hypot(x, y), 1e-30), y / np.maximum(np.hypot(x, y), 1e-30)))
     line, = cg.trace(pit, rnx.build_graph([channel(x=5000.0)]), [10.5], [0.0], step=2.0)
-    assert line.status == cg.STALLED and abs(line.x[-1]) <= 2.0
+    assert line.status == cg.STALLED and abs(line.x[-1]) <= 2.0 / 2**6
+
+
+def test_a_line_follows_the_floor_of_a_hollow_down_to_the_channel_head():
+    """The valley with a channel in its lower part only: above the head the
+    lines from either side meet on the valley floor and follow it down."""
+    net = rnx.build_graph([channel(y_top=300.0)])
+    lines = cg.trace(valley(), net, [200.0, -120.0], [900.0, 800.0], step=2.0)
+    for line, xs, ys in zip(lines, (200.0, -120.0), (900.0, 800.0)):
+        assert line.status == cg.ARRIVED and line.foot == (1, 0)
+        assert (line.x[-1], line.y[-1]) == pytest.approx((0.0, 300.0), abs=2.0)
+        down = abs(xs) * np.hypot(1.0, SC / SH)        # to the valley floor
+        along = ys - abs(xs) * SC / SH - 300.0         # and down it to the head
+        assert line.s[-1] == pytest.approx(down + along, rel=0.02)
+        assert np.all(np.diff(line.z) < 0)
+        floor = line.s > down + 4.0
+        assert np.abs(line.x[floor]).max() < 1.0
 
 
 # ----------------------------------------------------------- the two grids
