@@ -22,7 +22,11 @@ Lines: contoured.trace with STEP and REACH. Grid 2.
 Nothing is filtered: every seed gives a line and the summary counts how each
 ended. Parameters (the constants below) are choices, not results.
 
-    python3 dev/contoured_trout.py [outdir]
+    python3 dev/contoured_trout.py [outdir [heads.csv label]]
+
+With a second argument, the network starts at the heads in that file instead
+(id,x,y with one header line, as the DrEICH sources file is laid out), and
+`label` names them in the figures; everything else is the same.
 """
 import os
 import sys
@@ -52,7 +56,9 @@ def read(path):
     return d.GetRasterBand(1).ReadAsArray().astype(float), gt
 
 
-def main(outdir):
+def main(outdir, heads_csv=None, label='DrEICH'):
+    heads_csv = heads_csv or TROUT + '/trout5m_channel_extraction_Dsources.csv'
+    print('heads read from %s (%s)' % (heads_csv, label))
     t = [time.perf_counter()]
     dem, gt = read(TROUT + '/TroutCreek_DEM_5m.tif')
     basin, _ = read(TROUT + '/chi/TroutCreek_5m_AllBasins.bil')
@@ -80,9 +86,8 @@ def main(outdir):
     inside = inb[row_of, col_of]
     node = np.arange(N)
 
-    # ---- grid 1: the network, from the DrEICH heads down
-    src = np.loadtxt(TROUT + '/trout5m_channel_extraction_Dsources.csv',
-                     delimiter=',', skiprows=1, usecols=(1, 2))
+    # ---- grid 1: the network, from the heads down
+    src = np.loadtxt(heads_csv, delimiter=',', skiprows=1, usecols=(1, 2))
     hj = np.floor((src[:, 0] - gt[0]) / dx).astype(int) - c0
     hi = np.floor((gt[3] - src[:, 1]) / dx).astype(int) - r0
     ok = (hi >= 0) & (hi < nr) & (hj >= 0) & (hj < nc)
@@ -268,9 +273,9 @@ def main(outdir):
     ax.set_ylim(extent[2], extent[3])
     ax.set_xlabel('Easting [m]')
     ax.set_ylabel('Northing [m]')
-    ax.set_title('Trout Creek, 5 m DEM. Grid 1: the network from the DrEICH heads '
+    ax.set_title('Trout Creek, 5 m DEM. Grid 1: the network from the %s heads '
                  '(navy). Grid 2: lines of steepest descent from beside the divides,\n'
-                 'colored by the segment each reaches; red: did not arrive')
+                 'colored by the segment each reaches; red: did not arrive' % label)
     fig.tight_layout()
     fig.savefig(os.path.join(outdir, 'contoured_trout.png'), dpi=110)
     # A closer look: 1.5 km about the middle of the basin.
@@ -291,4 +296,4 @@ if __name__ == '__main__':
         os.path.dirname(os.path.abspath(__file__)), 'contoured_trout')
     os.makedirs(out, exist_ok=True)
     print(__doc__)
-    main(out)
+    main(out, *sys.argv[2:4])
