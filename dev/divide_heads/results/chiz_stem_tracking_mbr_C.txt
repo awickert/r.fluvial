@@ -1,0 +1,695 @@
+COMPLETE
+chiz_stem_tracking.py  (2026-11-21 19:46)
+VARIANT C (see the VARIANTS section of the docstring); extra inputs: ['/home/awickert/dataanalysis/r.fluvial/dev/divide_heads/results/chiz_stem_tracking_mbr.csv']
+INPUTS
+  DEM (topography): /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/mbr/mbr_dem_1m_clip.tif
+    shape (2458, 1799), res 1.0 m, west 400342.99997008, north 4366784.00004325, nodata cells 0
+  field heads (hull + Part 5 target): /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/mbr/clubb_mbr_heads.csv  (53 heads)
+  anchor (read only): /home/awickert/dataanalysis/r.fluvial/dev/divide_heads/results/low_t_sweep_mbr.csv
+  per-profile rows: /home/awickert/dataanalysis/r.fluvial/dev/divide_heads/results/chiz_stem_tracking_mbr_C.csv
+PARAMETERS
+  T list [10000, 5000, 3000, 2000, 1000, 500, 300, 200, 100] m^2 (task); threshold = int(T/res^2) cells
+  valleys='divides', min_segment_length=10, min_profile_nodes=21, A_0=1000.0, m_over_n=0.525, head_rule='global', extend_to_junction=False (dreich defaults = what low_t_sweep.py ran)
+  HULL_BUF 50.0 m (low_t_sweep.py); move thresholds (10.0, 30.0) m (task); field radius 30.0 m (task)
+  stem identity = identical hilltop node (choice C1); head = per-source head before dedup (C2); degenerate heads excluded (C3)
+  survey hull (+50.0 m): 53 of 53 field heads inside
+  smallest distance from a buffered-hull vertex to the DEM edge: 255 m
+fill + flowinfo: 55 s, 4421942 nodes
+  default-run rows (stems, subsets): /home/awickert/dataanalysis/r.fluvial/dev/divide_heads/results/chiz_stem_tracking_mbr.csv
+  A_end list [1000, 2000, 5000, 10000, 20000, 50000] m^2, reference A_end 10000 (task); head rules ['global', 'uppermost']; 'uppermost' frac = 0.9 (dreich default)
+  631 distinct hilltops over the default-run reference sets T = [10000, 5000, 2000]
+A_end=1000 global: already in the CSV, skipped
+A_end=1000 uppermost: already in the CSV, skipped
+A_end=2000 global: already in the CSV, skipped
+A_end=2000 uppermost: already in the CSV, skipped
+A_end=5000 global: already in the CSV, skipped
+A_end=5000 uppermost: already in the CSV, skipped
+A_end=10000 global: already in the CSV, skipped
+A_end=10000 uppermost: already in the CSV, skipped
+A_end=20000 global: already in the CSV, skipped
+A_end=20000 uppermost: already in the CSV, skipped
+A_end=50000 global: already in the CSV, skipped
+A_end=50000 uppermost: already in the CSV, skipped
+
+####################################################################################################
+VARIANT C, head_rule = 'global': profile population per A_end, all 631 hilltops
+  reached = profiles that found area >= A_end before the outlet; degen = degenerate;
+  medians over valid profiles: L_med profile_len_m, pos_med head_dist_m, A_head head_area_m2,
+  frac head_frac; at_min / at_max = fraction of heads at head_idx == 10 / == n_nodes - 10
+   A_end     n reached degen   L_med pos_med  A_head   frac at_min at_max
+    1000   631     631     0    99.9    81.8     430  0.853  0.000  0.409
+    2000   631     631     0   118.7    98.2     950  0.868  0.000  0.349
+    5000   631     615     0   147.0   118.2    2176  0.866  0.000  0.203
+   10000   631     599     0   170.6   132.2    2908  0.835  0.000  0.149
+   20000   631     587     0   201.0   150.4    5160  0.796  0.000  0.072
+   50000   631     562     0   253.9   163.2    6748  0.682  0.000  0.044
+
+====================================================================================================
+VARIANT C, head_rule = 'global', stems = default-run sources at T = 10000, subset = hull: 25 stems
+  pooled median head_frac f0 = 0.8354 (C6)
+  TABLE A. head position against the end position; displacement relative to A_end = 10000
+  n = stems valid at this A_end and at the reference; excl = the rest (profile reached the
+  outlet first, or degenerate); L = profile_len_m, pos = head_dist_m, medians [m];
+  dpos = pos(A_end) - pos(reference) [m], negative = upstream; f>10, f>30 = fraction with
+  |dpos| > 10, 30 m; A_head = median head_area_m2; A/Ae = median head_area_m2 / A_end;
+  frac = median head_frac
+   A_end     n  excl   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30  A_head   A/Ae   frac
+    1000    25     0    99.6    78.1    -74.5    -61.7    -44.1  1.00  0.84     445  0.445  0.838
+    2000    25     0   116.4   102.8    -62.4    -40.0    -28.8  1.00  0.72    1221  0.611  0.890
+    5000    25     0   126.4   113.9    -37.4    -24.2    -12.1  0.92  0.36    1965  0.393  0.906
+   10000    25     0   172.4   138.8      0.0      0.0      0.0  0.00  0.00    6447  0.645  0.837
+   20000    25     0   216.6   174.6      8.4     26.4     48.2  0.88  0.52   10412  0.521  0.803
+   50000    25     0   299.5   163.2      0.0     25.4     50.7  0.88  0.52    9408  0.188  0.671
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(A_end) - L(reference)) [m]; nf>10, nf>30 = fraction with |ndpos| > 10, 30 m;
+  r = Pearson r between dpos and ndpos; PINNED predictor = pos(reference); FIXED predictor =
+  f_k * L(A_end), f_k the median head_frac at this A_end; err_pin, err_fix = median
+  |pos - predictor| [m]; pin_wins = fraction of stems where PINNED is closer (ties half)
+   A_end     n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_k err_pin err_fix pin_wins
+    1000    25     -73.8     -58.3     -46.4  1.00  0.96   0.67  0.838    61.7     7.5     0.00
+    2000    25     -59.5     -48.0     -32.6  1.00  0.84   0.41  0.890    40.0     2.9     0.00
+    5000    25     -48.7     -32.6     -20.6  0.92  0.56   0.42  0.906    24.2     2.2     0.08
+   20000    25      24.2      47.9      52.2  1.00  0.68   0.14  0.803    36.4    18.1     0.28
+   50000    25      59.2      95.2     134.7  1.00  0.80   0.42  0.671    35.6    27.2     0.44
+  TABLE C. stems whose DEFAULT-run reference head is within 30 m of a field head: 13
+  d_near = distance from the head to the nearest field head (any); d_same = distance to the field
+  head nearest the default-run reference head; medians [m]; closer / farther = stems whose
+  d_same fell / rose by more than 1 m relative to A_end = 10000; in30 = fraction with d_same <= 30 m
+   A_end     n d_near_med d_same_med closer farther  in30
+    1000    13       35.1       44.1      1      12  0.23
+    2000    13       20.3       28.2      2      11  0.54
+    5000    13       12.5       20.6      4       8  0.69
+   10000    13       17.6       17.6      0       0  1.00
+   20000    13       37.9       39.3      0      12  0.23
+   50000    13       34.1       40.4      2      10  0.31
+  TABLE D. convergence: step = pos(A_end_2) - pos(A_end_1) for consecutive end positions [m];
+  n = stems valid at both; same = fraction with the identical head node; <=10 = fraction with
+  |step| <= 10 m (C12); dL_med = median increase in profile length [m]; n_mv = stems whose end
+  node actually changed between the two A_end (the end can stay put where a confluence makes the
+  area jump past both); same_mv, <=10_mv, |step|_mv = the same two fractions and the median |step|
+  over those n_mv stems only
+  A_end_1 A_end_2     n  dL_med step_q25 step_med step_q75  same  <=10  n_mv same_mv <=10_mv |step|_mv
+     1000    2000    25    13.7      0.0     12.4     27.4  0.28  0.40    19    0.05    0.21      21.8
+     2000    5000    25    11.9      3.4     18.4     28.9  0.20  0.36    21    0.05    0.24      21.7
+     5000   10000    25    39.0     12.1     24.2     37.4  0.00  0.08    25    0.00    0.08      24.2
+    10000   20000    25    57.3      8.4     26.4     48.2  0.08  0.12    25    0.08    0.12      36.4
+    20000   50000    25    50.6     -2.8      0.0      5.4  0.36  0.56    17    0.06    0.35      23.7
+  range of pos over A_end in [10000, 20000, 50000]: n = 25, median 46.7 m, fraction with range <= 10 m = 0.08, fraction with range 0 = 0.08
+  range of pos over A_end in [1000, 2000, 5000, 10000, 20000, 50000]: n = 25, median 109.2 m, fraction with range <= 10 m = 0.00, fraction with range 0 = 0.00
+
+====================================================================================================
+VARIANT C, head_rule = 'global', stems = default-run sources at T = 10000, subset = all: 122 stems
+  pooled median head_frac f0 = 0.8472 (C6)
+  TABLE A. head position against the end position; displacement relative to A_end = 10000
+  n = stems valid at this A_end and at the reference; excl = the rest (profile reached the
+  outlet first, or degenerate); L = profile_len_m, pos = head_dist_m, medians [m];
+  dpos = pos(A_end) - pos(reference) [m], negative = upstream; f>10, f>30 = fraction with
+  |dpos| > 10, 30 m; A_head = median head_area_m2; A/Ae = median head_area_m2 / A_end;
+  frac = median head_frac
+   A_end     n  excl   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30  A_head   A/Ae   frac
+    1000   122     0    99.7    79.1   -102.5    -71.9    -44.8  0.95  0.86     466  0.466  0.846
+    2000   122     0   119.6   103.9    -78.9    -51.2    -30.3  0.93  0.77    1019  0.510  0.889
+    5000   122     0   146.7   127.2    -46.3    -23.1     -1.6  0.76  0.47    2678  0.535  0.895
+   10000   122     0   188.7   152.3      0.0      0.0      0.0  0.00  0.00    6466  0.647  0.851
+   20000   118     4   248.7   183.1     -1.0     25.4     52.9  0.81  0.51    9592  0.480  0.794
+   50000   112    10   316.5   195.2      0.0     41.0     98.4  0.88  0.64   10898  0.218  0.663
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(A_end) - L(reference)) [m]; nf>10, nf>30 = fraction with |ndpos| > 10, 30 m;
+  r = Pearson r between dpos and ndpos; PINNED predictor = pos(reference); FIXED predictor =
+  f_k * L(A_end), f_k the median head_frac at this A_end; err_pin, err_fix = median
+  |pos - predictor| [m]; pin_wins = fraction of stems where PINNED is closer (ties half)
+   A_end     n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_k err_pin err_fix pin_wins
+    1000   122    -101.1     -74.4     -51.5  1.00  0.93   0.61  0.846    71.9     6.1     0.05
+    2000   122     -77.1     -58.6     -40.5  0.99  0.86   0.53  0.889    51.2     3.7     0.05
+    5000   122     -49.6     -33.2     -18.9  0.90  0.59   0.43  0.895    26.2     4.4     0.17
+   20000   118      25.2      48.8      72.7  0.93  0.68   0.39  0.794    31.8    29.6     0.42
+   50000   112      54.5     110.8     148.3  0.96  0.80   0.43  0.663    47.6    46.2     0.40
+  TABLE C. stems whose DEFAULT-run reference head is within 30 m of a field head: 13
+  d_near = distance from the head to the nearest field head (any); d_same = distance to the field
+  head nearest the default-run reference head; medians [m]; closer / farther = stems whose
+  d_same fell / rose by more than 1 m relative to A_end = 10000; in30 = fraction with d_same <= 30 m
+   A_end     n d_near_med d_same_med closer farther  in30
+    1000    13       35.1       44.1      1      12  0.23
+    2000    13       20.3       28.2      2      11  0.54
+    5000    13       12.5       20.6      4       8  0.69
+   10000    13       17.6       17.6      0       0  1.00
+   20000    13       37.9       39.3      0      12  0.23
+   50000    13       34.1       40.4      2      10  0.31
+  TABLE D. convergence: step = pos(A_end_2) - pos(A_end_1) for consecutive end positions [m];
+  n = stems valid at both; same = fraction with the identical head node; <=10 = fraction with
+  |step| <= 10 m (C12); dL_med = median increase in profile length [m]; n_mv = stems whose end
+  node actually changed between the two A_end (the end can stay put where a confluence makes the
+  area jump past both); same_mv, <=10_mv, |step|_mv = the same two fractions and the median |step|
+  over those n_mv stems only
+  A_end_1 A_end_2     n  dL_med step_q25 step_med step_q75  same  <=10  n_mv same_mv <=10_mv |step|_mv
+     1000    2000   122    16.5      0.0     15.4     29.1  0.20  0.38   100    0.02    0.24      19.9
+     2000    5000   122    25.1      9.5     22.3     41.8  0.11  0.23   115    0.05    0.18      23.3
+     5000   10000   122    39.1      1.6     23.1     46.3  0.10  0.24   114    0.04    0.18      29.9
+    10000   20000   118    57.6     -1.0     25.4     52.9  0.05  0.19   118    0.05    0.19      31.8
+    20000   50000   112    43.9      0.0      0.0     26.2  0.48  0.58    62    0.06    0.24      38.8
+  range of pos over A_end in [10000, 20000, 50000]: n = 112, median 53.2 m, fraction with range <= 10 m = 0.10, fraction with range 0 = 0.04
+  range of pos over A_end in [1000, 2000, 5000, 10000, 20000, 50000]: n = 112, median 125.8 m, fraction with range <= 10 m = 0.00, fraction with range 0 = 0.00
+
+====================================================================================================
+VARIANT C, head_rule = 'global', stems = default-run sources at T = 5000, subset = hull: 45 stems
+  pooled median head_frac f0 = 0.8341 (C6)
+  TABLE A. head position against the end position; displacement relative to A_end = 10000
+  n = stems valid at this A_end and at the reference; excl = the rest (profile reached the
+  outlet first, or degenerate); L = profile_len_m, pos = head_dist_m, medians [m];
+  dpos = pos(A_end) - pos(reference) [m], negative = upstream; f>10, f>30 = fraction with
+  |dpos| > 10, 30 m; A_head = median head_area_m2; A/Ae = median head_area_m2 / A_end;
+  frac = median head_frac
+   A_end     n  excl   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30  A_head   A/Ae   frac
+    1000    45     0   101.7    83.7    -95.4    -68.6    -45.4  0.98  0.89     444  0.444  0.838
+    2000    45     0   114.3    97.2    -70.9    -47.4    -30.5  0.96  0.78     998  0.499  0.883
+    5000    45     0   139.8   116.9    -37.4    -25.3    -11.6  0.80  0.40    2699  0.540  0.892
+   10000    45     0   183.3   144.4      0.0      0.0      0.0  0.00  0.00    5646  0.565  0.834
+   20000    45     0   211.3   164.4      0.0      7.2     40.8  0.53  0.33    8023  0.401  0.807
+   50000    45     0   272.9   173.4      0.0     24.1     50.7  0.69  0.49    8444  0.169  0.722
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(A_end) - L(reference)) [m]; nf>10, nf>30 = fraction with |ndpos| > 10, 30 m;
+  r = Pearson r between dpos and ndpos; PINNED predictor = pos(reference); FIXED predictor =
+  f_k * L(A_end), f_k the median head_frac at this A_end; err_pin, err_fix = median
+  |pos - predictor| [m]; pin_wins = fraction of stems where PINNED is closer (ties half)
+   A_end     n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_k err_pin err_fix pin_wins
+    1000    45     -81.2     -67.5     -52.5  1.00  0.98   0.84  0.838    68.6     5.7     0.02
+    2000    45     -69.0     -57.5     -42.9  1.00  0.91   0.73  0.883    47.4     3.8     0.04
+    5000    45     -42.7     -32.5     -18.4  0.91  0.53   0.65  0.892    25.4     5.2     0.11
+   20000    45       0.0      22.4      49.5  0.67  0.40   0.40  0.807    18.7    11.7     0.58
+   50000    45      23.5      74.5     108.4  0.82  0.64   0.54  0.722    28.3    24.4     0.58
+  TABLE C. stems whose DEFAULT-run reference head is within 30 m of a field head: 24
+  d_near = distance from the head to the nearest field head (any); d_same = distance to the field
+  head nearest the default-run reference head; medians [m]; closer / farther = stems whose
+  d_same fell / rose by more than 1 m relative to A_end = 10000; in30 = fraction with d_same <= 30 m
+   A_end     n d_near_med d_same_med closer farther  in30
+    1000    24       30.4       34.6     11      13  0.38
+    2000    24       18.9       20.0     13      10  0.62
+    5000    24        9.7        9.7     16       5  1.00
+   10000    24       24.0       24.0      0       0  0.58
+   20000    24       34.3       39.8      3      14  0.42
+   50000    24       44.6       54.1      3      17  0.21
+  TABLE D. convergence: step = pos(A_end_2) - pos(A_end_1) for consecutive end positions [m];
+  n = stems valid at both; same = fraction with the identical head node; <=10 = fraction with
+  |step| <= 10 m (C12); dL_med = median increase in profile length [m]; n_mv = stems whose end
+  node actually changed between the two A_end (the end can stay put where a confluence makes the
+  area jump past both); same_mv, <=10_mv, |step|_mv = the same two fractions and the median |step|
+  over those n_mv stems only
+  A_end_1 A_end_2     n  dL_med step_q25 step_med step_q75  same  <=10  n_mv same_mv <=10_mv |step|_mv
+     1000    2000    45    13.7      0.0     12.4     27.9  0.31  0.44    34    0.09    0.26      26.2
+     2000    5000    45    25.1     11.5     22.0     40.4  0.07  0.20    43    0.02    0.16      22.3
+     5000   10000    45    39.0     11.6     25.3     37.4  0.04  0.20    45    0.04    0.20      25.4
+    10000   20000    45    26.9      0.0      7.2     40.8  0.40  0.47    30    0.10    0.20      32.3
+    20000   50000    45    39.0      0.0      0.0     30.6  0.40  0.58    27    0.00    0.30      31.1
+  range of pos over A_end in [10000, 20000, 50000]: n = 45, median 37.1 m, fraction with range <= 10 m = 0.31, fraction with range 0 = 0.24
+  range of pos over A_end in [1000, 2000, 5000, 10000, 20000, 50000]: n = 45, median 104.4 m, fraction with range <= 10 m = 0.02, fraction with range 0 = 0.00
+
+====================================================================================================
+VARIANT C, head_rule = 'global', stems = default-run sources at T = 5000, subset = all: 225 stems
+  pooled median head_frac f0 = 0.8385 (C6)
+  TABLE A. head position against the end position; displacement relative to A_end = 10000
+  n = stems valid at this A_end and at the reference; excl = the rest (profile reached the
+  outlet first, or degenerate); L = profile_len_m, pos = head_dist_m, medians [m];
+  dpos = pos(A_end) - pos(reference) [m], negative = upstream; f>10, f>30 = fraction with
+  |dpos| > 10, 30 m; A_head = median head_area_m2; A/Ae = median head_area_m2 / A_end;
+  frac = median head_frac
+   A_end     n  excl   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30  A_head   A/Ae   frac
+    1000   216     9    99.5    80.9   -103.5    -72.2    -43.2  0.96  0.88     444  0.445  0.852
+    2000   216     9   119.6    97.7    -82.9    -54.4    -28.8  0.92  0.77     978  0.489  0.868
+    5000   216     9   152.8   128.2    -44.9    -23.6      0.0  0.77  0.50    2838  0.568  0.887
+   10000   216     9   195.6   152.0      0.0      0.0      0.0  0.00  0.00    5736  0.574  0.836
+   20000   212    13   229.5   171.7      0.0      0.0     36.0  0.50  0.33    7409  0.370  0.803
+   50000   204    21   287.8   188.1      0.0     23.6     73.7  0.68  0.53    8708  0.174  0.683
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(A_end) - L(reference)) [m]; nf>10, nf>30 = fraction with |ndpos| > 10, 30 m;
+  r = Pearson r between dpos and ndpos; PINNED predictor = pos(reference); FIXED predictor =
+  f_k * L(A_end), f_k the median head_frac at this A_end; err_pin, err_fix = median
+  |pos - predictor| [m]; pin_wins = fraction of stems where PINNED is closer (ties half)
+   A_end     n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_k err_pin err_fix pin_wins
+    1000   216    -106.2     -77.5     -56.3  1.00  0.96   0.56  0.852    72.6     4.8     0.04
+    2000   216     -82.4     -61.6     -43.6  1.00  0.89   0.52  0.868    55.5     5.7     0.07
+    5000   216     -48.6     -33.0     -20.0  0.91  0.56   0.34  0.887    30.1     6.0     0.18
+   20000   212       0.0      20.2      52.4  0.58  0.40   0.47  0.803    10.8    24.8     0.65
+   50000   204       8.1      69.7     127.1  0.75  0.63   0.48  0.683    35.2    43.4     0.55
+  TABLE C. stems whose DEFAULT-run reference head is within 30 m of a field head: 24
+  d_near = distance from the head to the nearest field head (any); d_same = distance to the field
+  head nearest the default-run reference head; medians [m]; closer / farther = stems whose
+  d_same fell / rose by more than 1 m relative to A_end = 10000; in30 = fraction with d_same <= 30 m
+   A_end     n d_near_med d_same_med closer farther  in30
+    1000    24       30.4       34.6     11      13  0.38
+    2000    24       18.9       20.0     13      10  0.62
+    5000    24        9.7        9.7     16       5  1.00
+   10000    24       24.0       24.0      0       0  0.58
+   20000    24       34.3       39.8      3      14  0.42
+   50000    24       44.6       54.1      3      17  0.21
+  TABLE D. convergence: step = pos(A_end_2) - pos(A_end_1) for consecutive end positions [m];
+  n = stems valid at both; same = fraction with the identical head node; <=10 = fraction with
+  |step| <= 10 m (C12); dL_med = median increase in profile length [m]; n_mv = stems whose end
+  node actually changed between the two A_end (the end can stay put where a confluence makes the
+  area jump past both); same_mv, <=10_mv, |step|_mv = the same two fractions and the median |step|
+  over those n_mv stems only
+  A_end_1 A_end_2     n  dL_med step_q25 step_med step_q75  same  <=10  n_mv same_mv <=10_mv |step|_mv
+     1000    2000   225    15.9      0.0     15.2     28.0  0.19  0.36   188    0.03    0.24      21.4
+     2000    5000   225    29.6      9.7     23.3     51.9  0.07  0.21   219    0.04    0.19      24.9
+     5000   10000   216    39.4      0.0     23.6     44.9  0.05  0.23   216    0.05    0.23      30.1
+    10000   20000   212    24.1      0.0      0.0     36.0  0.41  0.50   132    0.05    0.20      34.6
+    20000   50000   204     8.7      0.0      0.0     28.5  0.52  0.60   105    0.08    0.22      44.4
+  range of pos over A_end in [10000, 20000, 50000]: n = 204, median 43.0 m, fraction with range <= 10 m = 0.31, fraction with range 0 = 0.26
+  range of pos over A_end in [1000, 2000, 5000, 10000, 20000, 50000]: n = 204, median 120.0 m, fraction with range <= 10 m = 0.00, fraction with range 0 = 0.00
+
+====================================================================================================
+VARIANT C, head_rule = 'global', stems = default-run sources at T = 2000, subset = hull: 114 stems
+  pooled median head_frac f0 = 0.8402 (C6)
+  TABLE A. head position against the end position; displacement relative to A_end = 10000
+  n = stems valid at this A_end and at the reference; excl = the rest (profile reached the
+  outlet first, or degenerate); L = profile_len_m, pos = head_dist_m, medians [m];
+  dpos = pos(A_end) - pos(reference) [m], negative = upstream; f>10, f>30 = fraction with
+  |dpos| > 10, 30 m; A_head = median head_area_m2; A/Ae = median head_area_m2 / A_end;
+  frac = median head_frac
+   A_end     n  excl   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30  A_head   A/Ae   frac
+    1000   114     0    95.7    78.3    -74.7    -47.6    -32.3  0.95  0.78     439  0.439  0.850
+    2000   114     0   114.6    94.2    -53.6    -32.1    -17.7  0.83  0.56    1075  0.537  0.880
+    5000   114     0   139.1   116.6    -22.0      0.0      0.0  0.43  0.18    2217  0.443  0.880
+   10000   114     0   160.7   132.0      0.0      0.0      0.0  0.00  0.00    2964  0.296  0.836
+   20000   114     0   192.3   151.4      0.0      0.0     36.4  0.43  0.29    5471  0.274  0.821
+   50000   114     0   235.2   154.1      0.0     14.5     48.4  0.57  0.42    7940  0.159  0.716
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(A_end) - L(reference)) [m]; nf>10, nf>30 = fraction with |ndpos| > 10, 30 m;
+  r = Pearson r between dpos and ndpos; PINNED predictor = pos(reference); FIXED predictor =
+  f_k * L(A_end), f_k the median head_frac at this A_end; err_pin, err_fix = median
+  |pos - predictor| [m]; pin_wins = fraction of stems where PINNED is closer (ties half)
+   A_end     n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_k err_pin err_fix pin_wins
+    1000   114     -72.0     -52.8     -33.6  0.96  0.81   0.86  0.850    47.6     4.2     0.04
+    2000   114     -56.3     -33.5     -18.0  0.90  0.56   0.79  0.880    32.6     3.9     0.11
+    5000   114     -28.2      -8.8       0.0  0.49  0.25   0.71  0.880     1.4     5.4     0.54
+   20000   114       0.0      13.7      40.5  0.52  0.32   0.59  0.821     0.0    12.9     0.66
+   50000   114       0.0      66.2     110.0  0.71  0.61   0.66  0.716    22.8    21.2     0.63
+  TABLE C. stems whose DEFAULT-run reference head is within 30 m of a field head: 38
+  d_near = distance from the head to the nearest field head (any); d_same = distance to the field
+  head nearest the default-run reference head; medians [m]; closer / farther = stems whose
+  d_same fell / rose by more than 1 m relative to A_end = 10000; in30 = fraction with d_same <= 30 m
+   A_end     n d_near_med d_same_med closer farther  in30
+    1000    38       25.8       25.8     18      20  0.55
+    2000    38       17.1       17.1     23      13  1.00
+    5000    38       14.9       15.6     20       5  0.87
+   10000    38       22.6       22.9      0       0  0.66
+   20000    38       35.7       40.6      3      25  0.37
+   50000    38       49.3       62.3      5      26  0.29
+  TABLE D. convergence: step = pos(A_end_2) - pos(A_end_1) for consecutive end positions [m];
+  n = stems valid at both; same = fraction with the identical head node; <=10 = fraction with
+  |step| <= 10 m (C12); dL_med = median increase in profile length [m]; n_mv = stems whose end
+  node actually changed between the two A_end (the end can stay put where a confluence makes the
+  area jump past both); same_mv, <=10_mv, |step|_mv = the same two fractions and the median |step|
+  over those n_mv stems only
+  A_end_1 A_end_2     n  dL_med step_q25 step_med step_q75  same  <=10  n_mv same_mv <=10_mv |step|_mv
+     1000    2000   114    16.4      0.0     17.3     29.3  0.17  0.32    98    0.03    0.21      21.6
+     2000    5000   114    23.6      9.1     22.8     37.1  0.03  0.21   114    0.03    0.21      23.4
+     5000   10000   114    10.5      0.0      0.0     22.0  0.46  0.57    66    0.06    0.26      21.4
+    10000   20000   114    16.3      0.0      0.0     36.4  0.53  0.57    59    0.08    0.17      36.4
+    20000   50000   114    42.8      0.0      0.0     27.7  0.45  0.59    66    0.05    0.29      29.9
+  range of pos over A_end in [10000, 20000, 50000]: n = 114, median 29.2 m, fraction with range <= 10 m = 0.41, fraction with range 0 = 0.36
+  range of pos over A_end in [1000, 2000, 5000, 10000, 20000, 50000]: n = 114, median 81.9 m, fraction with range <= 10 m = 0.04, fraction with range 0 = 0.00
+
+====================================================================================================
+VARIANT C, head_rule = 'global', stems = default-run sources at T = 2000, subset = all: 584 stems
+  pooled median head_frac f0 = 0.8331 (C6)
+  TABLE A. head position against the end position; displacement relative to A_end = 10000
+  n = stems valid at this A_end and at the reference; excl = the rest (profile reached the
+  outlet first, or degenerate); L = profile_len_m, pos = head_dist_m, medians [m];
+  dpos = pos(A_end) - pos(reference) [m], negative = upstream; f>10, f>30 = fraction with
+  |dpos| > 10, 30 m; A_head = median head_area_m2; A/Ae = median head_area_m2 / A_end;
+  frac = median head_frac
+   A_end     n  excl   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30  A_head   A/Ae   frac
+    1000   554    30    98.4    80.8    -76.5    -47.2    -22.9  0.91  0.74     433  0.433  0.853
+    2000   554    30   118.3    97.9    -57.7    -31.0     -1.4  0.82  0.58     972  0.486  0.868
+    5000   554    30   148.0   118.2    -22.0      0.0      0.0  0.41  0.24    2180  0.436  0.865
+   10000   554    30   169.4   129.3      0.0      0.0      0.0  0.00  0.00    2736  0.274  0.829
+   20000   544    40   199.2   148.2      0.0      0.0     27.0  0.41  0.27    4494  0.225  0.793
+   50000   520    64   248.0   158.4      0.0      0.0     56.4  0.56  0.44    6350  0.127  0.679
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(A_end) - L(reference)) [m]; nf>10, nf>30 = fraction with |ndpos| > 10, 30 m;
+  r = Pearson r between dpos and ndpos; PINNED predictor = pos(reference); FIXED predictor =
+  f_k * L(A_end), f_k the median head_frac at this A_end; err_pin, err_fix = median
+  |pos - predictor| [m]; pin_wins = fraction of stems where PINNED is closer (ties half)
+   A_end     n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_k err_pin err_fix pin_wins
+    1000   554     -81.3     -56.6     -35.3  0.97  0.81   0.61  0.853    49.0     4.4     0.09
+    2000   554     -64.3     -39.2     -19.9  0.89  0.61   0.58  0.868    37.0     5.5     0.16
+    5000   554     -32.5      -8.7       0.0  0.49  0.27   0.46  0.865     1.4     8.1     0.56
+   20000   544       0.0       5.2      42.1  0.48  0.33   0.54  0.793     0.0    22.7     0.69
+   50000   520       0.0      53.4     114.7  0.64  0.56   0.57  0.679    21.7    34.5     0.61
+  TABLE C. stems whose DEFAULT-run reference head is within 30 m of a field head: 40
+  d_near = distance from the head to the nearest field head (any); d_same = distance to the field
+  head nearest the default-run reference head; medians [m]; closer / farther = stems whose
+  d_same fell / rose by more than 1 m relative to A_end = 10000; in30 = fraction with d_same <= 30 m
+   A_end     n d_near_med d_same_med closer farther  in30
+    1000    40       25.8       25.8     20      20  0.55
+    2000    40       17.4       17.4     25      13  1.00
+    5000    40       14.9       15.6     21       5  0.85
+   10000    40       22.9       23.8      0       0  0.62
+   20000    40       35.7       39.4      4      25  0.38
+   50000    40       44.6       59.7      6      26  0.30
+  TABLE D. convergence: step = pos(A_end_2) - pos(A_end_1) for consecutive end positions [m];
+  n = stems valid at both; same = fraction with the identical head node; <=10 = fraction with
+  |step| <= 10 m (C12); dL_med = median increase in profile length [m]; n_mv = stems whose end
+  node actually changed between the two A_end (the end can stay put where a confluence makes the
+  area jump past both); same_mv, <=10_mv, |step|_mv = the same two fractions and the median |step|
+  over those n_mv stems only
+  A_end_1 A_end_2     n  dL_med step_q25 step_med step_q75  same  <=10  n_mv same_mv <=10_mv |step|_mv
+     1000    2000   584    16.1      0.0     14.7     29.9  0.14  0.36   522    0.04    0.29      19.1
+     2000    5000   568    25.5      0.0     21.0     41.1  0.06  0.25   568    0.06    0.25      24.5
+     5000   10000   554    10.5      0.0      0.0     22.0  0.48  0.59   311    0.07    0.26      25.2
+    10000   20000   544     6.2      0.0      0.0     27.0  0.51  0.59   280    0.04    0.20      33.7
+    20000   50000   520     0.0      0.0      0.0     22.3  0.55  0.64   250    0.06    0.25      36.3
+  range of pos over A_end in [10000, 20000, 50000]: n = 520, median 25.0 m, fraction with range <= 10 m = 0.43, fraction with range 0 = 0.37
+  range of pos over A_end in [1000, 2000, 5000, 10000, 20000, 50000]: n = 520, median 88.3 m, fraction with range <= 10 m = 0.03, fraction with range 0 = 0.01
+
+####################################################################################################
+VARIANT C, head_rule = 'uppermost': profile population per A_end, all 631 hilltops
+  reached = profiles that found area >= A_end before the outlet; degen = degenerate;
+  medians over valid profiles: L_med profile_len_m, pos_med head_dist_m, A_head head_area_m2,
+  frac head_frac; at_min / at_max = fraction of heads at head_idx == 10 / == n_nodes - 10
+   A_end     n reached degen   L_med pos_med  A_head   frac at_min at_max
+    1000   631     631     0    99.9    49.1     127  0.483  0.000  0.084
+    2000   631     631     0   118.7    54.1     157  0.431  0.000  0.051
+    5000   631     615     0   147.0    60.5     208  0.399  0.000  0.016
+   10000   631     599     0   170.6    65.0     263  0.387  0.000  0.007
+   20000   631     587     0   201.0    73.2     379  0.366  0.000  0.002
+   50000   631     562     0   253.9    77.8     455  0.325  0.000  0.000
+
+====================================================================================================
+VARIANT C, head_rule = 'uppermost', stems = default-run sources at T = 10000, subset = hull: 25 stems
+  pooled median head_frac f0 = 0.4419 (C6)
+  TABLE A. head position against the end position; displacement relative to A_end = 10000
+  n = stems valid at this A_end and at the reference; excl = the rest (profile reached the
+  outlet first, or degenerate); L = profile_len_m, pos = head_dist_m, medians [m];
+  dpos = pos(A_end) - pos(reference) [m], negative = upstream; f>10, f>30 = fraction with
+  |dpos| > 10, 30 m; A_head = median head_area_m2; A/Ae = median head_area_m2 / A_end;
+  frac = median head_frac
+   A_end     n  excl   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30  A_head   A/Ae   frac
+    1000    25     0    99.6    57.9    -42.9      0.0      3.4  0.52  0.32     239  0.239  0.510
+    2000    25     0   116.4    65.8     -3.4      0.0      1.4  0.32  0.24     253  0.127  0.510
+    5000    25     0   126.4    65.8      0.0      0.0      2.0  0.20  0.08     319  0.064  0.535
+   10000    25     0   172.4    70.7      0.0      0.0      0.0  0.00  0.00     430  0.043  0.455
+   20000    25     0   216.6    98.5      0.0      2.4     30.2  0.36  0.28    1207  0.060  0.444
+   50000    25     0   299.5   104.2      2.8      6.2     47.0  0.48  0.36    1452  0.029  0.396
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(A_end) - L(reference)) [m]; nf>10, nf>30 = fraction with |ndpos| > 10, 30 m;
+  r = Pearson r between dpos and ndpos; PINNED predictor = pos(reference); FIXED predictor =
+  f_k * L(A_end), f_k the median head_frac at this A_end; err_pin, err_fix = median
+  |pos - predictor| [m]; pin_wins = fraction of stems where PINNED is closer (ties half)
+   A_end     n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_k err_pin err_fix pin_wins
+    1000    25     -39.0     -30.8     -24.6  1.00  0.52   0.62  0.510    12.1    18.9     0.56
+    2000    25     -31.5     -25.4     -17.2  0.96  0.36   0.38  0.510     2.8    20.6     0.64
+    5000    25     -25.7     -17.2     -10.9  0.76  0.08   0.48  0.535     2.0    16.4     0.80
+   20000    25      12.8      25.3      27.6  0.88  0.24   0.31  0.444     2.4    20.2     0.56
+   50000    25      31.3      50.4      71.2  0.96  0.76   0.26  0.396     6.2    20.3     0.44
+  TABLE C. stems whose DEFAULT-run reference head is within 30 m of a field head: 13
+  d_near = distance from the head to the nearest field head (any); d_same = distance to the field
+  head nearest the default-run reference head; medians [m]; closer / farther = stems whose
+  d_same fell / rose by more than 1 m relative to A_end = 10000; in30 = fraction with d_same <= 30 m
+   A_end     n d_near_med d_same_med closer farther  in30
+    1000    13       59.5       66.4      4       7  0.00
+    2000    13       55.9       60.8      3       7  0.08
+    5000    13       52.3       62.1      4       3  0.23
+   10000    13       52.3       62.1      0       0  0.15
+   20000    13       24.4       32.4      9       0  0.46
+   50000    13       21.0       23.0     10       1  0.54
+  TABLE D. convergence: step = pos(A_end_2) - pos(A_end_1) for consecutive end positions [m];
+  n = stems valid at both; same = fraction with the identical head node; <=10 = fraction with
+  |step| <= 10 m (C12); dL_med = median increase in profile length [m]; n_mv = stems whose end
+  node actually changed between the two A_end (the end can stay put where a confluence makes the
+  area jump past both); same_mv, <=10_mv, |step|_mv = the same two fractions and the median |step|
+  over those n_mv stems only
+  A_end_1 A_end_2     n  dL_med step_q25 step_med step_q75  same  <=10  n_mv same_mv <=10_mv |step|_mv
+     1000    2000    25    13.7      0.0      0.0     10.7  0.44  0.64    19    0.26    0.53       7.4
+     2000    5000    25    11.9     -1.4      0.0      1.4  0.40  0.80    21    0.29    0.76       1.4
+     5000   10000    25    39.0     -2.0      0.0      0.0  0.36  0.80    25    0.36    0.80       2.0
+    10000   20000    25    57.3      0.0      2.4     30.2  0.28  0.64    25    0.28    0.64       2.4
+    20000   50000    25    50.6      0.0      0.0      2.8  0.40  0.76    17    0.12    0.65       2.8
+  range of pos over A_end in [10000, 20000, 50000]: n = 25, median 6.2 m, fraction with range <= 10 m = 0.52, fraction with range 0 = 0.20
+  range of pos over A_end in [1000, 2000, 5000, 10000, 20000, 50000]: n = 25, median 44.5 m, fraction with range <= 10 m = 0.28, fraction with range 0 = 0.08
+
+====================================================================================================
+VARIANT C, head_rule = 'uppermost', stems = default-run sources at T = 10000, subset = all: 122 stems
+  pooled median head_frac f0 = 0.4260 (C6)
+  TABLE A. head position against the end position; displacement relative to A_end = 10000
+  n = stems valid at this A_end and at the reference; excl = the rest (profile reached the
+  outlet first, or degenerate); L = profile_len_m, pos = head_dist_m, medians [m];
+  dpos = pos(A_end) - pos(reference) [m], negative = upstream; f>10, f>30 = fraction with
+  |dpos| > 10, 30 m; A_head = median head_area_m2; A/Ae = median head_area_m2 / A_end;
+  frac = median head_frac
+   A_end     n  excl   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30  A_head   A/Ae   frac
+    1000   122     0    99.7    52.7    -59.0    -18.2      0.0  0.66  0.47     185  0.185  0.515
+    2000   122     0   119.6    60.8    -46.8     -2.6      1.4  0.53  0.39     236  0.118  0.477
+    5000   122     0   146.7    74.0     -8.8      0.0      1.4  0.34  0.20     398  0.080  0.481
+   10000   122     0   188.7    83.8      0.0      0.0      0.0  0.00  0.00     586  0.059  0.437
+   20000   118     4   248.7    98.3     -2.3      1.0     23.3  0.42  0.31    1182  0.059  0.394
+   50000   112    10   316.5   104.5     -5.9      2.4     44.5  0.55  0.40     952  0.019  0.335
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(A_end) - L(reference)) [m]; nf>10, nf>30 = fraction with |ndpos| > 10, 30 m;
+  r = Pearson r between dpos and ndpos; PINNED predictor = pos(reference); FIXED predictor =
+  f_k * L(A_end), f_k the median head_frac at this A_end; err_pin, err_fix = median
+  |pos - predictor| [m]; pin_wins = fraction of stems where PINNED is closer (ties half)
+   A_end     n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_k err_pin err_fix pin_wins
+    1000   122     -50.8     -37.4     -25.9  0.98  0.67   0.30  0.515    27.3    16.1     0.40
+    2000   122     -38.8     -29.5     -20.4  0.96  0.48   0.37  0.477    12.2    21.1     0.51
+    5000   122     -24.9     -16.7      -9.5  0.74  0.15   0.26  0.481     2.8    25.0     0.75
+   20000   118      12.7      24.5      36.6  0.85  0.34   0.03  0.394     6.0    36.9     0.70
+   50000   112      27.4      55.7      74.6  0.91  0.72   0.02  0.335    15.3    35.5     0.64
+  TABLE C. stems whose DEFAULT-run reference head is within 30 m of a field head: 13
+  d_near = distance from the head to the nearest field head (any); d_same = distance to the field
+  head nearest the default-run reference head; medians [m]; closer / farther = stems whose
+  d_same fell / rose by more than 1 m relative to A_end = 10000; in30 = fraction with d_same <= 30 m
+   A_end     n d_near_med d_same_med closer farther  in30
+    1000    13       59.5       66.4      4       7  0.00
+    2000    13       55.9       60.8      3       7  0.08
+    5000    13       52.3       62.1      4       3  0.23
+   10000    13       52.3       62.1      0       0  0.15
+   20000    13       24.4       32.4      9       0  0.46
+   50000    13       21.0       23.0     10       1  0.54
+  TABLE D. convergence: step = pos(A_end_2) - pos(A_end_1) for consecutive end positions [m];
+  n = stems valid at both; same = fraction with the identical head node; <=10 = fraction with
+  |step| <= 10 m (C12); dL_med = median increase in profile length [m]; n_mv = stems whose end
+  node actually changed between the two A_end (the end can stay put where a confluence makes the
+  area jump past both); same_mv, <=10_mv, |step|_mv = the same two fractions and the median |step|
+  over those n_mv stems only
+  A_end_1 A_end_2     n  dL_med step_q25 step_med step_q75  same  <=10  n_mv same_mv <=10_mv |step|_mv
+     1000    2000   122    16.5     -1.4      0.0      6.1  0.39  0.69   100    0.25    0.62       4.3
+     2000    5000   122    25.1     -1.4      0.0     16.0  0.31  0.67   115    0.27    0.65       4.0
+     5000   10000   122    39.1     -1.4      0.0      8.8  0.32  0.66   114    0.27    0.63       4.1
+    10000   20000   118    57.6     -2.3      1.0     23.3  0.19  0.58   118    0.19    0.58       6.0
+    20000   50000   112    43.9     -0.4      0.0      0.0  0.52  0.72    62    0.13    0.50      10.0
+  range of pos over A_end in [10000, 20000, 50000]: n = 112, median 21.4 m, fraction with range <= 10 m = 0.41, fraction with range 0 = 0.13
+  range of pos over A_end in [1000, 2000, 5000, 10000, 20000, 50000]: n = 112, median 61.1 m, fraction with range <= 10 m = 0.12, fraction with range 0 = 0.04
+
+====================================================================================================
+VARIANT C, head_rule = 'uppermost', stems = default-run sources at T = 5000, subset = hull: 45 stems
+  pooled median head_frac f0 = 0.4457 (C6)
+  TABLE A. head position against the end position; displacement relative to A_end = 10000
+  n = stems valid at this A_end and at the reference; excl = the rest (profile reached the
+  outlet first, or degenerate); L = profile_len_m, pos = head_dist_m, medians [m];
+  dpos = pos(A_end) - pos(reference) [m], negative = upstream; f>10, f>30 = fraction with
+  |dpos| > 10, 30 m; A_head = median head_area_m2; A/Ae = median head_area_m2 / A_end;
+  frac = median head_frac
+   A_end     n  excl   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30  A_head   A/Ae   frac
+    1000    45     0   101.7    47.6    -56.2    -16.3      3.4  0.67  0.47     230  0.230  0.510
+    2000    45     0   114.3    52.6    -43.7     -1.4      0.0  0.51  0.40     236  0.118  0.443
+    5000    45     0   139.8    62.4     -8.1      0.0      1.4  0.33  0.18     414  0.083  0.477
+   10000    45     0   183.3    79.0      0.0      0.0      0.0  0.00  0.00     540  0.054  0.456
+   20000    45     0   211.3   100.4      0.0      0.0      5.7  0.24  0.18    1143  0.057  0.464
+   50000    45     0   272.9   102.9      0.0      2.8     34.2  0.38  0.29    1207  0.024  0.404
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(A_end) - L(reference)) [m]; nf>10, nf>30 = fraction with |ndpos| > 10, 30 m;
+  r = Pearson r between dpos and ndpos; PINNED predictor = pos(reference); FIXED predictor =
+  f_k * L(A_end), f_k the median head_frac at this A_end; err_pin, err_fix = median
+  |pos - predictor| [m]; pin_wins = fraction of stems where PINNED is closer (ties half)
+   A_end     n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_k err_pin err_fix pin_wins
+    1000    45     -43.4     -36.1     -28.1  1.00  0.71   0.40  0.510    28.9    18.8     0.44
+    2000    45     -36.9     -30.7     -22.9  1.00  0.51   0.40  0.443    12.1    19.2     0.58
+    5000    45     -22.8     -17.4      -9.8  0.71  0.13   0.46  0.477     2.4    24.5     0.78
+   20000    45       0.0      12.0      26.5  0.56  0.13   0.44  0.464     0.0    27.5     0.73
+   50000    45      12.5      39.8      57.9  0.80  0.60   0.51  0.404     5.6    28.4     0.64
+  TABLE C. stems whose DEFAULT-run reference head is within 30 m of a field head: 24
+  d_near = distance from the head to the nearest field head (any); d_same = distance to the field
+  head nearest the default-run reference head; medians [m]; closer / farther = stems whose
+  d_same fell / rose by more than 1 m relative to A_end = 10000; in30 = fraction with d_same <= 30 m
+   A_end     n d_near_med d_same_med closer farther  in30
+    1000    24       58.1       60.5      6      14  0.08
+    2000    24       57.4       60.4      6      12  0.17
+    5000    24       52.2       61.0      7       9  0.29
+   10000    24       47.6       54.7      0       0  0.33
+   20000    24       35.7       40.6     10       2  0.46
+   50000    24       23.5       23.5     13       3  0.54
+  TABLE D. convergence: step = pos(A_end_2) - pos(A_end_1) for consecutive end positions [m];
+  n = stems valid at both; same = fraction with the identical head node; <=10 = fraction with
+  |step| <= 10 m (C12); dL_med = median increase in profile length [m]; n_mv = stems whose end
+  node actually changed between the two A_end (the end can stay put where a confluence makes the
+  area jump past both); same_mv, <=10_mv, |step|_mv = the same two fractions and the median |step|
+  over those n_mv stems only
+  A_end_1 A_end_2     n  dL_med step_q25 step_med step_q75  same  <=10  n_mv same_mv <=10_mv |step|_mv
+     1000    2000    45    13.7      0.0      0.0      1.4  0.47  0.67    34    0.29    0.56       4.6
+     2000    5000    45    25.1     -1.4      0.0     12.2  0.29  0.67    43    0.26    0.65       3.4
+     5000   10000    45    39.0     -1.4      0.0      8.1  0.36  0.67    45    0.36    0.67       2.4
+    10000   20000    45    26.9      0.0      0.0      5.7  0.56  0.76    30    0.33    0.63       2.8
+    20000   50000    45    39.0      0.0      0.0      2.8  0.47  0.78    27    0.11    0.63       5.4
+  range of pos over A_end in [10000, 20000, 50000]: n = 45, median 5.6 m, fraction with range <= 10 m = 0.62, fraction with range 0 = 0.33
+  range of pos over A_end in [1000, 2000, 5000, 10000, 20000, 50000]: n = 45, median 48.5 m, fraction with range <= 10 m = 0.18, fraction with range 0 = 0.09
+
+====================================================================================================
+VARIANT C, head_rule = 'uppermost', stems = default-run sources at T = 5000, subset = all: 225 stems
+  pooled median head_frac f0 = 0.4002 (C6)
+  TABLE A. head position against the end position; displacement relative to A_end = 10000
+  n = stems valid at this A_end and at the reference; excl = the rest (profile reached the
+  outlet first, or degenerate); L = profile_len_m, pos = head_dist_m, medians [m];
+  dpos = pos(A_end) - pos(reference) [m], negative = upstream; f>10, f>30 = fraction with
+  |dpos| > 10, 30 m; A_head = median head_area_m2; A/Ae = median head_area_m2 / A_end;
+  frac = median head_frac
+   A_end     n  excl   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30  A_head   A/Ae   frac
+    1000   216     9    99.5    48.6    -58.9    -15.2      0.0  0.66  0.46     140  0.140  0.511
+    2000   216     9   119.6    56.9    -49.9     -2.4      1.4  0.55  0.38     212  0.106  0.448
+    5000   216     9   152.8    66.2     -9.6      0.0      1.4  0.36  0.21     322  0.064  0.423
+   10000   216     9   195.6    77.7      0.0      0.0      0.0  0.00  0.00     530  0.053  0.390
+   20000   212    13   229.5    86.3      0.0      0.0      2.5  0.25  0.17     746  0.037  0.368
+   50000   204    21   287.8    92.5     -3.1      0.0     13.6  0.42  0.30     712  0.014  0.305
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(A_end) - L(reference)) [m]; nf>10, nf>30 = fraction with |ndpos| > 10, 30 m;
+  r = Pearson r between dpos and ndpos; PINNED predictor = pos(reference); FIXED predictor =
+  f_k * L(A_end), f_k the median head_frac at this A_end; err_pin, err_fix = median
+  |pos - predictor| [m]; pin_wins = fraction of stems where PINNED is closer (ties half)
+   A_end     n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_k err_pin err_fix pin_wins
+    1000   216     -50.7     -37.0     -26.9  0.99  0.68   0.18  0.511    28.1    17.0     0.38
+    2000   216     -39.4     -29.4     -20.8  0.97  0.49   0.20  0.448    12.6    19.9     0.52
+    5000   216     -23.2     -15.8      -9.5  0.70  0.14   0.17  0.423     3.6    27.0     0.76
+   20000   212       0.0       9.6      25.0  0.49  0.17   0.15  0.368     0.5    37.4     0.85
+   50000   204       3.9      33.3      60.7  0.69  0.53   0.18  0.305     5.7    33.9     0.74
+  TABLE C. stems whose DEFAULT-run reference head is within 30 m of a field head: 24
+  d_near = distance from the head to the nearest field head (any); d_same = distance to the field
+  head nearest the default-run reference head; medians [m]; closer / farther = stems whose
+  d_same fell / rose by more than 1 m relative to A_end = 10000; in30 = fraction with d_same <= 30 m
+   A_end     n d_near_med d_same_med closer farther  in30
+    1000    24       58.1       60.5      6      14  0.08
+    2000    24       57.4       60.4      6      12  0.17
+    5000    24       52.2       61.0      7       9  0.29
+   10000    24       47.6       54.7      0       0  0.33
+   20000    24       35.7       40.6     10       2  0.46
+   50000    24       23.5       23.5     13       3  0.54
+  TABLE D. convergence: step = pos(A_end_2) - pos(A_end_1) for consecutive end positions [m];
+  n = stems valid at both; same = fraction with the identical head node; <=10 = fraction with
+  |step| <= 10 m (C12); dL_med = median increase in profile length [m]; n_mv = stems whose end
+  node actually changed between the two A_end (the end can stay put where a confluence makes the
+  area jump past both); same_mv, <=10_mv, |step|_mv = the same two fractions and the median |step|
+  over those n_mv stems only
+  A_end_1 A_end_2     n  dL_med step_q25 step_med step_q75  same  <=10  n_mv same_mv <=10_mv |step|_mv
+     1000    2000   225    15.9     -1.0      0.0      5.6  0.39  0.70   188    0.27    0.64       3.5
+     2000    5000   225    29.6     -1.4      0.0     16.9  0.31  0.65   219    0.29    0.64       3.0
+     5000   10000   216    39.4     -1.4      0.0      9.6  0.29  0.64   216    0.29    0.64       3.6
+    10000   20000   212    24.1      0.0      0.0      2.5  0.50  0.75   132    0.20    0.59       5.7
+    20000   50000   204     8.7      0.0      0.0      0.0  0.55  0.74   105    0.12    0.50      10.8
+  range of pos over A_end in [10000, 20000, 50000]: n = 204, median 5.8 m, fraction with range <= 10 m = 0.56, fraction with range 0 = 0.32
+  range of pos over A_end in [1000, 2000, 5000, 10000, 20000, 50000]: n = 204, median 53.8 m, fraction with range <= 10 m = 0.19, fraction with range 0 = 0.07
+
+====================================================================================================
+VARIANT C, head_rule = 'uppermost', stems = default-run sources at T = 2000, subset = hull: 114 stems
+  pooled median head_frac f0 = 0.4727 (C6)
+  TABLE A. head position against the end position; displacement relative to A_end = 10000
+  n = stems valid at this A_end and at the reference; excl = the rest (profile reached the
+  outlet first, or degenerate); L = profile_len_m, pos = head_dist_m, medians [m];
+  dpos = pos(A_end) - pos(reference) [m], negative = upstream; f>10, f>30 = fraction with
+  |dpos| > 10, 30 m; A_head = median head_area_m2; A/Ae = median head_area_m2 / A_end;
+  frac = median head_frac
+   A_end     n  excl   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30  A_head   A/Ae   frac
+    1000   114     0    95.7    52.3    -54.7    -14.3      0.0  0.61  0.45     154  0.153  0.556
+    2000   114     0   114.6    56.2    -43.6     -1.4      0.0  0.45  0.32     221  0.111  0.502
+    5000   114     0   139.1    66.7     -1.4      0.0      0.0  0.19  0.11     328  0.066  0.467
+   10000   114     0   160.7    77.6      0.0      0.0      0.0  0.00  0.00     483  0.048  0.485
+   20000   114     0   192.3    91.1      0.0      0.0      3.6  0.21  0.12    1033  0.052  0.483
+   50000   114     0   235.2    97.8      0.0      1.0     26.6  0.36  0.23    1294  0.026  0.415
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(A_end) - L(reference)) [m]; nf>10, nf>30 = fraction with |ndpos| > 10, 30 m;
+  r = Pearson r between dpos and ndpos; PINNED predictor = pos(reference); FIXED predictor =
+  f_k * L(A_end), f_k the median head_frac at this A_end; err_pin, err_fix = median
+  |pos - predictor| [m]; pin_wins = fraction of stems where PINNED is closer (ties half)
+   A_end     n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_k err_pin err_fix pin_wins
+    1000   114     -40.5     -29.7     -18.9  0.94  0.48   0.43  0.556    23.0    17.4     0.43
+    2000   114     -31.7     -18.9     -10.1  0.75  0.29   0.44  0.502     7.0    18.9     0.58
+    5000   114     -15.8      -5.0       0.0  0.39  0.09   0.46  0.467     0.0    23.3     0.87
+   20000   114       0.0       7.7      22.8  0.46  0.10   0.42  0.483     0.0    24.6     0.83
+   50000   114       0.0      37.2      61.9  0.70  0.54   0.47  0.415     3.8    24.4     0.70
+  TABLE C. stems whose DEFAULT-run reference head is within 30 m of a field head: 38
+  d_near = distance from the head to the nearest field head (any); d_same = distance to the field
+  head nearest the default-run reference head; medians [m]; closer / farther = stems whose
+  d_same fell / rose by more than 1 m relative to A_end = 10000; in30 = fraction with d_same <= 30 m
+   A_end     n d_near_med d_same_med closer farther  in30
+    1000    38       50.0       52.3     10      18  0.21
+    2000    38       48.5       52.1     13      14  0.32
+    5000    38       39.2       44.6      7      11  0.39
+   10000    38       26.2       28.5      0       0  0.50
+   20000    38       27.1       35.6     11      10  0.47
+   50000    38       26.1       27.2     17      10  0.53
+  TABLE D. convergence: step = pos(A_end_2) - pos(A_end_1) for consecutive end positions [m];
+  n = stems valid at both; same = fraction with the identical head node; <=10 = fraction with
+  |step| <= 10 m (C12); dL_med = median increase in profile length [m]; n_mv = stems whose end
+  node actually changed between the two A_end (the end can stay put where a confluence makes the
+  area jump past both); same_mv, <=10_mv, |step|_mv = the same two fractions and the median |step|
+  over those n_mv stems only
+  A_end_1 A_end_2     n  dL_med step_q25 step_med step_q75  same  <=10  n_mv same_mv <=10_mv |step|_mv
+     1000    2000   114    16.4      0.0      0.0      8.1  0.39  0.67    98    0.30    0.61       3.9
+     2000    5000   114    23.6     -1.0      0.0     16.8  0.30  0.66   114    0.30    0.66       2.9
+     5000   10000   114    10.5      0.0      0.0      1.4  0.61  0.81    66    0.33    0.67       2.4
+    10000   20000   114    16.3      0.0      0.0      3.6  0.59  0.79    59    0.20    0.59       5.4
+    20000   50000   114    42.8      0.0      0.0      5.1  0.51  0.71    66    0.15    0.50       9.5
+  range of pos over A_end in [10000, 20000, 50000]: n = 114, median 4.2 m, fraction with range <= 10 m = 0.62, fraction with range 0 = 0.39
+  range of pos over A_end in [1000, 2000, 5000, 10000, 20000, 50000]: n = 114, median 44.6 m, fraction with range <= 10 m = 0.25, fraction with range 0 = 0.11
+
+====================================================================================================
+VARIANT C, head_rule = 'uppermost', stems = default-run sources at T = 2000, subset = all: 584 stems
+  pooled median head_frac f0 = 0.3922 (C6)
+  TABLE A. head position against the end position; displacement relative to A_end = 10000
+  n = stems valid at this A_end and at the reference; excl = the rest (profile reached the
+  outlet first, or degenerate); L = profile_len_m, pos = head_dist_m, medians [m];
+  dpos = pos(A_end) - pos(reference) [m], negative = upstream; f>10, f>30 = fraction with
+  |dpos| > 10, 30 m; A_head = median head_area_m2; A/Ae = median head_area_m2 / A_end;
+  frac = median head_frac
+   A_end     n  excl   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30  A_head   A/Ae   frac
+    1000   554    30    98.4    48.1    -46.1     -1.4      1.4  0.55  0.36     123  0.123  0.471
+    2000   554    30   118.3    53.0    -32.8      0.0      1.4  0.42  0.27     152  0.076  0.425
+    5000   554    30   148.0    58.9      0.0      0.0      0.0  0.20  0.12     185  0.037  0.391
+   10000   554    30   169.4    63.7      0.0      0.0      0.0  0.00  0.00     244  0.024  0.384
+   20000   544    40   199.2    71.8      0.0      0.0      1.4  0.22  0.12     366  0.018  0.365
+   50000   520    64   248.0    75.9      0.0      0.0      6.9  0.36  0.22     455  0.009  0.324
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(A_end) - L(reference)) [m]; nf>10, nf>30 = fraction with |ndpos| > 10, 30 m;
+  r = Pearson r between dpos and ndpos; PINNED predictor = pos(reference); FIXED predictor =
+  f_k * L(A_end), f_k the median head_frac at this A_end; err_pin, err_fix = median
+  |pos - predictor| [m]; pin_wins = fraction of stems where PINNED is closer (ties half)
+   A_end     n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_k err_pin err_fix pin_wins
+    1000   554     -38.3     -26.6     -16.6  0.90  0.41   0.25  0.471    13.0    15.6     0.52
+    2000   554     -30.3     -18.4      -9.4  0.72  0.26   0.28  0.425     5.7    17.3     0.65
+    5000   554     -15.3      -4.1       0.0  0.35  0.06   0.26  0.391     0.0    23.9     0.88
+   20000   544       0.0       2.4      19.8  0.39  0.14   0.22  0.365     0.0    30.5     0.86
+   50000   520       0.0      25.1      54.0  0.60  0.45   0.23  0.324     2.6    28.6     0.76
+  TABLE C. stems whose DEFAULT-run reference head is within 30 m of a field head: 40
+  d_near = distance from the head to the nearest field head (any); d_same = distance to the field
+  head nearest the default-run reference head; medians [m]; closer / farther = stems whose
+  d_same fell / rose by more than 1 m relative to A_end = 10000; in30 = fraction with d_same <= 30 m
+   A_end     n d_near_med d_same_med closer farther  in30
+    1000    40       50.3       52.9     10      20  0.20
+    2000    40       45.4       50.8     14      15  0.33
+    5000    40       39.2       41.7      7      12  0.38
+   10000    40       26.2       28.5      0       0  0.50
+   20000    40       27.1       35.6     11      10  0.47
+   50000    40       26.1       27.2     17      10  0.53
+  TABLE D. convergence: step = pos(A_end_2) - pos(A_end_1) for consecutive end positions [m];
+  n = stems valid at both; same = fraction with the identical head node; <=10 = fraction with
+  |step| <= 10 m (C12); dL_med = median increase in profile length [m]; n_mv = stems whose end
+  node actually changed between the two A_end (the end can stay put where a confluence makes the
+  area jump past both); same_mv, <=10_mv, |step|_mv = the same two fractions and the median |step|
+  over those n_mv stems only
+  A_end_1 A_end_2     n  dL_med step_q25 step_med step_q75  same  <=10  n_mv same_mv <=10_mv |step|_mv
+     1000    2000   584    16.1     -1.4      0.0      4.0  0.38  0.69   522    0.30    0.65       3.0
+     2000    5000   568    25.5     -1.4      0.0      7.7  0.32  0.70   568    0.32    0.70       2.4
+     5000   10000   554    10.5      0.0      0.0      0.0  0.60  0.80   311    0.29    0.65       3.0
+    10000   20000   544     6.2      0.0      0.0      1.4  0.58  0.78   280    0.18    0.58       6.4
+    20000   50000   520     0.0      0.0      0.0      0.0  0.58  0.74   250    0.14    0.47      11.6
+  range of pos over A_end in [10000, 20000, 50000]: n = 520, median 2.9 m, fraction with range <= 10 m = 0.62, fraction with range 0 = 0.43
+  range of pos over A_end in [1000, 2000, 5000, 10000, 20000, 50000]: n = 520, median 41.0 m, fraction with range <= 10 m = 0.29, fraction with range 0 = 0.11
+

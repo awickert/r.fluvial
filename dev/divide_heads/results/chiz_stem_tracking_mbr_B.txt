@@ -1,0 +1,96 @@
+COMPLETE
+chiz_stem_tracking.py  (2026-11-21 19:43)
+VARIANT B (see the VARIANTS section of the docstring); extra inputs: ['/home/awickert/dataanalysis/r.fluvial/dev/divide_heads/results/chiz_stem_tracking_mbr.csv', '/home/awickert/dataanalysis/r.fluvial/dev/divide_heads/results/chiz_stem_tracking_mbr_A.csv']
+INPUTS
+  DEM (topography): /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/mbr/mbr_dem_1m_clip.tif
+    shape (2458, 1799), res 1.0 m, west 400342.99997008, north 4366784.00004325, nodata cells 0
+  field heads (hull + Part 5 target): /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/mbr/clubb_mbr_heads.csv  (53 heads)
+  anchor (read only): /home/awickert/dataanalysis/r.fluvial/dev/divide_heads/results/low_t_sweep_mbr.csv
+  per-profile rows: /home/awickert/dataanalysis/r.fluvial/dev/divide_heads/results/chiz_stem_tracking_mbr_B.csv
+PARAMETERS
+  T list [10000, 5000, 3000, 2000, 1000, 500, 300, 200, 100] m^2 (task); threshold = int(T/res^2) cells
+  valleys='divides', min_segment_length=10, min_profile_nodes=21, A_0=1000.0, m_over_n=0.525, head_rule='global', extend_to_junction=False (dreich defaults = what low_t_sweep.py ran)
+  HULL_BUF 50.0 m (low_t_sweep.py); move thresholds (10.0, 30.0) m (task); field radius 30.0 m (task)
+  stem identity = identical hilltop node (choice C1); head = per-source head before dedup (C2); degenerate heads excluded (C3)
+  survey hull (+50.0 m): 53 of 53 field heads inside
+  smallest distance from a buffered-hull vertex to the DEM edge: 255 m
+fill + flowinfo: 56 s, 4421942 nodes
+  default-run rows (stems, subsets): /home/awickert/dataanalysis/r.fluvial/dev/divide_heads/results/chiz_stem_tracking_mbr.csv
+  variant-A rows (the fixed end node of each stem at the reference T): /home/awickert/dataanalysis/r.fluvial/dev/divide_heads/results/chiz_stem_tracking_mbr_A.csv
+Tref=10000: 928 (stem, T) rows written (19 s)
+Tref=5000: 1636 (stem, T) rows written (25 s)
+Tref=2000: 3601 (stem, T) rows written (36 s)
+
+VARIANT B. fixed end node per stem (variant A end at Tref); head against T
+  followed = stems with a default-run profile from the same hilltop at T; same_head = of
+  those, head node identical to the head at Tref; same_path = node sequence identical;
+  src_on_path = the default-run source at T lies on the hilltop -> fixed-end path;
+  L_med, pos_med, A_head, frac = medians of profile_len_m, head_dist_m, head_area_m2, head_frac;
+  nohead = profiles whose head is not on the profile (degenerate; counted, in no median)
+  Tref = 10000, subset = hull (by the default-run reference head): 25 stems
+    T_m2 followed same_head same_path src_on_path nohead   L_med pos_med  A_head   frac
+   10000       25        25        25          25      0   246.1   174.6   10412  0.760
+    5000       21        21        21          21      0   248.0   189.3   10695  0.790
+    3000       16        16        16          16      0   247.0   178.9   10000  0.800
+    2000       18        18        18          18      0   247.0   178.9   10554  0.775
+    1000       18        18        18          18      0   248.5   171.9    9910  0.712
+     500       18        18        18          18      0   244.3   171.9    9910  0.731
+     300       20        20        20          20      0   248.5   190.4   11227  0.791
+     200       23        23        23          23      0   248.0   183.3   10412  0.760
+     100       23        23        23          23      0   248.0   174.6   10412  0.760
+  Tref = 10000, subset = all (by the default-run reference head): 122 stems
+    T_m2 followed same_head same_path src_on_path nohead   L_med pos_med  A_head   frac
+   10000      122       122       122         122      0   295.2   192.9   10496  0.721
+    5000      104       104       104         104      0   295.8   194.5   10637  0.738
+    3000      101       101       101         101      0   296.1   195.7   10695  0.737
+    2000       97        97        97          97      0   293.9   192.6   10149  0.705
+    1000       91        91        91          91      0   295.4   193.1   10036  0.722
+     500       95        95        95          95      0   295.0   189.8   10036  0.705
+     300      102       102       102         102      0   294.4   192.9   10554  0.715
+     200      103       103       103         103      0   295.0   193.1   11550  0.733
+     100      113       113       113         113      0   295.0   194.3   11550  0.733
+  Tref = 5000, subset = hull (by the default-run reference head): 45 stems
+    T_m2 followed same_head same_path src_on_path nohead   L_med pos_med  A_head   frac
+   10000       24        24        24          24      0   240.2   188.2    9726  0.795
+    5000       45        45        45          45      0   211.3   170.8    8023  0.801
+    3000       33        33        33          33      0   213.0   171.0    7274  0.807
+    2000       35        35        35          35      0   211.3   170.8    8098  0.801
+    1000       34        34        34          34      0   211.8   170.9    8153  0.804
+     500       33        33        33          33      0   213.0   171.0    8023  0.798
+     300       35        35        35          35      0   216.6   180.4    8452  0.807
+     200       41        41        41          41      0   213.0   170.8    8023  0.800
+     100       43        43        43          43      0   212.3   170.8    8023  0.800
+  Tref = 5000, subset = all (by the default-run reference head): 225 stems
+    T_m2 followed same_head same_path src_on_path nohead   L_med pos_med  A_head   frac
+   10000      104       104       104         104      0   260.7   188.4    9278  0.791
+    5000      225       225       225         225      0   227.9   172.0    6843  0.801
+    3000      198       198       198         198      0   231.5   172.5    6803  0.805
+    2000      184       184       184         184      0   227.9   171.2    6478  0.784
+    1000      176       176       176         176      0   227.9   171.2    6672  0.789
+     500      174       174       174         174      0   230.5   173.5    6808  0.788
+     300      185       185       185         185      0   231.8   174.2    6753  0.790
+     200      185       185       185         185      0   230.1   175.5    6826  0.798
+     100      205       205       205         205      0   225.4   172.4    6900  0.803
+  Tref = 2000, subset = hull (by the default-run reference head): 114 stems
+    T_m2 followed same_head same_path src_on_path nohead   L_med pos_med  A_head   frac
+   10000       22        22        22           9      0   168.8   138.0    4919  0.888
+    5000       35        35        35          34      0   169.2   141.6    4663  0.881
+    3000       62        62        62          62      0   162.6   134.1    3358  0.854
+    2000      114       114       114         114      0   151.2   122.8    2358  0.856
+    1000       90        90        90          90      0   153.9   125.6    2380  0.864
+     500       80        80        80          80      0   152.3   131.3    2349  0.866
+     300       93        93        93          93      0   153.1   124.8    2199  0.860
+     200       99        99        99          99      0   153.1   122.9    2353  0.856
+     100      104       104       104         104      0   150.6   122.4    2349  0.856
+  Tref = 2000, subset = all (by the default-run reference head): 584 stems
+    T_m2 followed same_head same_path src_on_path nohead   L_med pos_med  A_head   frac
+   10000       97        97        97          49      0   178.0   139.3    3669  0.864
+    5000      184       184       184         180      0   193.3   143.4    3858  0.855
+    3000      333       333       333         333      0   173.9   132.2    2997  0.845
+    2000      584       584       584         584      0   158.8   122.6    2262  0.848
+    1000      470       470       470         470      0   161.6   123.0    2196  0.843
+     500      453       453       453         453      0   161.0   122.9    2259  0.851
+     300      480       480       480         480      0   162.6   123.1    2232  0.845
+     200      476       476       476         476      0   159.5   122.0    2293  0.846
+     100      524       524       524         524      0   158.7   122.3    2280  0.848
+
