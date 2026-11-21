@@ -44,6 +44,18 @@ process law, and it does not assume a rectangular grid: a surface is anything
 that gives an elevation and a gradient at a point. It is **not yet wired into
 a GRASS module.**
 
+## In development: valley heads from tangential curvature
+
+[`rivernetworkx.valleyheads`](rivernetworkx/valleyheads.py) marks the valley
+head on a flow path: walking down from the crest, the uppermost point at which
+the tangential (across-flow) curvature of the smoothed surface exceeds a
+threshold and stays above it. This is the hillslope-to-valley boundary, upstream
+of the channel head. Every length is in map units. **Its threshold is not yet
+landscape-derived:** the value that matched the slope&ndash;area rollover on
+four 1&nbsp;m lidar sites finds almost nothing on a 5&nbsp;m DEM
+([`dev/valleyheads_trout/`](dev/valleyheads_trout/)). It is **not yet wired
+into a GRASS module.**
+
 ## In development: drainage-divide networks &rarr; channel heads
 
 Work toward extracting **channel heads from drainage divides** &mdash; a

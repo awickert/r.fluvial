@@ -8,6 +8,16 @@ and this project aims to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **`rivernetworkx.valleyheads`: valley heads from tangential curvature
+  along flow paths.** `valley_heads` walks each source's flow path from its
+  crest down to the first tributary junction (`valley_profile`) and returns
+  the uppermost node at which the running mean of the tangential curvature
+  (`tangential_curvature`, of the Gaussian-smoothed surface) exceeds a
+  threshold and stays above it over a reach. Smoothing, running mean, and
+  reach are lengths in map units, so that one set of parameters means the
+  same thing at any cell size. The defaults are those of the prototype on
+  1&nbsp;m lidar; they are choices, and the threshold does not carry over to a
+  5&nbsp;m DEM (`dev/valleyheads_trout/`). Needs SciPy for the smoothing.
 - **`rivernetworkx.contoured`: the landscape-contoured grid.** Two grids,
   with no process law in either. Grid 1 is the river network as `build_graph`
   makes it. Grid 2 is lines of steepest descent, each traced from a seed on a
