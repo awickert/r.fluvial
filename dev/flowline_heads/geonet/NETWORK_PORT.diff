@@ -1,0 +1,193 @@
+--- /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/Old_Version/pygeonet_network_delineation.py	2026-11-21 17:03:40.026613225 +0100
++++ pygeonet_network_delineation.py	2026-11-21 17:12:54.797528433 +0100
+@@ -1,7 +1,7 @@
+ import numpy as np
+ import pandas as pd
+ import numpy.ma as npma
+-from time import clock
++from time import perf_counter as clock
+ from pygeonet_plot import *
+ from pygeonet_rasterio import *
+ from pygeonet_vectorio import *
+@@ -122,15 +122,15 @@
+             diagonalPixelGeodesicDistanceList= np.array(geodesicDistanceArray[rw5[~rw5.mask],\
+                 rw6[~rw6.mask]])
+         except:
+-            print neighborPixelSkeletonEndPointList
+-            print allAllowedIndex
+-            print allGeodesicDistanceList
+-            print popinfC
+-            print popinfD
+-            print popinfA
+-            print rw1,rw2,rw3,rw4,rw5,rw6
+-            print rw1[~rw1.mask]
+-            print rw2[~rw2.mask]
++            print(neighborPixelSkeletonEndPointList)
++            print(allAllowedIndex)
++            print(allGeodesicDistanceList)
++            print(popinfC)
++            print(popinfD)
++            print(popinfA)
++            print(rw1,rw2,rw3,rw4,rw5,rw6)
++            print(rw1[~rw1.mask])
++            print(rw2[~rw2.mask])
+         #print allGeodesicDistanceList
+         #print cardinalPixelGeodesicDistanceList
+         #print diagonalPixelGeodesicDistanceList
+@@ -149,17 +149,17 @@
+         dF = 0
+ 
+         #print allFinal,cardinalFinal,diagonalFinal
+-        for aFi in xrange(0,8):
++        for aFi in range(0,8):
+             if ~np.isnan(allFinal[0,aFi]):
+                 allFinal[0,aFi] = allGeodesicDistanceList[aF]
+                 aF = aF+1
+         #--------
+-        for cFi in xrange(0,4):
++        for cFi in range(0,4):
+             if ~np.isnan(cardinalFinal[0,cFi]):
+                 cardinalFinal[0,cFi] = cardinalPixelGeodesicDistanceList[cF]
+                 cF = cF+1
+         #--------
+-        for dFi in xrange(0,4):
++        for dFi in range(0,4):
+             if ~np.isnan(diagonalFinal[0,dFi]):
+                 diagonalFinal[0,dFi] = diagonalPixelGeodesicDistanceList[dF]
+                 dF = dF+1
+@@ -204,7 +204,7 @@
+             #print channelHeadGeodesicDistance
+             break
+         elif np.isnan(chosenGeodesicDistanceFromAll):
+-            print "equal NaN"
++            print("equal NaN")
+             break
+         #print 'before assig:',channelHeadGeodesicDistance
+         channelHeadGeodesicDistance = chosenGeodesicDistanceFromAll
+@@ -227,50 +227,50 @@
+     gisdbdir = Parameters.gisdbdir
+     locationGeonet = 'geonet'
+     mapsetGeonet = 'geonetuser'
+-    print gsetup.init(gisbase, gisdbdir, locationGeonet, mapsetGeonet)
++    print(gsetup.init(gisbase, gisdbdir, locationGeonet, mapsetGeonet))
+     # Read the filtered DEM
+-    print 'r.in.gdal'
++    print('r.in.gdal')
+     outfilepathgeodesic = Parameters.geonetResultsDir
+     outfilenamegeodesic = Parameters.demFileName
+     outfilenamegeodesic = outfilenamegeodesic.split('.')[0]+'_geodesicDistance.tif'
+     inputgeodesictifile = outfilepathgeodesic +'\\'+outfilenamegeodesic
+-    print 'importing goedesic tif: ',inputgeodesictifile
+-    print g.run_command('r.in.gdal', input=inputgeodesictifile, \
+-                        output=outfilenamegeodesic,overwrite=True)
++    print('importing goedesic tif: ',inputgeodesictifile)
++    print(g.run_command('r.in.gdal', input=inputgeodesictifile, \
++                        output=outfilenamegeodesic,overwrite=True))
+     
+     # The maximum number of points is 1024
+     # --- have to add a check---
+     # -- seems to run for large point shapefiles without fail.
+     
+-    print 'importing channel heads shape file'
++    print('importing channel heads shape file')
+     channeheadsshapefileName = Parameters.pointshapefileName
+     inputshapefilepath = Parameters.pointFileName
+-    print g.run_command('v.in.ogr',input = inputshapefilepath,\
++    print(g.run_command('v.in.ogr',input = inputshapefilepath,\
+                         layer=channeheadsshapefileName,output=channeheadsshapefileName,\
+-                        geometry='Point')
++                        geometry='Point'))
+     
+-    print 'executing r.drain'
+-    print g.run_command('r.drain',input=outfilenamegeodesic,\
++    print('executing r.drain')
++    print(g.run_command('r.drain',input=outfilenamegeodesic,\
+                         output='discretegeodesicsras',\
+-                        start_points=channeheadsshapefileName)
+-    print 'thining the discrete geodesic raster'
+-    print g.run_command('r.thin',input='discretegeodesicsras',\
+-                        output='discretegeodesicsrasthin')
++                        start_points=channeheadsshapefileName))
++    print('thining the discrete geodesic raster')
++    print(g.run_command('r.thin',input='discretegeodesicsras',\
++                        output='discretegeodesicsrasthin'))
+     
+-    print 'converting the raster geodesic to vector map'
+-    print g.run_command('r.to.vect',input = 'discretegeodesicsrasthin',\
+-                        output='discretegeovec', type='line')
++    print('converting the raster geodesic to vector map')
++    print(g.run_command('r.to.vect',input = 'discretegeodesicsrasthin',\
++                        output='discretegeovec', type='line'))
+ 
+ ##    g.run_command('v.net',input='discretegeovec',output='networknode',operation='nodes')
+ ##    g.run_command('v.out.ogr', input= 'networknode',type='point',layer='2',\
+ ##                  output=Parameters.geonetResultsDir+"Test.shp",\
+ ##                  format='ESRI_Shapefile')
+     
+-    print 'exporting the geodesics as shapefile'
+-    print g.run_command('v.out.ogr', input= 'discretegeovec',\
++    print('exporting the geodesics as shapefile')
++    print(g.run_command('v.out.ogr', input= 'discretegeovec',\
+                         output=Parameters.drainagelineFileName,\
+-                        format='ESRI_Shapefile')
+-    print 'completed discrete geodesics'
++                        format='ESRI_Shapefile'))
++    print('completed discrete geodesics')
+     # ---draining algorithm finished
+ 
+ 
+@@ -320,18 +320,18 @@
+ def Channel_Definition(xx,yy,geodesicDistanceArray,basinIndexArray,flowDirectionsArray):
+     # Do compute discrete geodesics
+     ## compute_discrete_geodesic_v1()
+-    print 'Computing discrete geodesics'
++    print('Computing discrete geodesics')
+     numberOfEndPoints = len(xx)
+     geodesicPathsCellDic = {}
+     reachCodeDirectory = np.zeros((2,numberOfEndPoints))
+     outerbounds = geodesicDistanceArray.shape
+     for i in range(0,numberOfEndPoints):
+-        print 'EndPoint# ',(i+1),'/',numberOfEndPoints
++        print('EndPoint# ',(i+1),'/',numberOfEndPoints)
+         xEndPoint = xx[i]
+         yEndPoint = yy[i]
+         skeletonEndPoint = np.array([[yEndPoint],[xEndPoint]]) 
+         watershedLabel = basinIndexArray[yEndPoint,xEndPoint]
+-        print 'watershedLabel',watershedLabel
++        print('watershedLabel',watershedLabel)
+         watershedIndexList = basinIndexArray == watershedLabel
+         geodesicDistanceArrayMask = np.zeros((geodesicDistanceArray.shape))
+         geodesicDistanceArrayMask[watershedIndexList]= \
+@@ -344,7 +344,7 @@
+     #print 'geodesicPathsCellList',geodesicPathsCellList
+     NewgeodesicPathsCellDic, numberOfEndPoints, geodesicPathsCellList, jx, jy = Channel_Reconstruct(geodesicPathsCellDic,
+                                                                                                     numberOfEndPoints)
+-    df_channel = pd.DataFrame(NewgeodesicPathsCellDic.items(),columns=['ID', 'PathCellList'])
++    df_channel = pd.DataFrame(list(NewgeodesicPathsCellDic.items()),columns=['ID', 'PathCellList'])
+     df_channel.to_csv(Parameters.streamcellFileName, index=False)
+     if defaults.doPlot==1:
+         channel_plot(flowDirectionsArray,
+@@ -361,13 +361,13 @@
+     outfilepath = Parameters.geonetResultsDir
+     demName = Parameters.demFileName.split('.')[0]
+     basin_filename = demName+'_basins.tif'
+-    basinIndexArray = read_geotif_generic(outfilepath, basin_filename)
++    basinIndexArray = read_geotif_generic(outfilepath, basin_filename)[0]
+     fdr_filename = demName + '_fdr.tif'
+-    flowDirectionsArray = read_geotif_generic(outfilepath, fdr_filename)
++    flowDirectionsArray = read_geotif_generic(outfilepath, fdr_filename)[0]
+     geodesic_filename = demName+'_geodesicDistance.tif'
+-    geodesicDistanceArray = read_geotif_generic(outfilepath, geodesic_filename)
++    geodesicDistanceArray = read_geotif_generic(outfilepath, geodesic_filename)[0]
+     channelhead_filename = demName+'_channelHeads.tif'
+-    channelheadArray = read_geotif_generic(outfilepath, channelhead_filename)
++    channelheadArray = read_geotif_generic(outfilepath, channelhead_filename)[0]
+     channelheadArray = np.where(channelheadArray==1)
+     xx = channelheadArray[1]
+     yy = channelheadArray[0]
+@@ -377,4 +377,4 @@
+     t0 = clock()
+     main()
+     t1 = clock()
+-    print "time taken to complete channel definition is: ",t1-t0," seconds"
++    print("time taken to complete channel definition is: ",t1-t0," seconds")

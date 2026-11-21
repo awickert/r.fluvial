@@ -1,0 +1,53 @@
+GeoNet's channel heads against field-mapped heads, run by run.
+
+Inputs (none is written to):
+  GRID   a directory with one subdirectory per GeoNet run, each holding
+         heads_detail.csv (one row per head GeoNet reports: cell-center
+         easting and northing, component_size, geodesic_nan, ...), and
+         runs.csv listing the runs and their settings. GeoNet is
+         github.com/passaH2O/GeoNet at e7e1bdb (Passalacqua et al., 2010;
+         Sangireddy et al., 2016), run on the same DEM as
+         flowline_convergence.py.
+  HEADS  easting,northing of the field heads, one header line.
+
+What is counted, per run: heads GeoNet reports; of those, heads whose
+geodesic distance is NaN (cells in edge basins its fast marching never
+reached, which it reports as heads all the same) and which are LEFT OUT of
+everything after; heads inside the field survey (the convex hull of the field
+heads grown by BUFFER); recall at r (field heads with a GeoNet head within
+r) and precision at r (in-survey GeoNet heads with a field head within r),
+for r in RADII; and the median distance from a field head to the nearest
+GeoNet head. With many heads recall is easy: read it with the in-survey count
+(the field survey has 53).
+
+Choices: BUFFER and RADII, as in dev/divide_heads (50 m; 30 and 50 m), plus
+10 m.
+
+    python3 dev/flowline_heads/geonet_compare.py GRID HEADS
+
+field heads: 53
+Columns: run; heads GeoNet reports; left out (NaN geodesic distance); in the field survey (hull + 50 m); recall at 10, 30, 50 m; precision at 10, 30, 50 m; median distance from a field head to the nearest GeoNet head [m].
+f200_geometric_sd15_cut03       28     5     9 | 0.06 0.15 0.15 | 0.22 0.56 0.56 |  208.5
+f200_geometric_sd15_nocut     1080   274   145 | 0.53 0.94 1.00 | 0.19 0.40 0.52 |    9.2
+f200_geometric_qq1_cut03       130    12    36 | 0.09 0.30 0.43 | 0.14 0.33 0.61 |   98.1
+f200_geometric_qq1_nocut      1814   879   157 | 0.36 0.83 0.91 | 0.11 0.32 0.50 |   14.5
+f200_laplacian_sd15_cut03       35     0    13 | 0.06 0.17 0.26 | 0.23 0.46 0.62 |  109.4
+f200_laplacian_sd15_nocut     1020   212   207 | 0.43 0.92 0.98 | 0.11 0.31 0.48 |   10.6
+f200_laplacian_qq1_cut03       109     1    47 | 0.21 0.49 0.62 | 0.21 0.47 0.64 |   30.4
+f200_laplacian_qq1_nocut      1732   583   202 | 0.49 0.92 1.00 | 0.15 0.36 0.51 |   10.1
+f1000_geometric_sd15_cut03      38     1    11 | 0.06 0.23 0.34 | 0.27 0.73 0.82 |  148.9
+f1000_geometric_sd15_nocut     650    87   108 | 0.38 0.75 0.98 | 0.21 0.39 0.56 |   12.1
+f1000_geometric_qq1_cut03       71     2    26 | 0.15 0.36 0.40 | 0.31 0.50 0.54 |   86.9
+f1000_geometric_qq1_nocut      609   104    94 | 0.40 0.77 0.96 | 0.26 0.41 0.57 |   12.7
+f1000_laplacian_sd15_cut03      24     0     8 | 0.02 0.09 0.23 | 0.12 0.50 0.62 |  186.0
+f1000_laplacian_sd15_nocut     637    55   157 | 0.38 0.79 0.96 | 0.15 0.32 0.49 |   12.9
+f1000_laplacian_qq1_cut03       93     2    36 | 0.23 0.47 0.58 | 0.33 0.56 0.61 |   32.6
+f1000_laplacian_qq1_nocut      714    83   104 | 0.42 0.77 0.96 | 0.24 0.38 0.54 |   12.7
+f3000_geometric_sd15_cut03      20     1     6 | 0.02 0.06 0.19 | 0.17 0.33 0.83 |  204.8
+f3000_geometric_sd15_nocut     554    14    93 | 0.08 0.53 0.81 | 0.06 0.34 0.51 |   28.4
+f3000_geometric_qq1_cut03       38     1    10 | 0.02 0.17 0.19 | 0.10 0.50 0.50 |  206.2
+f3000_geometric_qq1_nocut      501    17    86 | 0.08 0.53 0.79 | 0.07 0.37 0.53 |   28.4
+f3000_laplacian_sd15_cut03      16     0     6 | 0.00 0.06 0.15 | 0.00 0.33 0.67 |  198.6
+f3000_laplacian_sd15_nocut     586     3   133 | 0.09 0.55 0.85 | 0.05 0.26 0.45 |   27.5
+f3000_laplacian_qq1_cut03       65     2    21 | 0.04 0.30 0.42 | 0.10 0.57 0.62 |   63.2
+f3000_laplacian_qq1_nocut      617    16    98 | 0.08 0.53 0.79 | 0.06 0.33 0.47 |   28.4

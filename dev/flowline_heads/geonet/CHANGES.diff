@@ -1,0 +1,627 @@
+diff -ruN -x .git -x __pycache__ -x project_pointer.cfg /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_channel_head_definition.py GeoNet/pygeonet_channel_head_definition.py
+--- /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_channel_head_definition.py	2026-11-21 17:03:40.026613225 +0100
++++ GeoNet/pygeonet_channel_head_definition.py	2026-11-21 17:26:57.903733024 +0100
+@@ -1,7 +1,7 @@
+ import numpy as np
+ import time
+ from scipy import ndimage
+-from time import clock
++from time import perf_counter as clock  # was: from time import clock (removed in Python 3.8; unused here)
+ from pygeonet_rasterio import *
+ from pygeonet_vectorio import *
+ from pygeonet_plot import *
+@@ -53,6 +53,8 @@
+     # skeletonEndPointsList detection
+     
+     skeletonNumElementsThreshold = skeletonNumElementsHistogramX[test_thresh[0]]
++    if os.environ.get('GEONET_COMPONENT_CUT') == 'none':  # grid hook (not in stock GeoNet): search every component
++        skeletonNumElementsThreshold = 0
+     print(f'skeletonNumElementsThreshold: {str(skeletonNumElementsThreshold)}')
+     
+     # Scan the array for finding the channel heads
+diff -ruN -x .git -x __pycache__ -x project_pointer.cfg /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_defaults.py GeoNet/pygeonet_defaults.py
+--- /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_defaults.py	2026-11-21 17:03:40.027613228 +0100
++++ GeoNet/pygeonet_defaults.py	2026-11-21 17:26:57.893535787 +0100
+@@ -74,3 +74,10 @@
+ endPointSearchBoxSize = 30 # Median hillslope of the input DEM, i.e. the distance between each pixel and the first channelized downslope pixel.
+ # Option used in discrete geodesic path finding from channel heads to outlets
+ doTrueGradientDescent = 1
++
++# ---- grid hooks (not in stock GeoNet): environment overrides; unset = stock value ----
++if os.environ.get('GEONET_FLOW_THRESHOLD'):
++    flowThresholdForSkeleton = int(os.environ['GEONET_FLOW_THRESHOLD'])
++if os.environ.get('GEONET_CURVATURE_METHOD'):
++    curvatureCalcMethod = os.environ['GEONET_CURVATURE_METHOD']
++print('PARAM flowThresholdForSkeleton =', flowThresholdForSkeleton, '; curvatureCalcMethod =', curvatureCalcMethod)
+diff -ruN -x .git -x __pycache__ -x project_pointer.cfg /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_grass_tmploc.py GeoNet/pygeonet_grass_tmploc.py
+--- /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_grass_tmploc.py	1970-01-01 01:00:00.000000000 +0100
++++ GeoNet/pygeonet_grass_tmploc.py	2026-11-21 17:08:20.043305856 +0100
+@@ -0,0 +1,113 @@
++# Replacement for pygeonet_grass_py3.py (NOT part of stock GeoNet).
++#
++# Runs the same GRASS commands with the same parameters as
++# pygeonet_grass_py3.py, but inside a throwaway `grass --tmp-location`
++# session, so that nothing is created or deleted under ~/grassdata and
++# g.extension is never called. r.stream.basins must already be installed.
++#
++# Usage (outside GRASS):  python pygeonet_grass_tmploc.py
++# It re-executes itself as
++#   grass --tmp-location <PM_filtered_grassgis.tif> --exec python pygeonet_grass_tmploc.py --in-grass
++import os
++import sys
++import subprocess
++from time import perf_counter
++from pygeonet_rasterio import *
++
++
++def grass_steps(filteredDemArray):
++    import grass.script as g
++    geotiff = Parameters.pmGrassGISfileName
++    print(g.read_command('g.version'))
++    print(g.read_command('g.gisenv'))
++    # ---- from here on: the commands of pygeonet_grass_py3.py, verbatim ----
++    print('Import filtered DEM into GRASSGIS and '
++          'name the new layer with the DEM name')
++    demFileName = Parameters.demFileName
++    geotiffmapraster = demFileName.split('.')[0]
++    print('GRASSGIS layer name: ', geotiffmapraster)
++    g.run_command('r.in.gdal', input=geotiff,
++                  output=geotiffmapraster, overwrite=True)
++    print('Region after r.in.gdal (not altered by this script):')
++    print(g.read_command('g.region', flags='p'))
++    print("Calling the r.watershed command from GRASS GIS")
++    subbasinThreshold = defaults.thresholdAreaSubBasinIndexing
++    if (not hasattr(Parameters, 'xDemSize')) or (not hasattr(Parameters, 'yDemSize')):
++        Parameters.yDemSize = np.size(filteredDemArray, 0)
++        Parameters.xDemSize = np.size(filteredDemArray, 1)
++    if Parameters.xDemSize > 4000 or Parameters.yDemSize > 4000:
++        print('using swap memory option for large size DEM')
++        g.run_command('r.watershed', flags='am', overwrite=True,
++                      elevation=geotiffmapraster,
++                      threshold=subbasinThreshold,
++                      drainage='dra1v23')
++        g.run_command('r.watershed', flags='am', overwrite=True,
++                      elevation=geotiffmapraster,
++                      threshold=subbasinThreshold,
++                      accumulation='acc1v23')
++    else:
++        g.run_command('r.watershed', flags='a', overwrite=True,
++                      elevation=geotiffmapraster,
++                      threshold=subbasinThreshold,
++                      accumulation='acc1v23',
++                      drainage='dra1v23')
++    print('Identify outlets by negative flow direction')
++    g.run_command('r.mapcalc', overwrite=True,
++                  expression='outletmap = if(dra1v23 >= 0,null(),1)')
++    print('Convert outlet raster to vector')
++    g.run_command('r.to.vect', overwrite=True,
++                  input='outletmap', output='outletsmapvec',
++                  type='point')
++    print('Delineate basins according to outlets')
++    g.run_command('r.stream.basins', overwrite=True,
++                  direction='dra1v23', points='outletsmapvec',
++                  basins='outletbasins')
++    # Save the outputs as TIFs
++    outlet_filename = geotiffmapraster + '_outlets.tif'
++    g.run_command('r.out.gdal', overwrite=True,
++                  input='outletmap', type='Float32',
++                  output=os.path.join(Parameters.geonetResultsDir,
++                                      outlet_filename),
++                  format='GTiff')
++    outputFAC_filename = geotiffmapraster + '_fac.tif'
++    g.run_command('r.out.gdal', overwrite=True,
++                  input='acc1v23', type='Float64',
++                  output=os.path.join(Parameters.geonetResultsDir,
++                                      outputFAC_filename),
++                  format='GTiff')
++    outputFDR_filename = geotiffmapraster + '_fdr.tif'
++    g.run_command('r.out.gdal', overwrite=True,
++                  input="dra1v23", type='Int32',
++                  output=os.path.join(Parameters.geonetResultsDir,
++                                      outputFDR_filename),
++                  format='GTiff')
++    outputBAS_filename = geotiffmapraster + '_basins.tif'
++    g.run_command('r.out.gdal', overwrite=True,
++                  input="outletbasins", type='Int16',
++                  output=os.path.join(Parameters.geonetResultsDir,
++                                      outputBAS_filename),
++                  format='GTiff')
++    # ---- end of stock commands; diagnostics only below ----
++    for m in ('acc1v23', 'dra1v23', 'outletmap', 'outletbasins'):
++        print(m, g.read_command('r.info', flags='gr', map=m).split())
++    print('outlet points:', g.read_command('v.info', flags='t', map='outletsmapvec').split())
++
++
++def main():
++    if '--in-grass' in sys.argv:
++        filteredDemArray = read_geotif_filteredDEM()
++        grass_steps(filteredDemArray)
++    else:
++        cmd = ['grass', '--tmp-location', Parameters.pmGrassGISfileName,
++               '--exec', sys.executable, os.path.abspath(__file__), '--in-grass']
++        print(' '.join(cmd))
++        sys.stdout.flush()
++        sys.exit(subprocess.call(cmd))
++
++
++if __name__ == '__main__':
++    t0 = perf_counter()
++    main()
++    t1 = perf_counter()
++    print(("time taken to complete flow accumulation:", t1-t0, " seconds"))
++    sys.exit(0)
+diff -ruN -x .git -x __pycache__ -x project_pointer.cfg /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_network_delineation.py GeoNet/pygeonet_network_delineation.py
+--- /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_network_delineation.py	1970-01-01 01:00:00.000000000 +0100
++++ GeoNet/pygeonet_network_delineation.py	2026-11-21 17:12:54.797528433 +0100
+@@ -0,0 +1,380 @@
++import numpy as np
++import pandas as pd
++import numpy.ma as npma
++from time import perf_counter as clock
++from pygeonet_plot import *
++from pygeonet_rasterio import *
++from pygeonet_vectorio import *
++
++# Compute discrete geodesics
++def compute_discrete_geodesic(geodesicDistanceArray,skeletonEndPoint,doTrueGradientDescent,num):
++    #print 'computing discrete geodesics'
++    # Extract a discrete geodesic path in 2D
++    # D = geodesic distance matrix
++    # x = channel head or start point
++    # path = variable that stores the pixel values of the stream line.
++    skeletonEndPoint = skeletonEndPoint[:]
++    #print skeletonEndPoint[:]
++    streamPathPixelList = skeletonEndPoint[:]
++    #print 'skeletonEndPoint',skeletonEndPoint
++    # Creating the 8 cell neighbor moves
++    tempArrayDxMoves = [1, -1, 0, 0, 1, -1, 1, -1]
++    tempArrayDyMoves = [0, 0, 1, -1, 1, -1, -1, 1]
++    tempArray = [tempArrayDxMoves,tempArrayDyMoves]
++    # Get the geodesic value for the channel head
++    channelHeadGeodesicDistance = geodesicDistanceArray[skeletonEndPoint[0],skeletonEndPoint[1]]
++    #print 'channelHeadGeodesicDistance',channelHeadGeodesicDistance
++    # Get the size of the geodesic distance
++    geodesicDistanceArraySize = geodesicDistanceArray.shape
++    #print geodesicDistanceArraySize
++    # While we find a geodesic distance less then previous value
++    while True:
++        cardinalDxMoves = [1, -1, 0, 0]
++        cardinalDyMoves = [0, 0, 1, -1]
++        diagonalDxMoves = [1, -1, 1, -1]
++        diagonalDyMoves = [1, -1, -1, 1]
++        cardinalAllPossibleMoves = [cardinalDxMoves,cardinalDyMoves]
++        diagonalAllPossibleMoves = [diagonalDxMoves,diagonalDyMoves]
++        tempStreamPathPixelList = streamPathPixelList[:,-1]
++        #print tempStreamPathPixelList
++        tempStreamPathPixelListA = np.array([[tempStreamPathPixelList[0]],\
++                                             [tempStreamPathPixelList[1]]])
++        cardinalSkeletonEndPoint = np.repeat(tempStreamPathPixelListA,4,axis=1)+\
++                                      cardinalAllPossibleMoves
++        diagonalSkeletonEndPoint = np.repeat(tempStreamPathPixelListA,4,axis=1)+\
++                                   diagonalAllPossibleMoves
++        r1 = cardinalSkeletonEndPoint.tolist()[0]
++        r2 = cardinalSkeletonEndPoint.tolist()[1]
++        r3 = diagonalSkeletonEndPoint.tolist()[0]
++        r4 = diagonalSkeletonEndPoint.tolist()[1]
++
++        neighborPixelSkeletonEndPointList = np.array([r1 + r3,r2 + r4])
++
++        r5 = neighborPixelSkeletonEndPointList.tolist()[0]
++        r6 = neighborPixelSkeletonEndPointList.tolist()[1]
++
++        # Get the indices which are not on boundary
++        cardinalAllowedIndex0 = np.array([cardinalSkeletonEndPoint[0,:] > 0] and\
++                               [cardinalSkeletonEndPoint[0,:] < geodesicDistanceArraySize[0]])
++        cardinalAllowedIndex1 = np.array([cardinalSkeletonEndPoint[1,:] > 0] and\
++                               [cardinalSkeletonEndPoint[1,:] < geodesicDistanceArraySize[1]])        
++        cardinalAllowedIndex = cardinalAllowedIndex0 * cardinalAllowedIndex1
++        
++        diagonalAllowedIndex0 = np.array([diagonalSkeletonEndPoint[0,:] > 0] and \
++                               [diagonalSkeletonEndPoint[0,:] < geodesicDistanceArraySize[0]])
++        diagonalAllowedIndex1 = np.array([diagonalSkeletonEndPoint[1,:] > 0] and\
++                               [diagonalSkeletonEndPoint[1,:] < geodesicDistanceArraySize[1]])
++        diagonalAllowedIndex = diagonalAllowedIndex0 * diagonalAllowedIndex1
++        
++        allAllowedIndex0 = np.array([neighborPixelSkeletonEndPointList[0,:] > 0] and\
++                    [neighborPixelSkeletonEndPointList[0,:] < geodesicDistanceArraySize[0]])        
++        allAllowedIndex1= np.array([neighborPixelSkeletonEndPointList[1,:] > 0] and\
++                    [neighborPixelSkeletonEndPointList[1,:] < geodesicDistanceArraySize[1]])
++        allAllowedIndex = allAllowedIndex0 * allAllowedIndex1
++        
++        #print cardinalAllowedIndex[0]
++        #print diagonalAllowedIndex[0]
++        #print allAllowedIndex[0]
++
++        # Now remove neighbors that are no boundary
++        # build the true false array
++        tfCarray = np.array([cardinalAllowedIndex[0],cardinalAllowedIndex[0]])
++        tfCarrayMask = np.zeros((tfCarray.shape))
++        tfCarrayMask[tfCarray==False]=1
++        popinfC = np.where(tfCarray[0,:]==False)
++        #print popinfC
++        
++        tfDarray = np.array([diagonalAllowedIndex[0],diagonalAllowedIndex[0]])
++        tfDarrayMask = np.zeros((tfDarray.shape))
++        tfDarrayMask[tfDarray==False]=1
++        popinfD = np.where(tfDarray[0,:]==False)
++        #print popinfD
++        
++        tfAarray = np.array([allAllowedIndex[0],allAllowedIndex[0]])
++        tfAarrayMask = np.zeros((tfAarray.shape))
++        tfAarrayMask[tfAarray==False]=1
++        popinfA = np.where(tfAarray[0,:]==False)
++        #print popinfA
++        
++        # Now remove the false indices from our neighborhood matrix
++        # Now arrange the arrays above
++        cardinalSkeletonEndPointAllowed = npma.masked_array(cardinalSkeletonEndPoint,\
++                                                            mask=tfCarrayMask)
++        diagonalSkeletonEndPointAllowed = npma.masked_array(diagonalSkeletonEndPoint,\
++                                                            mask=tfDarrayMask)
++        neighborPixelSkeletonEndPointListAllowed=npma.masked_array(neighborPixelSkeletonEndPointList,\
++                                                            mask=tfAarrayMask)
++
++        rw1 = neighborPixelSkeletonEndPointListAllowed[0,:]
++        rw2 = neighborPixelSkeletonEndPointListAllowed[1,:]
++        rw3 = cardinalSkeletonEndPointAllowed[0,:]
++        rw4 = cardinalSkeletonEndPointAllowed[1,:]
++        rw5 = diagonalSkeletonEndPointAllowed[0,:]
++        rw6 = diagonalSkeletonEndPointAllowed[1,:]
++        # Get the minimum value of geodesic distance in the 8 cell neighbor
++        # Get the values of D(I) and adjust values for diagonal elements
++        try:
++            allGeodesicDistanceList = np.array(geodesicDistanceArray[rw1[~rw1.mask],\
++                rw2[~rw2.mask]])
++            # new line   
++            cardinalPixelGeodesicDistanceList = np.array(geodesicDistanceArray[rw3[~rw3.mask],\
++                rw4[~rw4.mask]])
++            diagonalPixelGeodesicDistanceList= np.array(geodesicDistanceArray[rw5[~rw5.mask],\
++                rw6[~rw6.mask]])
++        except:
++            print(neighborPixelSkeletonEndPointList)
++            print(allAllowedIndex)
++            print(allGeodesicDistanceList)
++            print(popinfC)
++            print(popinfD)
++            print(popinfA)
++            print(rw1,rw2,rw3,rw4,rw5,rw6)
++            print(rw1[~rw1.mask])
++            print(rw2[~rw2.mask])
++        #print allGeodesicDistanceList
++        #print cardinalPixelGeodesicDistanceList
++        #print diagonalPixelGeodesicDistanceList
++        # We have to insert np.nan values for masked values
++        allFinal = np.zeros((1,8))
++        #print popinfA
++        allFinal[0,popinfA[0]]= np.nan
++        aF = 0
++        cardinalFinal = np.zeros((1,4))
++        #print popinfC
++        cardinalFinal[0,popinfC[0]]= np.nan
++        cF = 0
++        diagonalFinal = np.zeros((1,4))
++        #print popinfD
++        diagonalFinal[0,popinfD[0]] = np.nan
++        dF = 0
++
++        #print allFinal,cardinalFinal,diagonalFinal
++        for aFi in range(0,8):
++            if ~np.isnan(allFinal[0,aFi]):
++                allFinal[0,aFi] = allGeodesicDistanceList[aF]
++                aF = aF+1
++        #--------
++        for cFi in range(0,4):
++            if ~np.isnan(cardinalFinal[0,cFi]):
++                cardinalFinal[0,cFi] = cardinalPixelGeodesicDistanceList[cF]
++                cF = cF+1
++        #--------
++        for dFi in range(0,4):
++            if ~np.isnan(diagonalFinal[0,dFi]):
++                diagonalFinal[0,dFi] = diagonalPixelGeodesicDistanceList[dF]
++                dF = dF+1
++        #--------
++        del allGeodesicDistanceList,  cardinalPixelGeodesicDistanceList,\
++            diagonalPixelGeodesicDistanceList
++
++        allGeodesicDistanceList = allFinal
++        cardinalPixelGeodesicDistanceList = cardinalFinal
++        diagonalPixelGeodesicDistanceList = diagonalFinal
++        #print allGeodesicDistanceList
++        #print cardinalPixelGeodesicDistanceList
++        #print diagonalPixelGeodesicDistanceList
++        #stop
++        # for cells in horizontal and vertical positions to the
++        # current cell
++        cardinalPixelGeodesicDistanceList = channelHeadGeodesicDistance - \
++                                            cardinalPixelGeodesicDistanceList
++        # for cells in the diagonal position to the current cell
++        diagonalPixelGeodesicDistanceList = (channelHeadGeodesicDistance - \
++                                            diagonalPixelGeodesicDistanceList)/np.sqrt(2)
++        tcL = cardinalPixelGeodesicDistanceList.tolist()
++        tdL = diagonalPixelGeodesicDistanceList.tolist()
++        neighborPixelGeodesicDistanceList = np.array(tcL[0]+tdL[0])
++        
++        #print type(cardinalPixelGeodesicDistanceList)
++        #print tcL[0] + tdL[0]
++        #print diagonalPixelGeodesicDistanceList
++        #print neighborPixelGeodesicDistanceList
++        
++        # get the index of the maximum geodesic array
++        chosenGeodesicIndex = np.argmax(neighborPixelGeodesicDistanceList)
++        #print 'chosenGeodesicIndex',chosenGeodesicIndex
++        # This is required to break out of the while loop
++        chosenGeodesicDistanceFromAll = np.amin(allGeodesicDistanceList)
++        #print 'neighborPixelSkeletonEndPointList',neighborPixelSkeletonEndPointList
++        neighborPixelSkeletonEndPointList = neighborPixelSkeletonEndPointList[:,chosenGeodesicIndex]
++        #print neighborPixelSkeletonEndPointList
++        #stop
++        if chosenGeodesicDistanceFromAll > channelHeadGeodesicDistance:
++            #print "greater geo distance"
++            #print channelHeadGeodesicDistance
++            break
++        elif np.isnan(chosenGeodesicDistanceFromAll):
++            print("equal NaN")
++            break
++        #print 'before assig:',channelHeadGeodesicDistance
++        channelHeadGeodesicDistance = chosenGeodesicDistanceFromAll
++        #print 'afetr assig:',channelHeadGeodesicDistance
++        #print channelHeadGeodesicDistance
++        # Finally add the value of neighborPixelSkeletonEndPointList
++        # to path list
++        b = np.array([[neighborPixelSkeletonEndPointList[0]],\
++                      [neighborPixelSkeletonEndPointList[1]]])
++        #print 'b',b
++        streamPathPixelList = np.hstack((streamPathPixelList,b))
++    #print 'streamPathPixelList',streamPathPixelList
++    #stop
++    #print streamPathPixelList, streamPathPixelList.shape
++    return streamPathPixelList
++
++def compute_discrete_geodesic_v1():
++    # this a new version using r.drain to extract discrete goedesics
++    gisbase = os.environ['GISBASE']
++    gisdbdir = Parameters.gisdbdir
++    locationGeonet = 'geonet'
++    mapsetGeonet = 'geonetuser'
++    print(gsetup.init(gisbase, gisdbdir, locationGeonet, mapsetGeonet))
++    # Read the filtered DEM
++    print('r.in.gdal')
++    outfilepathgeodesic = Parameters.geonetResultsDir
++    outfilenamegeodesic = Parameters.demFileName
++    outfilenamegeodesic = outfilenamegeodesic.split('.')[0]+'_geodesicDistance.tif'
++    inputgeodesictifile = outfilepathgeodesic +'\\'+outfilenamegeodesic
++    print('importing goedesic tif: ',inputgeodesictifile)
++    print(g.run_command('r.in.gdal', input=inputgeodesictifile, \
++                        output=outfilenamegeodesic,overwrite=True))
++    
++    # The maximum number of points is 1024
++    # --- have to add a check---
++    # -- seems to run for large point shapefiles without fail.
++    
++    print('importing channel heads shape file')
++    channeheadsshapefileName = Parameters.pointshapefileName
++    inputshapefilepath = Parameters.pointFileName
++    print(g.run_command('v.in.ogr',input = inputshapefilepath,\
++                        layer=channeheadsshapefileName,output=channeheadsshapefileName,\
++                        geometry='Point'))
++    
++    print('executing r.drain')
++    print(g.run_command('r.drain',input=outfilenamegeodesic,\
++                        output='discretegeodesicsras',\
++                        start_points=channeheadsshapefileName))
++    print('thining the discrete geodesic raster')
++    print(g.run_command('r.thin',input='discretegeodesicsras',\
++                        output='discretegeodesicsrasthin'))
++    
++    print('converting the raster geodesic to vector map')
++    print(g.run_command('r.to.vect',input = 'discretegeodesicsrasthin',\
++                        output='discretegeovec', type='line'))
++
++##    g.run_command('v.net',input='discretegeovec',output='networknode',operation='nodes')
++##    g.run_command('v.out.ogr', input= 'networknode',type='point',layer='2',\
++##                  output=Parameters.geonetResultsDir+"Test.shp",\
++##                  format='ESRI_Shapefile')
++    
++    print('exporting the geodesics as shapefile')
++    print(g.run_command('v.out.ogr', input= 'discretegeovec',\
++                        output=Parameters.drainagelineFileName,\
++                        format='ESRI_Shapefile'))
++    print('completed discrete geodesics')
++    # ---draining algorithm finished
++
++
++def Channel_Reconstruct(geodesicPathsCellDic, numberOfEndPoints):
++    df_channel = pd.DataFrame({'Y':[],'X':[]})
++    for i in range(0,numberOfEndPoints):
++        streamPathPixelList = geodesicPathsCellDic[str(i)]
++        df_tempory = pd.DataFrame(streamPathPixelList.T, columns=['Y','X'])
++        df_channel = pd.concat([df_channel,df_tempory])
++    size_sr = df_channel.groupby(['Y','X']).size().to_dict()
++    NewgeodesicPathsCellDic = {}
++    StartpointList = []
++    jx = []
++    jy = []
++    k = 0
++    for i in range(0,numberOfEndPoints):
++        for j in range(0,geodesicPathsCellDic[str(i)][0].size):
++            if j==0:
++                if i!= 0:
++                    k += 1
++                StartpointList.append([geodesicPathsCellDic[str(i)][0,j],geodesicPathsCellDic[str(i)][1,j]])
++                NewgeodesicPathsCellDic[str(k)] = [[geodesicPathsCellDic[str(i)][0,j]],[geodesicPathsCellDic[str(i)][1,j]]]
++            else:
++                if size_sr[geodesicPathsCellDic[str(i)][0,j],geodesicPathsCellDic[str(i)][1,j]] == size_sr[geodesicPathsCellDic[str(i)][0,j-1],geodesicPathsCellDic[str(i)][1,j-1]]:
++                    NewgeodesicPathsCellDic[str(k)][0].append(geodesicPathsCellDic[str(i)][0,j])
++                    NewgeodesicPathsCellDic[str(k)][1].append(geodesicPathsCellDic[str(i)][1,j])
++                else:
++                    if [geodesicPathsCellDic[str(i)][0,j],geodesicPathsCellDic[str(i)][1,j]] not in StartpointList:
++                        k += 1
++                        jx.append(geodesicPathsCellDic[str(i)][1,j])
++                        jy.append(geodesicPathsCellDic[str(i)][0,j])
++                        NewgeodesicPathsCellDic[str(k-1)][0].append(geodesicPathsCellDic[str(i)][0,j])
++                        NewgeodesicPathsCellDic[str(k-1)][1].append(geodesicPathsCellDic[str(i)][1,j])
++                        NewgeodesicPathsCellDic[str(k)] = [[geodesicPathsCellDic[str(i)][0,j]],[geodesicPathsCellDic[str(i)][1,j]]]
++                        StartpointList.append([geodesicPathsCellDic[str(i)][0,j], geodesicPathsCellDic[str(i)][1,j]])
++                    else:
++                        NewgeodesicPathsCellDic[str(k)][0].append(geodesicPathsCellDic[str(i)][0,j])
++                        NewgeodesicPathsCellDic[str(k)][1].append(geodesicPathsCellDic[str(i)][1,j])
++                        break
++    NewgeodesicPathsCellList = []
++    for key in NewgeodesicPathsCellDic.keys():
++        NewgeodesicPathsCellList.append(np.asarray(NewgeodesicPathsCellDic[key]))
++    numberOfEndPoints = len(StartpointList)
++    return NewgeodesicPathsCellDic, numberOfEndPoints, NewgeodesicPathsCellList, jx, jy 
++    
++
++def Channel_Definition(xx,yy,geodesicDistanceArray,basinIndexArray,flowDirectionsArray):
++    # Do compute discrete geodesics
++    ## compute_discrete_geodesic_v1()
++    print('Computing discrete geodesics')
++    numberOfEndPoints = len(xx)
++    geodesicPathsCellDic = {}
++    reachCodeDirectory = np.zeros((2,numberOfEndPoints))
++    outerbounds = geodesicDistanceArray.shape
++    for i in range(0,numberOfEndPoints):
++        print('EndPoint# ',(i+1),'/',numberOfEndPoints)
++        xEndPoint = xx[i]
++        yEndPoint = yy[i]
++        skeletonEndPoint = np.array([[yEndPoint],[xEndPoint]]) 
++        watershedLabel = basinIndexArray[yEndPoint,xEndPoint]
++        print('watershedLabel',watershedLabel)
++        watershedIndexList = basinIndexArray == watershedLabel
++        geodesicDistanceArrayMask = np.zeros((geodesicDistanceArray.shape))
++        geodesicDistanceArrayMask[watershedIndexList]= \
++                            geodesicDistanceArray[watershedIndexList]
++        geodesicDistanceArrayMask[geodesicDistanceArrayMask == 0]= np.Inf
++        streamPathPixelList = compute_discrete_geodesic(geodesicDistanceArrayMask,
++                                                        skeletonEndPoint,
++                                                        defaults.doTrueGradientDescent,i)
++        geodesicPathsCellDic[str(i)] = streamPathPixelList
++    #print 'geodesicPathsCellList',geodesicPathsCellList
++    NewgeodesicPathsCellDic, numberOfEndPoints, geodesicPathsCellList, jx, jy = Channel_Reconstruct(geodesicPathsCellDic,
++                                                                                                    numberOfEndPoints)
++    df_channel = pd.DataFrame(list(NewgeodesicPathsCellDic.items()),columns=['ID', 'PathCellList'])
++    df_channel.to_csv(Parameters.streamcellFileName, index=False)
++    if defaults.doPlot==1:
++        channel_plot(flowDirectionsArray,
++                     geodesicPathsCellList,
++                     xx,yy,'flowDirectionsArray channel heads and streams')
++    # Write stream network as shapefiles
++    write_drainage_paths(geodesicPathsCellList)
++    # Write stream junctions as shapefiles
++    write_drainage_nodes(jx,jy,'Junction',Parameters.junctionFileName, Parameters.junctionshapefileName)
++    return NewgeodesicPathsCellDic, numberOfEndPoints
++
++
++def main():
++    outfilepath = Parameters.geonetResultsDir
++    demName = Parameters.demFileName.split('.')[0]
++    basin_filename = demName+'_basins.tif'
++    basinIndexArray = read_geotif_generic(outfilepath, basin_filename)[0]
++    fdr_filename = demName + '_fdr.tif'
++    flowDirectionsArray = read_geotif_generic(outfilepath, fdr_filename)[0]
++    geodesic_filename = demName+'_geodesicDistance.tif'
++    geodesicDistanceArray = read_geotif_generic(outfilepath, geodesic_filename)[0]
++    channelhead_filename = demName+'_channelHeads.tif'
++    channelheadArray = read_geotif_generic(outfilepath, channelhead_filename)[0]
++    channelheadArray = np.where(channelheadArray==1)
++    xx = channelheadArray[1]
++    yy = channelheadArray[0]
++    Channel_Definition(xx,yy, geodesicDistanceArray, basinIndexArray, flowDirectionsArray)
++    
++if __name__ == '__main__':
++    t0 = clock()
++    main()
++    t1 = clock()
++    print("time taken to complete channel definition is: ",t1-t0," seconds")
+diff -ruN -x .git -x __pycache__ -x project_pointer.cfg /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_prepare.py GeoNet/pygeonet_prepare.py
+--- /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_prepare.py	2026-11-21 17:03:40.027613228 +0100
++++ GeoNet/pygeonet_prepare.py	2026-11-21 17:26:57.893427573 +0100
+@@ -35,7 +35,9 @@
+ """
+ # Read pointer cfg file, which points to the project specific cfg file.
+ try_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),'project_pointer.cfg')
+-if os.path.exists(try_path):
++if os.environ.get('GEONET_PROJECT_CFG'):  # grid hook (not in stock GeoNet)
++	project_cfg_path = os.environ['GEONET_PROJECT_CFG']
++elif os.path.exists(try_path):
+ 	config = configparser.ConfigParser()
+ 	config.read(try_path)
+ 	project_cfg_path = config.get('CFG Directory', 'project_cfg_pointer')
+diff -ruN -x .git -x __pycache__ -x project_pointer.cfg /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_skeleton_definition.py GeoNet/pygeonet_skeleton_definition.py
+--- /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_skeleton_definition.py	2026-11-21 17:03:40.028613231 +0100
++++ GeoNet/pygeonet_skeleton_definition.py	2026-11-21 17:26:57.903560069 +0100
+@@ -9,7 +9,7 @@
+ # Skeleton by thresholding one grid measure e.g. flow or curvature
+ def compute_skeleton_by_single_threshold(inputArray, threshold):
+     skeletonArray = np.zeros((inputArray.shape))
+-    np.warnings.filterwarnings('ignore')
++    import warnings; warnings.filterwarnings('ignore')  # was np.warnings (removed in numpy 1.24)
+     skeletonArray[np.where(inputArray > threshold)] = 1
+     return skeletonArray
+ 
+@@ -43,6 +43,12 @@
+     print('Curvature mean: ', curvatureDemMean)
+     print('Curvature standard deviation: ', curvatureDemStdDevn)
+     print(f'DEM Projection: {prj_curv}')
++    # grid hook (not in stock GeoNet): unset = stock mean + 1.5 std; GEONET_CURV_QQ_Z=z = empirical quantile at Phi(z)
++    curvatureThreshold = curvatureDemMean + thresholdCurvatureQQxx * curvatureDemStdDevn
++    if os.environ.get('GEONET_CURV_QQ_Z'):
++        from scipy.stats import norm
++        curvatureThreshold = np.quantile(finiteCurvatureDemList, norm.cdf(float(os.environ['GEONET_CURV_QQ_Z'])))
++    print('PARAM curvatureThreshold =', repr(float(curvatureThreshold)), '; GEONET_CURV_QQ_Z =', os.environ.get('GEONET_CURV_QQ_Z'), '; flowThresholdForSkeleton =', defaults.flowThresholdForSkeleton)
+     flowArray,prj_fac,src_fac = read_geotif_generic(outfilepath, fac_filename)
+     flowArray[np.isnan(filteredDemArray)] = np.nan
+     flowMean = np.mean(flowArray[~np.isnan(flowArray[:])])
+@@ -59,9 +65,7 @@
+     # Define a skeleton based on curvature alone
+     skeletonFromCurvatureArray = \
+     compute_skeleton_by_single_threshold(curvatureDemArray,
+-                                         curvatureDemMean +
+-                                         thresholdCurvatureQQxx *
+-                                         curvatureDemStdDevn)
++                                         curvatureThreshold)
+ 
+     
+     # Writing the skeletonFromCurvatureArray array
+@@ -78,9 +82,7 @@
+     # Define a skeleton based on curvature and flow
+     skeletonFromFlowAndCurvatureArray = \
+     compute_skeleton_by_dual_threshold(curvatureDemArray, flowArray,
+-                                       curvatureDemMean +
+-                                       thresholdCurvatureQQxx *
+-                                       curvatureDemStdDevn,
++                                       curvatureThreshold,
+                                        defaults.flowThresholdForSkeleton)
+     del flowArray
+     del curvatureDemArray
+diff -ruN -x .git -x __pycache__ -x project_pointer.cfg /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_vectorio.py GeoNet/pygeonet_vectorio.py
+--- /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_vectorio.py	2026-11-21 17:03:40.028613231 +0100
++++ GeoNet/pygeonet_vectorio.py	2026-11-21 17:12:41.972688996 +0100
+@@ -102,7 +102,7 @@
+         feature.SetField("Type", 'ChannelNetwork')
+         # create the WKT for the feature using Python string formatting
+         line = ogr.Geometry(ogr.wkbLineString)
+-        for j in xrange(0, len(xxProj)):
++        for j in range(0, len(xxProj)):  # was xrange (Python 2)
+             line.AddPoint(xxProj[j], yyProj[j])
+         # Create the point from the Well Known Txt
+         # lineobject = line.ExportToWkt()
+@@ -151,7 +151,7 @@
+         feature.SetField("Type", 'CrossSection')
+         feature.SetField("ID", XSIDArray[i])
+         line = ogr.Geometry(ogr.wkbLineString)
+-        for j in xrange(0, len(xxProj)):
++        for j in range(0, len(xxProj)):  # was xrange (Python 2)
+             line.AddPoint(xxProj[j], yyProj[j])
+         feature.SetGeometryDirectly(line)
+         layer.CreateFeature(feature)
+@@ -203,7 +203,7 @@
+             feature.SetField("Type", "Bank")
+             feature.SetField("Type", Bank)
+             line = ogr.Geometry(ogr.wkbLineString)
+-            for j in xrange(0, len(xxProj)):
++            for j in range(0, len(xxProj)):  # was xrange (Python 2)
+                 line.AddPoint(xxProj[j], yyProj[j])
+             feature.SetGeometryDirectly(line)
+             layer.CreateFeature(feature)
