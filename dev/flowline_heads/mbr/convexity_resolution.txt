@@ -1,0 +1,29 @@
+Does the convexity = 0 point survive on a 5 to 30 m DEM?
+
+The 1 m pit-filled DEM (RASTERS/rasters.npz, `filled`) is block-averaged to
+each cell size in CELLS (the mean of the 1 m cells in each block; an
+intrinsic-resolution test, not a different survey). On each coarse DEM: pits
+are filled (dreich.fill), D8 routing is rebuilt, and the Laplacian is taken by
+centered differences WITH NO SMOOTHING, the cell size being the only scale.
+
+Each field head is put on a flow path as head_profiles.py does, with the
+search distance max(SNAP, 1.5 cells). Along that path the convexity = 0 point
+is the uppermost cell from which the Laplacian is positive at FRAC or more of
+the next REACH cells (at least 2 cells; at 1 m this is the 20 m rule of
+convexity_profiles.py with smoothing SIGMA_1M, since an unsmoothed 1 m
+Laplacian is noise). Printed per cell size: paths; paths with such a point;
+its distance along the path above (-) or below (+) the head [m]; the
+straight-line distance from the field head's coordinates to it [m]; its D8
+drainage area [m^2]; and how far the point lies, straight-line, from the
+point found for the same field head on the 1 m DEM.
+
+Choices: CELLS, SNAP, REACH_M, FRAC, SIGMA_1M.
+
+    python3 dev/flowline_heads/convexity_resolution.py RASTERS DEM HEADS
+
+Columns: cell [m]; paths; with a convexity = 0 point; that point minus the head along the path [m]: 25th percentile, median, 75th; straight-line distance from the field head to it [m]: 25th, median, 75th; its A_D8 [m^2]: 25th, median, 75th; straight-line distance to the 1 m point of the same head [m]: 25th, median, 75th; fraction of those within one cell, two cells.
+   1 | 53 | 53 |   -75   -51   -39 |    37    48    66 |     26     63    147 |     0     0     0 | 1.00 1.00
+   5 | 53 | 53 |   -55   -37   -24 |    21    34    54 |    150    275    425 |     6    17    36 | 0.23 0.43
+  10 | 53 | 53 |   -64   -48   -24 |    29    45    62 |    300    500    800 |     9    17    28 | 0.26 0.58
+  20 | 53 | 53 |   -48   -28   -20 |    24    34    52 |   1200   1600   2400 |    24    37    59 | 0.15 0.57
+  30 | 53 | 53 |   -42   -30     0 |    27    38    55 |   2700   2700   3600 |    36    53    73 | 0.11 0.58
