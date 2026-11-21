@@ -1,0 +1,6 @@
+profile 1: field head at 218 m^2; split 10 m from it along the path; RMS misfit hillslope 1.11 m, channel 0.90 m; E/D fitted 0.0017 per m, from the crest Laplacian 0.0214 per m
+profile 2: field head at 595 m^2; split 31 m from it along the path; RMS misfit hillslope 1.91 m, channel 1.11 m; E/D fitted 0.0014 per m, from the crest Laplacian 0.0119 per m
+profile 3: field head at 1433 m^2; split -16 m from it along the path; RMS misfit hillslope 1.61 m, channel 1.28 m; E/D fitted 0.0027 per m, from the crest Laplacian 0.0036 per m
+profile 4: field head at 1915 m^2; split -29 m from it along the path; RMS misfit hillslope 0.49 m, channel 1.11 m; E/D fitted 0.0019 per m, from the crest Laplacian 0.0070 per m
+profile 5: field head at 2616 m^2; split -16 m from it along the path; RMS misfit hillslope 1.83 m, channel 0.95 m; E/D fitted 0.0010 per m, from the crest Laplacian 0.0096 per m
+profile 6: field head at 10501 m^2; split -53 m from it along the path; RMS misfit hillslope 1.19 m, channel 0.71 m; E/D fitted 0.0021 per m, from the crest Laplacian 0.0123 per m
