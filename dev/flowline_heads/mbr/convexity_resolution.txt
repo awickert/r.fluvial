@@ -23,7 +23,12 @@ Choices: CELLS, SNAP, REACH_M, FRAC, SIGMA_1M.
 
 Columns: cell [m]; paths; with a convexity = 0 point; that point minus the head along the path [m]: 25th percentile, median, 75th; straight-line distance from the field head to it [m]: 25th, median, 75th; its A_D8 [m^2]: 25th, median, 75th; straight-line distance to the 1 m point of the same head [m]: 25th, median, 75th; fraction of those within one cell, two cells.
    1 | 53 | 53 |   -75   -51   -39 |    37    48    66 |     26     63    147 |     0     0     0 | 1.00 1.00
+       A_D8 at the point: minimum 6 m^2 (6 cells), 10th percentile 12 m^2 (12 cells), median 63 m^2 (63 cells)
    5 | 53 | 53 |   -55   -37   -24 |    21    34    54 |    150    275    425 |     6    17    36 | 0.23 0.43
+       A_D8 at the point: minimum 75 m^2 (3 cells), 10th percentile 125 m^2 (5 cells), median 275 m^2 (11 cells)
   10 | 53 | 53 |   -64   -48   -24 |    29    45    62 |    300    500    800 |     9    17    28 | 0.26 0.58
+       A_D8 at the point: minimum 200 m^2 (2 cells), 10th percentile 300 m^2 (3 cells), median 500 m^2 (5 cells)
   20 | 53 | 53 |   -48   -28   -20 |    24    34    52 |   1200   1600   2400 |    24    37    59 | 0.15 0.57
+       A_D8 at the point: minimum 800 m^2 (2 cells), 10th percentile 1200 m^2 (3 cells), median 1600 m^2 (4 cells)
   30 | 53 | 53 |   -42   -30     0 |    27    38    55 |   2700   2700   3600 |    36    53    73 | 0.11 0.58
+       A_D8 at the point: minimum 1800 m^2 (2 cells), 10th percentile 2700 m^2 (3 cells), median 2700 m^2 (3 cells)

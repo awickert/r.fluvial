@@ -91,6 +91,11 @@ def main(rasters, dem_path, heads_path):
               % ((c, len(field), ok.sum()) + q(out[ok, 0]) + q(out[ok, 1]) + q(out[ok, 2])
                  + q(d[both]) + (np.mean(d[both] <= dx), np.mean(d[both] <= 2 * dx))),
               flush=True)
+        a = out[ok, 2]
+        print('       A_D8 at the point: minimum %.0f m^2 (%.0f cells), 10th percentile '
+              '%.0f m^2 (%.0f cells), median %.0f m^2 (%.0f cells)'
+              % (a.min(), a.min() / dx**2, np.percentile(a, 10),
+                 np.percentile(a, 10) / dx**2, np.median(a), np.median(a) / dx**2))
 
 
 if __name__ == '__main__':
