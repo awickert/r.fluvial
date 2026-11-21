@@ -10,6 +10,9 @@ One of the 20 heads sits on the last DEM column with NaN geodesic distance (an e
 ## Result, part 2 (parameter grid)
 24 GeoNet runs on the same DEM are in out/grid/<name>/ with out/grid/runs.csv (flow threshold 200/1000/3000 x geometric/laplacian x mean + 1.5 std / q-q z = 1 x stock component cut / no cut). The stock cell reproduces the stock run byte for byte. Heads per run range from 16 to 130 with the stock cut and from 501 to 1814 with no cut. Q-q thresholds at z = 1: 0.032214214073126246 (geometric), 0.02327728271484375 (laplacian); the q-q curves leave the Gaussian core at z = 0.77 to 1.27 (out/grid/qq_curvature.png). Details in PART 2 below.
 
+## Result, part 3 (sweep)
+464 GeoNet runs without the component cut are in out/opt/<name>/heads_detail.csv with out/opt/runs.csv: stage 1, 336 runs (flow 50 to 3000 x 2 curvature methods x 6 q-q z values x 4 search boxes, 50 filter iterations); stage 2, 128 runs (10, 20, 100, 200 filter iterations). All 464 have status ok. Two sweep runs reproduce the matching part-2 grid runs exactly. Details in PART 3 below.
+
 Environment: Python 3.12.3, numpy 1.26.4, scipy 1.11.4, numba 0.68.1, scikit-fmm 2025.06.23, rasterio 1.3.9, GDAL 3.8.4, statsmodels 0.15.0, GRASS 8.3 (GISBASE /usr/lib/grass83).
 Reference: geonet_src/GeoNet at e7e1bdb. Working copy: geonet_run/GeoNet. Every step is run by geonet_run/run_step.sh (cd to the working copy, MPLBACKEND=Agg, venv python); full stdout/stderr in geonet_run/logs/<step>.log.
 
@@ -233,3 +236,52 @@ nocut heads by size of their skeleton component, and with NaN-geodesic heads set
 - compute_quantile_quantile_curve finished on both rasters (geometric 278 s, laplacian 259 s, nearly all of it the unreturned t-distribution fit); its returned slope, intercept and r equal the directly computed probplot values above.
 - Not verified: that the authors' own q-q reading on this DEM would be z = 1; the departure table above is this report's construction (quartile line, stated tolerances), not a GeoNet output.
 - No comparison against field heads was made and no field-head file was read.
+
+# PART 3: larger sweep (out/opt/), all runs without the component cut
+
+## Sweep step 0: hooks
+EDIT 8, pygeonet_defaults.py (appended to the grid-hook block): GEONET_SEARCH_BOX overrides endPointSearchBoxSize; GEONET_FILTER_ITERATIONS overrides nFilterIterations; one PARAM print line. Unset = stock 30 and 50.
+Where they act (grep): endPointSearchBoxSize is read only in pygeonet_channel_head_definition.py (line `search_box = defaults.endPointSearchBoxSize`), so the skeleton and the fast-marching result are computed once per (flow, method, z) and reused for all box sizes. nFilterIterations is read only in pygeonet_nonlinear_filter.py.
+
+## Sweep step 1: scripts and pilot
+geonet_run/opt_cell.sh <flow> <method> <z> <iterations> <box...>: one skeleton + fast-marching computation, then the head search per box size (GEONET_COMPONENT_CUT=none throughout, NUMBA_NUM_THREADS=1, 1 h timeout per script), then geonet_run/opt_finalize.py per run (heads_detail.csv, a row fragment in out/opt/rows/, checks that the logs show the settings the run is named for and that GeoNet's head shapefile and head raster hold the same cells), then the working rasters are deleted. Logs in geonet_run/logs/opt/.
+Pilot on the heaviest cell (f50_geometric_z0.5, 4 boxes, run alone): 2 min 29 s wall, peak resident memory 682360 kB for the largest process. Parallelism chosen from that: 12 cells at a time (about 8 GB at the pilot's peak).
+Dead end in the pilot: opt_finalize.py crashed reading the shapefile (the OGR dataset was garbage-collected before its layer was read); the cell script recorded finalize_failed and kept the rasters as designed; fixed by holding the dataset reference, and the four pilot runs were finalized from the kept rasters.
+
+## Sweep step 2: stage-2 bases (nFilterIterations 10, 20, 100, 200)
+geonet_run/opt_base.sh <n>: pygeonet_nonlinear_filter.py with GEONET_FILTER_ITERATIONS=n, pygeonet_slope_curvature.py (geometric), pygeonet_grass_tmploc.py (tmp location under geonet_run/tmp, removed on exit; r.stream.basins as installed; no g.extension), then pygeonet_slope_curvature.py (laplacian) in a second home that symlinks the filtered DEM and GRASS outputs. All 16 scripts exit 0 (filter 11.5 to 20 s, GRASS about 18 to 20 s, curvature 4 to 5 s). ~/grassdata/geonet still absent.
+Check and statistics (geonet_run/opt_base_check.py, logs/opt/base_check.log; n = 50 is the stock base, for reference):
+columns: n = nFilterIterations; edge = edgeThresholdValue printed by pygeonet_nonlinear_filter.py; curvature mean/std = as printed by pygeonet_slope_curvature.py (float32); outlets = non-NaN cells in _outlets.tif; start basins = basins holding > 0.1 % of the DEM cells; grid_ok = fac, fdr, basins, outlets, curvature all have the DEM shape and exactly the DEM geotransform; labels_ok = basin label at the i-th outlet (row-major) is i+1; fac_max = max MFD accumulation
+| n | edge threshold | geometric mean | geometric std | laplacian mean | laplacian std | outlets | start basins | fac_max | grid_ok | labels_ok |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 10 | 0.576476128101349 | -9.368191e-05 | 0.17223492 | -1.4427157e-05 | 0.061881453 | 98 | 33 | 2504510.1 | True | True |
+| 20 | 0.576476128101349 | -9.59283e-05 | 0.14370237 | -7.927644e-06 | 0.053398717 | 93 | 33 | 2503371.0 | True | True |
+| 50 | 0.576476128101349 | -9.426023e-05 | 0.1109079 | -4.246686e-06 | 0.045511775 | 77 | 30 | 2350920.3 | True | True |
+| 100 | 0.576476128101349 | -9.055243e-05 | 0.09228776 | -3.1683064e-06 | 0.051353272 | 64 | 29 | 2350858.6 | True | True |
+| 200 | 0.576476128101349 | -7.746674e-05 | 0.079343095 | -1.8286883e-06 | 0.084905826 | 51 | 28 | 2351210.8 | True | True |
+The edge threshold is the same for every n because GeoNet computes it from the slope of the RAW DEM before filtering.
+Unexpected, reported bare: the laplacian standard deviation falls from n = 10 to 50 and then RISES (0.0514 at n = 100, 0.0849 at n = 200), while the geometric one falls monotonically. Extremes per n (logs/opt/base_curvature_extremes.log):
+n 10: min -1.2813 max 1.5072 robust sigma 0.03039 std 0.06188 cells |c|>0.5: 2479; max |filtered-raw| 0.628
+n 20: min -1.5878 max 1.6650 robust sigma 0.02577 std 0.05340 cells |c|>0.5: 1319; max |filtered-raw| 1.035
+n 50: min -2.2031 max 2.2440 robust sigma 0.02077 std 0.04551 cells |c|>0.5: 1963; max |filtered-raw| 1.722
+n 100: min -2.5436 max 2.5354 robust sigma 0.01794 std 0.05135 cells |c|>0.5: 6168; max |filtered-raw| 2.453
+n 200: min -2.9492 max 2.9528 robust sigma 0.01557 std 0.08491 cells |c|>0.5: 25072; max |filtered-raw| 3.252
+Hypothesis only, not tested: Perona-Malik diffusion is backward (edge-sharpening) where the gradient exceeds the edge threshold, which by construction is 10 % of the cells, so long runs steepen breaks in slope and grow extreme Laplacian values there. The z-quantile thresholds used in the sweep do not depend on the standard deviation.
+
+## Sweep step 3: STAGE 1 (336 runs, nFilterIterations 50)
+Command: geonet_run/opt_stage1.sh (84 cells of (flow, method, z) x 4 box sizes, 12 cells at a time; the pilot cell was already done). Wall 1320 s plus the 149 s pilot. out/opt/runs.csv: 336 rows, all status ok; no crash, no zero-skeleton, no zero-head, no timeout.
+Verified: every row's heads_detail.csv exists and its line count equals n_heads; all runs used 30 fast-marching start points; n_heads ranges from 445 to 11593 and n_skeleton_cells from 9431 to 720365; slowest head search 115.6 s (f50_laplacian_z0.5_b50_n50, under load). Anchors: heads_detail.csv of f3000_geometric_z1.0_b30_n50 and of f200_laplacian_z1.0_b30_n50 are identical to the part-2 grid runs f3000_geometric_qq1_nocut and f200_laplacian_qq1_nocut. Stock outputs still match their md5 sums. Working rasters deleted (opt_work holds only the stage-2 bases).
+
+## Sweep step 4: STAGE 2 (128 runs, nFilterIterations 10, 20, 100, 200)
+Command: geonet_run/opt_stage2.sh (128 cells of (iterations, flow, method, z) with box 30, 12 at a time). Wall 845 s. All 128 status ok. out/opt/runs.csv now has 464 rows (336 + 128), all ok; every heads_detail.csv line count equals n_heads.
+Per iteration value (from runs.csv): n = 10: n_heads 1269 to 7886, 33 fast-marching start points; n = 20: 935 to 5790, 33; n = 100: 416 to 3521, 29; n = 200: 258 to 2920, 28. (n = 50: 30 start points.) The number of outlets, basins and start points changes with n because the GRASS step was rerun on each filtered DEM; fac_cells in heads_detail.csv comes from that n's own accumulation raster.
+Curvature threshold at z = 1 by n (10, 20, 50, 100, 200): geometric 0.05212596423031779, 0.041860115941987616, 0.032214214073126246, 0.027829259634017944, 0.025409936904907227; laplacian 0.03256988525390625, 0.028232574462890625, 0.02327728271484375, 0.02020263671875, 0.01735687255859375. The full set per run is the curvature_threshold_value column.
+
+## Sweep: totals, guardrails, unverified
+- Runs: stage 1 336 completed / 0 failed; stage 2 128 completed / 0 failed. No setting crashed, timed out, or gave zero skeleton cells or zero heads.
+- Parallelism: 12 cells at a time (each cell runs its scripts in sequence; peak about 0.7 GB per process in the pilot). Wall: pilot 149 s + stage 1 1320 s + stage-2 bases about 150 s + stage 2 845 s.
+- Disk: out/opt 45 MB (CSVs), logs/opt 7.2 MB; per-run working rasters deleted. Kept: the stage-2 base rasters (filtered DEMs, curvature, GRASS outputs for n = 10, 20, 100, 200) in geonet_run/opt_work, 643 MB, so that any run can be reproduced.
+- Stock outputs match their md5 sums; reference clone clean; ~/grassdata/geonet absent; no g.extension call; no field-head file read.
+- New code edit in this part: EDIT 8 only (two environment overrides and a print line in pygeonet_defaults.py).
+- Unverified: the cause of the rising laplacian standard deviation at n = 100 and 200 (hypothesis stated above, not tested); GRASS 8.3.2 against 7.8 and the newer library versions, as in parts 1 and 2; wall times are under load.
+- Reminder for scoring: heads with geodesic_nan = 1 are skeleton cells in small edge basins that fast marching skipped, all of which the stock code reports as heads; n_heads_nan_geodesic counts them per run.

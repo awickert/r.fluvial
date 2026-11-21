@@ -21,8 +21,8 @@ diff -ruN -x .git -x __pycache__ -x project_pointer.cfg /tmp/claude-1000/-home-a
      # Scan the array for finding the channel heads
 diff -ruN -x .git -x __pycache__ -x project_pointer.cfg /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_defaults.py GeoNet/pygeonet_defaults.py
 --- /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_defaults.py	2026-11-21 17:03:40.027613228 +0100
-+++ GeoNet/pygeonet_defaults.py	2026-11-21 17:26:57.893535787 +0100
-@@ -74,3 +74,10 @@
++++ GeoNet/pygeonet_defaults.py	2026-11-21 17:54:46.231173146 +0100
+@@ -74,3 +74,15 @@
  endPointSearchBoxSize = 30 # Median hillslope of the input DEM, i.e. the distance between each pixel and the first channelized downslope pixel.
  # Option used in discrete geodesic path finding from channel heads to outlets
  doTrueGradientDescent = 1
@@ -32,6 +32,11 @@ diff -ruN -x .git -x __pycache__ -x project_pointer.cfg /tmp/claude-1000/-home-a
 +    flowThresholdForSkeleton = int(os.environ['GEONET_FLOW_THRESHOLD'])
 +if os.environ.get('GEONET_CURVATURE_METHOD'):
 +    curvatureCalcMethod = os.environ['GEONET_CURVATURE_METHOD']
++if os.environ.get('GEONET_SEARCH_BOX'):
++    endPointSearchBoxSize = int(os.environ['GEONET_SEARCH_BOX'])
++if os.environ.get('GEONET_FILTER_ITERATIONS'):
++    nFilterIterations = int(os.environ['GEONET_FILTER_ITERATIONS'])
++print('PARAM endPointSearchBoxSize =', endPointSearchBoxSize, '; nFilterIterations =', nFilterIterations)
 +print('PARAM flowThresholdForSkeleton =', flowThresholdForSkeleton, '; curvatureCalcMethod =', curvatureCalcMethod)
 diff -ruN -x .git -x __pycache__ -x project_pointer.cfg /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_grass_tmploc.py GeoNet/pygeonet_grass_tmploc.py
 --- /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/geonet_src/GeoNet/pygeonet_grass_tmploc.py	1970-01-01 01:00:00.000000000 +0100

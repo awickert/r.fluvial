@@ -1,0 +1,86 @@
+Which GeoNet parameter set best reproduces the field-mapped channel heads?
+
+Inputs (none is written to):
+  RUNS   a directory of GeoNet runs made WITHOUT its skeleton-component size
+         cut: either <run>/heads_detail.csv or <run>.csv, one row per head
+         (easting, northing at cell centers, component_size, geodesic_nan).
+         The run's name carries its settings, separated by underscores
+         (f<thinning area, cells>_<curvature>_z<q-q variate>_b<search box>_
+         n<filter iterations>).
+  HEADS  easting,northing of the field heads, one header line.
+
+For each run and each component-size cut in CUTS (heads in skeleton
+components smaller than the cut are dropped, which is what GeoNet's own cut
+does), heads with NaN geodesic distance are left out, and the rest are scored
+inside the field survey (the convex hull of the field heads grown by BUFFER):
+
+  matched     pairs in a one-to-one matching of GeoNet heads to field heads
+              that maximizes the number of pairs no farther apart than r
+              (so a crowd of heads round one field head counts once)
+  precision   matched / GeoNet heads in the survey
+  recall      matched / field heads
+  F1          their harmonic mean
+
+THE OBJECTIVE is F1 at r = R_OBJ. That is a choice: it asks for the heads to
+be found and for nothing else to be reported, at the tolerance the earlier
+work in dev/divide_heads used. F1 at the other radii of RADII is printed
+beside it, and the best set under each is named.
+
+Printed: the best sets; for each parameter, the best F1 reachable at each of
+its values (how much the choice of that parameter matters); and a two-fold
+check, since the best of many sets on 53 heads is partly luck: the field
+heads are split at their median northing, the best set is chosen on each half
+(scored in that half's own survey) and scored on the other.
+
+    python3 dev/flowline_heads/geonet_optimize.py RUNS HEADS [RUNS2 ...]
+
+field heads: 53; runs: 464; component cuts tried per run: 0, 3, 10, 30, 100, 300, 1000, 3000 cells; sets scored: 3712
+
+The 10 best sets by F1 at 10 m. Columns: run; component cut [cells]; GeoNet heads in the survey; then for r = 10, 30, 50 m: matched, precision, recall, F1.
+  f1000_geometric_z1.5_b20_n50      10    65 |  21 0.32 0.40 0.36 |  32 0.49 0.60 0.54 |  36 0.55 0.68 0.61
+  f1000_geometric_z1.5_b20_n50      30    54 |  19 0.35 0.36 0.36 |  29 0.54 0.55 0.54 |  33 0.61 0.62 0.62
+  f1000_geometric_z1.25_b20_n50     30    55 |  19 0.35 0.36 0.35 |  30 0.55 0.57 0.56 |  33 0.60 0.62 0.61
+  f1000_geometric_z0.5_b20_n50      30    57 |  19 0.33 0.36 0.35 |  31 0.54 0.58 0.56 |  34 0.60 0.64 0.62
+  f1000_geometric_z1.0_b20_n50      30    57 |  19 0.33 0.36 0.35 |  31 0.54 0.58 0.56 |  34 0.60 0.64 0.62
+  f1000_laplacian_z0.5_b20_n50      30    57 |  19 0.33 0.36 0.35 |  31 0.54 0.58 0.56 |  34 0.60 0.64 0.62
+  f1000_geometric_z1.5_b30_n50      10    63 |  20 0.32 0.38 0.34 |  31 0.49 0.58 0.53 |  35 0.56 0.66 0.60
+  f1000_geometric_z1.5_b30_n50      30    52 |  18 0.35 0.34 0.34 |  28 0.54 0.53 0.53 |  32 0.62 0.60 0.61
+  f1000_geometric_z0.75_b20_n50     30    58 |  19 0.33 0.36 0.34 |  31 0.53 0.58 0.56 |  34 0.59 0.64 0.61
+  f1000_geometric_z1.25_b20_n50     10    64 |  20 0.31 0.38 0.34 |  33 0.52 0.62 0.56 |  37 0.58 0.70 0.63
+
+The 10 best sets by F1 at 30 m (THE OBJECTIVE). Columns: run; component cut [cells]; GeoNet heads in the survey; then for r = 10, 30, 50 m: matched, precision, recall, F1.
+  f200_laplacian_z1.5_b30_n10      100    57 |  13 0.23 0.25 0.24 |  32 0.56 0.60 0.58 |  34 0.60 0.64 0.62
+  f200_laplacian_z1.0_b30_n50      100    72 |  17 0.24 0.32 0.27 |  36 0.50 0.68 0.58 |  40 0.56 0.75 0.64
+  f1000_laplacian_z0.75_b20_n50     10    71 |  21 0.30 0.40 0.34 |  35 0.49 0.66 0.56 |  38 0.54 0.72 0.61
+  f1000_geometric_z1.25_b20_n50     10    64 |  20 0.31 0.38 0.34 |  33 0.52 0.62 0.56 |  37 0.58 0.70 0.63
+  f100_laplacian_z1.5_b30_n10      100    64 |  15 0.23 0.28 0.26 |  33 0.52 0.62 0.56 |  35 0.55 0.66 0.60
+  f1000_geometric_z0.5_b20_n50      30    57 |  19 0.33 0.36 0.35 |  31 0.54 0.58 0.56 |  34 0.60 0.64 0.62
+  f1000_geometric_z1.0_b20_n50      30    57 |  19 0.33 0.36 0.35 |  31 0.54 0.58 0.56 |  34 0.60 0.64 0.62
+  f1000_laplacian_z0.5_b20_n50      30    57 |  19 0.33 0.36 0.35 |  31 0.54 0.58 0.56 |  34 0.60 0.64 0.62
+  f1000_geometric_z0.5_b20_n50      10    65 |  20 0.31 0.38 0.34 |  33 0.51 0.62 0.56 |  37 0.57 0.70 0.63
+  f1000_geometric_z1.0_b20_n50      10    65 |  20 0.31 0.38 0.34 |  33 0.51 0.62 0.56 |  37 0.57 0.70 0.63
+
+The 10 best sets by F1 at 50 m. Columns: run; component cut [cells]; GeoNet heads in the survey; then for r = 10, 30, 50 m: matched, precision, recall, F1.
+  f100_laplacian_z1.25_b30_n10     300    51 |  10 0.20 0.19 0.19 |  29 0.57 0.55 0.56 |  34 0.67 0.64 0.65
+  f200_laplacian_z0.75_b30_n50     100    76 |  15 0.20 0.28 0.23 |  36 0.47 0.68 0.56 |  42 0.55 0.79 0.65
+  f500_geometric_z1.0_b30_n100      30    61 |  17 0.28 0.32 0.30 |  29 0.48 0.55 0.51 |  37 0.61 0.70 0.65
+  f500_geometric_z1.25_b30_n100     30    61 |  17 0.28 0.32 0.30 |  29 0.48 0.55 0.51 |  37 0.61 0.70 0.65
+  f500_geometric_z0.75_b30_n20     100    62 |  13 0.21 0.25 0.23 |  28 0.45 0.53 0.49 |  37 0.60 0.70 0.64
+  f500_geometric_z0.5_b20_n50      300    75 |  18 0.24 0.34 0.28 |  34 0.45 0.64 0.53 |  41 0.55 0.77 0.64
+  f200_laplacian_z1.0_b30_n50      100    72 |  17 0.24 0.32 0.27 |  36 0.50 0.68 0.58 |  40 0.56 0.75 0.64
+  f500_laplacian_z0.5_b30_n50      100    63 |  17 0.27 0.32 0.29 |  29 0.46 0.55 0.50 |  37 0.59 0.70 0.64
+  f500_geometric_z0.75_b30_n20     300    60 |  13 0.22 0.25 0.23 |  27 0.45 0.51 0.48 |  36 0.60 0.68 0.64
+  f500_laplacian_z0.5_b30_n50      300    57 |  15 0.26 0.28 0.27 |  27 0.47 0.51 0.49 |  35 0.61 0.66 0.64
+
+Best F1 at 30 m reachable at each value of each parameter (all others free), and the number of sets with that value:
+  name part 1: f50: 0.49 (384); f100: 0.56 (640); f200: 0.58 (640); f500: 0.56 (640); f1000: 0.56 (640); f2000: 0.47 (384); f3000: 0.41 (384)
+  name part 2: geometric: 0.56 (1856); laplacian: 0.58 (1856)
+  name part 3: z0.5: 0.56 (448); z0.75: 0.56 (704); z1.0: 0.58 (704); z1.25: 0.56 (704); z1.5: 0.58 (704); z2.0: 0.52 (448)
+  name part 4: b10: 0.54 (672); b20: 0.56 (672); b30: 0.58 (1696); b50: 0.52 (672)
+  name part 5: n10: 0.58 (256); n20: 0.56 (256); n50: 0.58 (2688); n100: 0.55 (256); n200: 0.53 (256)
+  component cut: 0: 0.55 (464); 3: 0.53 (464); 10: 0.56 (464); 30: 0.56 (464); 100: 0.58 (464); 300: 0.56 (464); 1000: 0.55 (464); 3000: 0.49 (464)
+
+Two-fold check, split at the field heads' median northing. The set chosen on one half (best F1 at 30 m there), scored on both:
+  chosen on the north half (27 heads): f200_laplacian_z1.5_b30_n10, cut 100: F1 there 0.60; on the south half (26 heads) 0.65, where the best set (f200_geometric_z1.25_b50_n50, cut 100) has 0.70
+  chosen on the south half (26 heads): f200_geometric_z1.25_b50_n50, cut 100: F1 there 0.70; on the north half (27 heads) 0.30, where the best set (f200_laplacian_z1.5_b30_n10, cut 100) has 0.60
+  the overall best set (f200_laplacian_z1.5_b30_n10, cut 100; F1 0.58 on all heads) has F1 0.60 on the north half and 0.65 on the south
