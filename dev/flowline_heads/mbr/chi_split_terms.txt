@@ -1,0 +1,31 @@
+What the DrEICH chi-z split statistic looks like along a flow path.
+
+rivernetworkx.dreich._calculate_channel_head (a port of LSDTopoTools'
+LSDChannel::calculate_channel_heads; Clubb et al., 2014) tries every split
+of a hilltop-to-end profile into an upper ("hillslope") and a lower
+("channel") part, and scores it
+
+    test = R2_channel - (DW_hillslope - 2) / 2
+
+R2_channel is the R^2 of ONE straight line fitted to chi-z of the lower part
+(1 when the channel is straight in chi-z). DW_hillslope is the Durbin-Watson
+statistic of the residuals of one straight line fitted to the upper part:
+about 2 when the residuals are uncorrelated, toward 0 when neighboring
+residuals are alike, as they are when a line is fitted to a curve. So the
+second term, called the hillslope term below, runs from 0 (the upper part is
+a straight line with scatter) to 1 (it is a smooth curve). The head is the
+split with the largest test. It does NOT fit two straight pieces: it asks for
+a straight channel below a curved hillslope.
+
+For the six paths of chi_single_profiles.py (same picking, same chi), over
+every split the function allows on the full path, this prints the range of
+each term, the best split, and the two terms and the test at the field head.
+
+    python3 dev/flowline_heads/chi_split_terms.py RASTERS DEM HEADS
+
+profile 1 (209 splits): R2_channel min 0.7035, median 0.9468, max 0.9888 | hillslope term min 0.7040, median 0.9893, max 0.9903 | best split 21 m from the field head: test 1.9647 | at the field head: R2_channel 0.9850, hillslope term 0.9491, test 1.9341 | splits within 0.01 of the best test: 51, spanning 7 to 61 m from the field head
+profile 2 (205 splits): R2_channel min 0.7556, median 0.9825, max 0.9924 | hillslope term min 0.6379, median 0.9953, max 0.9964 | best split 98 m from the field head: test 1.9880 | at the field head: R2_channel 0.9594, hillslope term 0.9741, test 1.9336 | splits within 0.01 of the best test: 81, spanning 53 to 151 m from the field head
+profile 3 (149 splits): R2_channel min 0.7763, median 0.9828, max 0.9972 | hillslope term min 0.5552, median 0.9918, max 0.9960 | best split 27 m from the field head: test 1.9899 | at the field head: R2_channel 0.9972, hillslope term 0.9920, test 1.9892 | splits within 0.01 of the best test: 69, spanning -11 to 80 m from the field head
+profile 4 (186 splits): R2_channel min 0.7850, median 0.9840, max 0.9941 | hillslope term min 0.7545, median 0.9937, max 0.9954 | best split 43 m from the field head: test 1.9888 | at the field head: R2_channel 0.9844, hillslope term 0.9926, test 1.9770 | splits within 0.01 of the best test: 65, spanning 26 to 123 m from the field head
+profile 5 (185 splits): R2_channel min 0.7042, median 0.9804, max 0.9935 | hillslope term min 0.6610, median 0.9961, max 0.9974 | best split 6 m from the field head: test 1.9858 | at the field head: R2_channel 0.9935, hillslope term 0.9916, test 1.9851 | splits within 0.01 of the best test: 92, spanning -14 to 116 m from the field head
+profile 6 (201 splits): R2_channel min 0.7147, median 0.9826, max 0.9970 | hillslope term min 0.6886, median 0.9964, max 0.9977 | best split -6 m from the field head: test 1.9937 | at the field head: R2_channel 0.9967, hillslope term 0.9968, test 1.9935 | splits within 0.01 of the best test: 85, spanning -56 to 95 m from the field head
