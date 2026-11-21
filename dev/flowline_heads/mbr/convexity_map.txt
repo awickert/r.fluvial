@@ -1,0 +1,4 @@
+Columns: smoothing [m]; concave share of the DEM; valley-domain share; concave patches; share of concave ground in the valley domain; field heads inside the valley domain (of 53); distance from the field heads to its edge [m]: 25th percentile, median, 75th (inside or outside alike).
+     2 | 0.422 | 0.339 |   4437 | 0.804 | 38 |   1.0   2.2   3.2
+     5 | 0.441 | 0.391 |    447 | 0.886 | 37 |   2.8   4.2   6.3
+    10 | 0.482 | 0.452 |     98 | 0.938 | 36 |   5.0   8.1  13.0
