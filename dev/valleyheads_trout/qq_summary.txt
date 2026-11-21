@@ -1,0 +1,19 @@
+The quantile-quantile curvature threshold (Lashermes et al., 2007, as GeoNet
+uses it: Passalacqua et al., 2010) for the tangential curvature of Trout
+Creek's 5 m DEM: is there a curvature threshold that the landscape gives?
+
+Input: the Trout Creek DEM and basin, loaded as valleyheads_trout.py does. The
+curvature is valleyheads.tangential_curvature of the unfilled DEM over the
+basin's cells, at each smoothing length of that script.
+
+Printed, per smoothing length: the curvature at standard normal variate z = 1
+(the quantile at probability 0.8413), where Passalacqua and Foufoula-Georgiou
+(2015) say the departure from Gaussian "usually" lies; the slope b of the
+Gaussian line through the quartiles; and the z at which the empirical
+quantile first exceeds that line by TOL * b, for each TOL (my construction, to
+see whether z = 1 is a fair reading here).
+
+    python3 dev/valleyheads_trout_qq.py
+
+smoothing 1.5 m: 1811718 cells; curvature at z = 1: 0.00342 per m; b = 0.00337 per m; departure from the quartile line at tolerance 0.05, 0.1, 0.2, 0.5 b: z = 0.93, 1.00, 1.11, 1.32
+smoothing 7.5 m: 1811718 cells; curvature at z = 1: 0.00215 per m; b = 0.00206 per m; departure from the quartile line at tolerance 0.05, 0.1, 0.2, 0.5 b: z = 0.89, 0.97, 1.08, 1.30
