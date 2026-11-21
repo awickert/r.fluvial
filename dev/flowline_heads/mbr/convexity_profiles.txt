@@ -1,0 +1,75 @@
+Where does convex ground meet concave ground along the flow paths through
+field heads? (Andy, 21 November 2026: "that convexity = 0 transition".)
+
+Two curvatures of the Gaussian-smoothed, pit-filled DEM, each at every
+smoothing length in SIGMAS (a length, so a scale; all are run):
+  lap    the Laplacian [1/m]: positive where the surface is concave (valley
+         floors and footslopes), negative where convex (crests, noses)
+  tan    tangential curvature [1/m] (rivernetworkx.valleyheads): positive where
+         flow lines converge across the slope, negative where they diverge
+Tabulated along the D8 flow path through each field head against distance
+from the head, and at cells of the same D8 area drawn at random: the fraction
+of cells where each is positive. 0.5 is the convexity = 0 transition in the
+median sense.
+
+Then, per path, the convexity = 0 point: the uppermost cell from which the
+curvature is positive at FRAC or more of the next REACH m of path (the rule
+of valleyheads.uppermost_sustained), and its distance from the head.
+
+Inputs, snapping, and comparison cells as in crenulation_profiles.py.
+Choices: SIGMAS, REACH, FRAC, and those inherited from head_profiles.py.
+
+    python3 dev/flowline_heads/convexity_profiles.py RASTERS DEM HEADS
+
+
+Field heads: 53 paths. Fraction of path cells with positive curvature, by distance from the head [m] (negative above). Columns: bin; cells; then lap 2 m, lap 5 m, lap 10 m, lap 20 m, tan 2 m, tan 5 m, tan 10 m, tan 20 m.
+   -150 to  -130 |     52 | 0.08 0.00 0.00 0.00 0.04 0.00 0.00 0.00
+   -130 to  -110 |    157 | 0.21 0.04 0.01 0.00 0.24 0.12 0.04 0.00
+   -110 to   -90 |    322 | 0.41 0.24 0.14 0.01 0.56 0.39 0.33 0.16
+    -90 to   -70 |    534 | 0.51 0.33 0.23 0.07 0.68 0.54 0.44 0.27
+    -70 to   -50 |    773 | 0.47 0.42 0.34 0.24 0.65 0.63 0.62 0.44
+    -50 to   -30 |    879 | 0.73 0.73 0.65 0.45 0.78 0.74 0.72 0.69
+    -30 to   -10 |    900 | 0.73 0.72 0.75 0.67 0.88 0.93 0.88 0.76
+    -10 to    10 |    892 | 0.88 0.87 0.75 0.76 0.96 1.00 0.97 0.90
+     10 to    30 |    918 | 0.95 0.97 0.93 0.92 0.96 1.00 0.98 0.96
+     30 to    50 |    906 | 0.96 0.98 0.99 0.98 0.96 0.98 0.98 0.98
+     50 to    70 |    903 | 1.00 0.99 0.99 1.00 1.00 0.98 0.98 0.98
+     70 to    90 |    845 | 0.98 0.99 1.00 1.00 0.99 0.99 1.00 1.00
+     90 to   110 |    730 | 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+    110 to   130 |    627 | 1.00 1.00 1.00 1.00 0.99 1.00 1.00 1.00
+    130 to   150 |    473 | 0.99 0.97 1.00 1.00 0.99 0.95 0.95 0.99
+Field heads: the convexity = 0 point (uppermost cell from which the curvature is positive over 0.8 of the next 20 m) minus the head, along the path [m]. Columns: curvature, smoothing; paths with such a point; 10th percentile, 25th, median, 75th, 90th; fraction within 10, 20, 30 m of the head.
+  lap    2 m |   53 |  -103   -75   -51   -39   -18 | 0.02 0.11 0.15
+  lap    5 m |   53 |   -98   -73   -51   -31   -13 | 0.08 0.15 0.23
+  lap   10 m |   53 |   -85   -70   -49   -26     6 | 0.13 0.15 0.32
+  lap   20 m |   53 |   -70   -56   -35    -5    15 | 0.13 0.26 0.36
+  tan    2 m |   53 |  -111   -88   -66   -45   -24 | 0.00 0.08 0.13
+  tan    5 m |   53 |  -100   -85   -64   -36   -23 | 0.00 0.08 0.21
+  tan   10 m |   53 |   -99   -80   -62   -35   -18 | 0.04 0.11 0.23
+  tan   20 m |   53 |   -93   -70   -50   -18    -3 | 0.11 0.21 0.28
+
+Same-area cells: 1060 paths. Fraction of path cells with positive curvature, by distance from the head [m] (negative above). Columns: bin; cells; then lap 2 m, lap 5 m, lap 10 m, lap 20 m, tan 2 m, tan 5 m, tan 10 m, tan 20 m.
+   -150 to  -130 |   3639 | 0.38 0.25 0.19 0.13 0.38 0.26 0.16 0.10
+   -130 to  -110 |   6261 | 0.42 0.29 0.22 0.13 0.42 0.30 0.21 0.12
+   -110 to   -90 |   9859 | 0.45 0.32 0.23 0.16 0.46 0.35 0.26 0.16
+    -90 to   -70 |  13449 | 0.51 0.41 0.32 0.22 0.53 0.42 0.33 0.22
+    -70 to   -50 |  16256 | 0.58 0.49 0.42 0.32 0.64 0.56 0.48 0.34
+    -50 to   -30 |  17648 | 0.67 0.61 0.56 0.50 0.75 0.69 0.62 0.50
+    -30 to   -10 |  17880 | 0.78 0.74 0.73 0.72 0.83 0.78 0.73 0.65
+    -10 to    10 |  17717 | 0.80 0.79 0.82 0.85 0.85 0.82 0.82 0.78
+     10 to    30 |  16190 | 0.86 0.85 0.88 0.92 0.89 0.85 0.85 0.84
+     30 to    50 |  14494 | 0.92 0.91 0.93 0.95 0.92 0.90 0.89 0.87
+     50 to    70 |  13021 | 0.94 0.93 0.95 0.97 0.92 0.90 0.89 0.90
+     70 to    90 |  11810 | 0.95 0.95 0.97 0.98 0.94 0.92 0.91 0.90
+     90 to   110 |  10229 | 0.96 0.95 0.96 0.99 0.94 0.93 0.92 0.91
+    110 to   130 |   8624 | 0.97 0.96 0.97 0.99 0.94 0.93 0.93 0.91
+    130 to   150 |   7184 | 0.97 0.96 0.97 1.00 0.96 0.92 0.90 0.91
+Same-area cells: the convexity = 0 point (uppermost cell from which the curvature is positive over 0.8 of the next 20 m) minus the head, along the path [m]. Columns: curvature, smoothing; paths with such a point; 10th percentile, 25th, median, 75th, 90th; fraction within 10, 20, 30 m of the head.
+  lap    2 m | 1060 |  -122   -88   -61   -37   -20 | 0.03 0.09 0.17
+  lap    5 m | 1060 |  -112   -84   -56   -34   -18 | 0.03 0.10 0.18
+  lap   10 m | 1060 |  -109   -80   -52   -31   -13 | 0.06 0.12 0.22
+  lap   20 m | 1060 |   -95   -65   -39   -18     9 | 0.09 0.20 0.35
+  tan    2 m | 1059 |  -130   -98   -70   -45   -25 | 0.03 0.06 0.13
+  tan    5 m | 1058 |  -121   -91   -63   -38   -11 | 0.04 0.09 0.16
+  tan   10 m | 1052 |  -111   -80   -56   -28    -1 | 0.06 0.14 0.22
+  tan   20 m | 1034 |   -95   -67   -42   -12    22 | 0.09 0.21 0.31
