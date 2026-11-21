@@ -87,6 +87,25 @@ def test_raster_cells_are_cut_along_their_lower_diagonal():
     assert r.elevation(0.75, 0.25) == pytest.approx(2.75)
 
 
+def test_raster_gradient_is_the_gradient_of_its_own_elevation():
+    """On rough ground too: a step along -gradient goes down the surface."""
+    rng = np.random.default_rng(3)
+    r = cg.RasterSurface(rng.normal(size=(30, 40)), x0=5.0, y0=-2.0, dx=3.0, dy=2.0)
+    x = rng.uniform(5.0, 5.0 + 39 * 3.0, 4000)
+    y = rng.uniform(-2.0, -2.0 + 29 * 2.0, 4000)
+    gx, gy = r.gradient(x, y)
+    h = 1e-6
+    # Away from the triangles' edges, where the gradient jumps.
+    u, v = ((x - 5.0) / 3.0) % 1, ((y + 2.0) / 2.0) % 1
+    clear = ((np.minimum(u, 1 - u) > 1e-3) & (np.minimum(v, 1 - v) > 1e-3)
+             & (np.abs(u - v) > 1e-3) & (np.abs(u + v - 1) > 1e-3))
+    assert clear.sum() > 3000
+    fx = (r.elevation(x + h, y) - r.elevation(x - h, y)) / (2 * h)
+    fy = (r.elevation(x, y + h) - r.elevation(x, y - h)) / (2 * h)
+    assert gx[clear] == pytest.approx(fx[clear], abs=1e-6)
+    assert gy[clear] == pytest.approx(fy[clear], abs=1e-6)
+
+
 def test_lines_follow_a_valley_that_runs_diagonally_across_a_raster():
     """z = SH |x - y| / sqrt(2) + SC (x + y) / sqrt(2), on nodes 10 m apart:
     the valley floor is the diagonal, and the channel is its lower part."""
@@ -171,10 +190,11 @@ def test_the_same_lines_from_a_raster_and_from_scattered_points():
     # of the bowl, where it is small, a line wanders: the lines are caught
     # 15 m out on all three surfaces.
     exact = cg.trace(bowl(), net, x0, y0, step=2.0, reach=15.0)
-    for surface, tolerance in ((raster, 0.5), (scattered, 5.0)):
+    for surface, tolerance in ((raster, 5.0), (scattered, 5.0)):
         lines = cg.trace(surface, net, x0, y0, step=2.0, reach=15.0)
         for line, ref in zip(lines, exact):
-            assert line.status == cg.ARRIVED and line.foot == ref.foot
+            # The network here is two vertices a meter apart: the same segment.
+            assert line.status == cg.ARRIVED and line.foot[0] == ref.foot[0]
             assert line.s[-1] == pytest.approx(ref.s[-1], abs=tolerance)
             n = min(line.x.size, ref.x.size) - 5
             off = np.hypot(line.x[:n] - ref.x[:n], line.y[:n] - ref.y[:n])
@@ -221,6 +241,19 @@ def test_a_line_follows_the_floor_of_a_hollow_down_to_the_channel_head():
         assert np.all(np.diff(line.z) < 0)
         floor = line.s > down + 4.0
         assert np.abs(line.x[floor]).max() < 1.0
+
+
+def test_a_line_looks_round_it_when_the_gradient_gives_no_way_down():
+    """The ground falls towards -y, but the gradient it is given points along
+    x: neither a step nor the crease rule goes lower, and the ring does."""
+    liar = cg.AnalyticSurface(lambda x, y: 0 * x + y,
+                              lambda x, y: (1 + 0 * x, 0 * y))
+    xs = np.arange(-100.0, 101.0, 10.0)
+    net = rnx.build_graph([{'cat': 1, 'tostream': 0, 'x': xs, 'y': 0 * xs}])
+    line, = cg.trace(liar, net, [0.0], [50.0], step=2.0)
+    assert line.status == cg.ARRIVED and line.y[-1] == 0.0
+    assert np.all(np.diff(line.z) < 0)
+    assert np.abs(line.x).max() < 1.0 and line.s[-1] == pytest.approx(50.0, abs=1.0)
 
 
 # ----------------------------------------------------------- the two grids

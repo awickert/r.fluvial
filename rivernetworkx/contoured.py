@@ -53,6 +53,11 @@ import networkx as nx
 
 from .core import OFFMAP
 
+# Where a line looks for a way down when the gradient has not given it one:
+# the points of a ring about it.
+_RING = np.linspace(0.0, 2.0 * np.pi, 32, endpoint=False)
+RING = (np.cos(_RING), np.sin(_RING))
+
 # How a line ended.
 ARRIVED = 'arrived'          # on the network: it has a foot
 STALLED = 'stalled'          # the surface went flat under it (a pit, a flat)
@@ -89,9 +94,14 @@ class RasterSurface:
     that runs corner to corner across a cell then falls steadily along it;
     bilinear elevations would put a sill at the cell's middle, between the
     two low nodes, and make every node of a diagonal valley a pit. The
-    gradient is the nodes' own gradient (central differences; one-sided on
-    the edges), interpolated bilinearly, so that the direction of steepest
-    descent has no jumps at the cells' edges. Outside the grid both are NaN.
+    gradient is that of the triangle a point is on: the gradient of this
+    surface and of no other, so that a step along it goes down this surface.
+    (A smoother direction, interpolated from the nodes' gradients, was tried
+    first; on a lidar DEM it sent more than half of the lines up the surface
+    they were measured on within a few steps.) The direction of steepest
+    descent therefore jumps from one triangle to the next, and where two
+    triangles face each other across an edge the line runs down the edge.
+    Outside the grid both are NaN.
     """
 
     def __init__(self, z, x0=0.0, y0=0.0, dx=1.0, dy=None):
@@ -99,7 +109,6 @@ class RasterSurface:
         self.x0, self.y0 = float(x0), float(y0)
         self.dx = float(dx)
         self.dy = self.dx if dy is None else float(dy)
-        self._gy, self._gx = np.gradient(self.z, self.dy, self.dx)
 
     def _weights(self, x, y):
         x, y = np.asarray(x, float), np.asarray(y, float)
@@ -111,12 +120,6 @@ class RasterSurface:
         j = np.minimum(u.astype(int), nx - 2)
         i = np.minimum(v.astype(int), ny - 2)
         return inside, i, j, u - j, v - i
-
-    def _bilinear(self, a, x, y):
-        inside, i, j, fu, fv = self._weights(x, y)
-        out = ((1 - fv) * ((1 - fu) * a[i, j] + fu * a[i, j + 1])
-               + fv * ((1 - fu) * a[i + 1, j] + fu * a[i + 1, j + 1]))
-        return np.where(inside, out, np.nan)
 
     def elevation(self, x, y):
         inside, i, j, fu, fv = self._weights(x, y)
@@ -131,7 +134,18 @@ class RasterSurface:
         return np.where(inside, np.where(a + d < b + c, ad, bc), np.nan)
 
     def gradient(self, x, y):
-        return self._bilinear(self._gx, x, y), self._bilinear(self._gy, x, y)
+        inside, i, j, fu, fv = self._weights(x, y)
+        a, b = self.z[i, j], self.z[i, j + 1]
+        c, d = self.z[i + 1, j], self.z[i + 1, j + 1]
+        cut_ad = a + d < b + c
+        # The triangle with the edge a-b (the cell's low-v side), or the
+        # one with the edge c-d.
+        low = np.where(cut_ad, fu >= fv, fu + fv <= 1)
+        du = np.where(low, b - a, d - c)
+        dv = np.where(cut_ad, np.where(low, d - b, c - a),
+                      np.where(low, c - a, d - b))
+        return (np.where(inside, du / self.dx, np.nan),
+                np.where(inside, dv / self.dy, np.nan))
 
 
 class TriangulatedSurface:
@@ -343,8 +357,9 @@ def trace(surface, network, x, y, step, reach=None, divide=None,
     within ``reach`` of a channel, at the point of the channel nearest it,
     and the network vertex nearest that point is its foot; when the gradient
     under it falls below ``flat``; when it is in a pit (no step takes it
-    lower, along the floor of a crease or otherwise, down to ``step`` halved
-    ``shorter`` times); when it runs off the surface; or after ``max_steps``.
+    lower, along the floor of a crease or to any of 32 points round it, down
+    to ``step`` halved ``shorter`` times); when it runs off the surface; or
+    after ``max_steps``.
     Nothing is dropped: every seed gives a ``SlopeLine``, and its ``status``
     says which of these happened.
 
@@ -407,7 +422,7 @@ def trace(surface, network, x, y, step, reach=None, divide=None,
         # meet and the way down is along the floor. The line then takes the
         # direction between the two it finds, here and across the crease,
         # with the step halved until that takes it lower. It is in a pit
-        # only if no halving does, or the two directions are opposite.
+        # only if nothing round it at any of those distances is lower.
         up = ~gone & ~still & (nz >= z[live])
         h = step
         for _ in range(shorter + 1):
@@ -425,7 +440,23 @@ def trace(surface, network, x, y, step, reach=None, divide=None,
             lower = turn & (qz < z[live][w])
             v = w[lower]
             nx_[v], ny_[v], nz[v] = qx[lower], qy[lower], qz[lower]
-            up[w[lower]] = False
+            up[v] = False
+            # Still not lower (at a corner where several faces meet, the two
+            # directions are not enough): look all the way round at this
+            # distance and take the lowest point, if it is lower.
+            w = w[~lower]
+            if w.size:
+                rx = px[w][:, None] + h * RING[0][None, :]
+                ry = py[w][:, None] + h * RING[1][None, :]
+                rz = np.asarray(surface.elevation(rx, ry), dtype=float)
+                rz = np.where(np.isnan(rz), np.inf, rz)
+                k = np.argmin(rz, axis=1)
+                row = np.arange(w.size)
+                lower = rz[row, k] < z[live][w]
+                v = w[lower]
+                nx_[v], ny_[v] = rx[row, k][lower], ry[row, k][lower]
+                nz[v] = rz[row, k][lower]
+                up[v] = False
             h = 0.5 * h
         status[live[gone]] = LEFT
         status[live[(still | up) & ~gone]] = STALLED
