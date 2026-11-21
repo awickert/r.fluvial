@@ -107,3 +107,6 @@ ENV/
 # GRASS gunittest artifacts (written when running testsuite/ locally)
 test_keyvalue_result.txt
 /testreport/
+
+# Large derived rasters of dev experiments (regenerate with the script beside them)
+dev/flowline_heads/*/rasters.npz
