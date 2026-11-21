@@ -1,0 +1,60 @@
+Local chi-z slope along the flow paths through all field heads.
+
+chi_single_profiles.py shows six paths. This tabulates the same quantity for
+every field head and for same-area comparison cells: k / k_ch, the local
+slope dz/dchi (least squares over WINDOW path cells) relative to its median
+over the path's lowest reach (drainage area at least CH_FRAC of the largest
+on the path's own stem). 1 is "as steep in chi-z as the channel below"; the
+hillslope above is flatter in chi-z. Definitions, inputs, and choices are
+those of chi_single_profiles.py and head_profiles.py.
+
+Printed: k / k_ch by distance along the path from the head (25th percentile,
+median, 75th); its value at the head itself; and where it first reaches each
+level in LEVELS coming down from the hilltop, relative to the head.
+
+    python3 dev/flowline_heads/chi_slope_profiles.py RASTERS DEM HEADS
+
+
+Field heads: 53 paths. k / k_ch by distance along the path from the head [m] (negative above): cells, 25th percentile, median, 75th.
+   -150 to  -130 |     33 |  0.01  0.09  0.14
+   -130 to  -110 |    113 |  0.03  0.05  0.10
+   -110 to   -90 |    222 |  0.04  0.11  0.16
+    -90 to   -70 |    464 |  0.04  0.08  0.19
+    -70 to   -50 |    683 |  0.07  0.14  0.24
+    -50 to   -30 |    846 |  0.10  0.19  0.32
+    -30 to   -10 |    893 |  0.17  0.30  0.54
+    -10 to    10 |    892 |  0.42  0.64  0.94
+     10 to    30 |    918 |  0.79  1.05  1.21
+     30 to    50 |    905 |  0.87  1.01  1.19
+     50 to    70 |    896 |  0.95  1.14  1.54
+     70 to    90 |    800 |  0.92  1.20  1.69
+     90 to   110 |    685 |  0.95  1.19  1.62
+    110 to   130 |    563 |  0.95  1.16  1.38
+    130 to   150 |    453 |  0.89  1.05  1.23
+  at the head cell: 10th percentile 0.31, 25th 0.42, median 0.63, 75th 0.89, 90th 1.13 (53 paths)
+  first cell from the hilltop with k / k_ch >= 0.25, minus the head [m]: 25th -50, median -29, 75th -15; within 10, 20, 30 m of the head: 0.23 0.38 0.51 (53 paths)
+  first cell from the hilltop with k / k_ch >= 0.50, minus the head [m]: 25th -26, median -8, 75th 3; within 10, 20, 30 m of the head: 0.47 0.64 0.81 (53 paths)
+  first cell from the hilltop with k / k_ch >= 0.75, minus the head [m]: 25th -10, median 2, 75th 13; within 10, 20, 30 m of the head: 0.40 0.62 0.75 (53 paths)
+  first cell from the hilltop with k / k_ch >= 1.00, minus the head [m]: 25th 5, median 12, 75th 28; within 10, 20, 30 m of the head: 0.32 0.58 0.72 (53 paths)
+
+Same-area cells: 1037 paths. k / k_ch by distance along the path from the head [m] (negative above): cells, 25th percentile, median, 75th.
+   -150 to  -130 |   2697 |  0.08  0.24  1.00
+   -130 to  -110 |   4902 |  0.07  0.20  0.81
+   -110 to   -90 |   8101 |  0.07  0.21  0.88
+    -90 to   -70 |  11742 |  0.07  0.22  0.95
+    -70 to   -50 |  14977 |  0.11  0.29  0.96
+    -50 to   -30 |  16913 |  0.18  0.42  1.07
+    -30 to   -10 |  17500 |  0.28  0.58  1.12
+    -10 to    10 |  16884 |  0.43  0.82  1.27
+     10 to    30 |  15306 |  0.66  1.01  1.47
+     30 to    50 |  13671 |  0.85  1.09  1.54
+     50 to    70 |  12435 |  0.87  1.11  1.56
+     70 to    90 |  11119 |  0.87  1.09  1.49
+     90 to   110 |   9533 |  0.87  1.07  1.40
+    110 to   130 |   7959 |  0.85  1.05  1.37
+    130 to   150 |   6630 |  0.83  1.02  1.35
+  at the head cell: 10th percentile 0.24, 25th 0.43, median 0.83, 75th 1.27, 90th 3.35 (993 paths)
+  first cell from the hilltop with k / k_ch >= 0.25, minus the head [m]: 25th -95, median -58, 75th -32; within 10, 20, 30 m of the head: 0.08 0.14 0.22 (1037 paths)
+  first cell from the hilltop with k / k_ch >= 0.50, minus the head [m]: 25th -82, median -37, 75th -5; within 10, 20, 30 m of the head: 0.16 0.29 0.40 (1037 paths)
+  first cell from the hilltop with k / k_ch >= 0.75, minus the head [m]: 25th -74, median -21, 75th 9; within 10, 20, 30 m of the head: 0.16 0.33 0.44 (1037 paths)
+  first cell from the hilltop with k / k_ch >= 1.00, minus the head [m]: 25th -61, median -7, 75th 22; within 10, 20, 30 m of the head: 0.17 0.33 0.44 (1037 paths)
