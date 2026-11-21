@@ -60,7 +60,7 @@ def a_point_at_the_origin():
 
 # ---------------------------------------------------------------- surfaces
 
-def test_raster_surface_is_bilinear_and_nan_outside():
+def test_raster_surface_gives_back_a_plane_and_is_nan_outside():
     yy, xx = np.mgrid[0:5, 0:7]
     r = cg.RasterSurface(2.0 * xx + 3.0 * yy, x0=10.0, y0=20.0, dx=2.0, dy=4.0)
     # z = 2 (x - 10) / 2 + 3 (y - 20) / 4
@@ -70,6 +70,38 @@ def test_raster_surface_is_bilinear_and_nan_outside():
     assert gx == pytest.approx(1.0) and gy == pytest.approx(0.75)
     assert np.isnan(r.elevation(9.9, 25.0)) and np.isnan(r.elevation(15.0, 36.1))
     assert np.isnan(r.gradient(22.1, 25.0)[0])
+
+
+def test_raster_cells_are_cut_along_their_lower_diagonal():
+    """A valley from corner to corner: no sill between its two low nodes."""
+    # Low at (x, y) = (1, 0) and (0, 1).
+    r = cg.RasterSurface(np.array([[5.0, 1.0], [0.0, 5.0]]))
+    t = np.linspace(0.0, 1.0, 11)
+    assert r.elevation(1.0 - t, t) == pytest.approx(1.0 - t)   # along the valley
+    assert r.elevation(0.5, 0.5) == pytest.approx(0.5)          # bilinear: 2.75
+    assert r.elevation(0.25, 0.25) == pytest.approx(2.75)       # up the side to 5
+    assert r.elevation(0.75, 0.75) == pytest.approx(2.75)
+    # And the other way about.
+    r = cg.RasterSurface(np.array([[1.0, 5.0], [5.0, 0.0]]))
+    assert r.elevation(t, t) == pytest.approx(1.0 - t)
+    assert r.elevation(0.75, 0.25) == pytest.approx(2.75)
+
+
+def test_lines_follow_a_valley_that_runs_diagonally_across_a_raster():
+    """z = SH |x - y| / sqrt(2) + SC (x + y) / sqrt(2), on nodes 10 m apart:
+    the valley floor is the diagonal, and the channel is its lower part."""
+    g = np.arange(0.0, 1001.0, 10.0)
+    xx, yy = np.meshgrid(g, g)
+    raster = cg.RasterSurface(SH * np.abs(xx - yy) / 2**0.5
+                              + SC * (xx + yy) / 2**0.5, dx=10.0)
+    d = np.arange(300.0, -0.5, -10.0)
+    net = rnx.build_graph([{'cat': 1, 'tostream': 0, 'x': d, 'y': d}])
+    x0, y0 = np.array([700.0, 500.0, 900.0]), np.array([900.0, 650.0, 700.0])
+    lines = cg.trace(raster, net, x0, y0, step=2.0)
+    for line in lines:
+        assert line.status == cg.ARRIVED and line.foot == (1, 0)
+        assert np.all(np.diff(line.z) < 0)
+        assert (line.x[-1], line.y[-1]) == pytest.approx((300.0, 300.0), abs=3.0)
 
 
 def test_triangulated_surface_gives_back_a_plane():

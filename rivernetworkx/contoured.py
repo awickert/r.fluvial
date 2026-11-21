@@ -83,11 +83,15 @@ class RasterSurface:
     """
     A surface on a rectangular grid of nodes.
 
-    ``z[i, j]`` is the elevation at ``(x0 + j * dx, y0 + i * dy)``. Between
-    nodes the elevation is bilinear. The gradient is the nodes' own gradient
-    (central differences; one-sided on the edges), also interpolated
-    bilinearly, so that the direction of steepest descent has no jumps at the
-    cells' edges. Outside the grid both are NaN.
+    ``z[i, j]`` is the elevation at ``(x0 + j * dx, y0 + i * dy)``. Each cell
+    of four nodes is cut into two triangles along its lower diagonal (the one
+    whose two ends sum lower), and the elevation is linear on each. A valley
+    that runs corner to corner across a cell then falls steadily along it;
+    bilinear elevations would put a sill at the cell's middle, between the
+    two low nodes, and make every node of a diagonal valley a pit. The
+    gradient is the nodes' own gradient (central differences; one-sided on
+    the edges), interpolated bilinearly, so that the direction of steepest
+    descent has no jumps at the cells' edges. Outside the grid both are NaN.
     """
 
     def __init__(self, z, x0=0.0, y0=0.0, dx=1.0, dy=None):
@@ -115,7 +119,16 @@ class RasterSurface:
         return np.where(inside, out, np.nan)
 
     def elevation(self, x, y):
-        return self._bilinear(self.z, x, y)
+        inside, i, j, fu, fv = self._weights(x, y)
+        a, b = self.z[i, j], self.z[i, j + 1]
+        c, d = self.z[i + 1, j], self.z[i + 1, j + 1]
+        # Cut along a-d: the triangles a, b, d and a, c, d.
+        ad = np.where(fu >= fv, a + fu * (b - a) + fv * (d - b),
+                      a + fv * (c - a) + fu * (d - c))
+        # Cut along b-c: the triangles a, b, c and b, c, d.
+        bc = np.where(fu + fv <= 1, a + fu * (b - a) + fv * (c - a),
+                      d + (1 - fu) * (c - d) + (1 - fv) * (b - d))
+        return np.where(inside, np.where(a + d < b + c, ad, bc), np.nan)
 
     def gradient(self, x, y):
         return self._bilinear(self._gx, x, y), self._bilinear(self._gy, x, y)
@@ -331,8 +344,9 @@ def trace(surface, network, x, y, step, reach=None, divide=None,
     and the network vertex nearest that point is its foot; when the gradient
     under it falls below ``flat``; when it is in a pit (no step takes it
     lower, along the floor of a crease or otherwise, down to ``step`` halved
-    ``shorter`` times); when it runs off the surface; or after ``max_steps``. Nothing is dropped: every seed gives a ``SlopeLine``, and
-    its ``status`` says which of these happened.
+    ``shorter`` times); when it runs off the surface; or after ``max_steps``.
+    Nothing is dropped: every seed gives a ``SlopeLine``, and its ``status``
+    says which of these happened.
 
     ``surface`` has ``elevation(x, y)`` and ``gradient(x, y)``. ``network``
     is a ``NetworkIndex`` (or a graph, from which one is made). ``reach``
@@ -409,7 +423,8 @@ def trace(surface, network, x, y, step, reach=None, divide=None,
             qx, qy = px[w] + h * cx / norm, py[w] + h * cy / norm
             qz = np.asarray(surface.elevation(qx, qy), dtype=float)
             lower = turn & (qz < z[live][w])
-            nx_[w[lower]], ny_[w[lower]], nz[w[lower]] = qx[lower], qy[lower], qz[lower]
+            v = w[lower]
+            nx_[v], ny_[v], nz[v] = qx[lower], qy[lower], qz[lower]
             up[w[lower]] = False
             h = 0.5 * h
         status[live[gone]] = LEFT
