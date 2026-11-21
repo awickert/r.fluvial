@@ -1,0 +1,137 @@
+Is there a kink in chi-z along a single flow path through a field head?
+
+The chi-z head finder (rivernetworkx.dreich._calculate_channel_head) assumes
+that a profile from hilltop to channel is two straight pieces in chi-z with a
+break at the head, and takes the best two-piece split. dev/divide_heads/
+chiz_stem_tracking.py found that the split moves when the profile's
+DOWNSTREAM end moves. Since chi is integrated upstream from that end, moving
+the end only adds a constant to chi above it: the curve's shape cannot
+change, only how much of it the fit is shown. This script looks at the curve.
+
+For N_PROFILES field heads (those at the 0, 20, ..., 100th percentiles of D8
+area at the head, so that nobody picks them) it takes the D8 path from the
+hilltop through the head down to the first cell of drainage area >= A_STOP,
+and computes, with the pit-filled elevations:
+
+  chi      as dreich._build_channel_chi does: zero at the downstream end,
+           summing dx * (A_0 / A)^(m/n) upstream, A_0 and m/n the dreich
+           defaults (the values of Clubb et al., 2014).
+  k        the local slope dz/dchi, by least squares over WINDOW path cells.
+           On a channel that is straight in chi-z, k is constant.
+  k_ch     the median k over the reach where the drainage area is at least
+           CH_FRAC of the largest on the path's own stem (its last cell, on
+           the stream it joins, left out): the lowest reach, channel by any
+           account here;
+           k / k_ch is tabulated.
+  split    the head _calculate_channel_head returns when the profile is cut
+           at the first cell of drainage area >= A_end, for each A_end in
+           A_ENDS; and the one _calculate_channel_head_uppermost returns.
+
+Inputs (none is written to): RASTERS (rasters.npz; `filled`), DEM
+(georeference), HEADS (field heads; put on their paths as head_profiles.py
+does, within its first SNAP_DISTS).
+
+Choices: N_PROFILES and how they are picked, A_STOP (head_profiles'), CH_FRAC,
+WINDOW, A_ENDS; A_0, m/n, and min_segment_length are dreich's defaults.
+
+    python3 dev/flowline_heads/chi_single_profiles.py RASTERS DEM HEADS OUT.png
+
+Columns per profile: distance along the path from the field head [m] (negative above); D8 area [m^2]; chi [m]; elevation [m]; k / k_ch.
+
+profile 1: field head A_D8 218 m^2; path 228 cells, 257 m; k_ch 0.4196; convexity = 0 point -15 m from the head
+  best split, by where the profile is cut (A_end m^2: distance from the field head m): 2000: 30; 5000: 30; 10000: 26; 20000: 21; 50000: 21
+  uppermost split, the same: 2000: 30; 5000: 30; 10000: 26; 20000: 21; 50000: 21
+     -28 |       1 |    394.9 |  261.87 |   nan
+     -20 |       7 |    216.5 |  260.96 |   nan
+     -11 |      42 |    134.1 |  258.97 |  0.11
+       0 |     218 |     99.3 |  256.20 |  0.30
+      10 |     390 |     80.1 |  252.67 |  0.51
+      20 |    1014 |     66.5 |  249.27 |  0.75
+      30 |    1094 |     56.8 |  245.59 |  1.09
+      49 |    9699 |     44.4 |  239.35 |  0.84
+      75 |   11656 |     36.9 |  235.72 |  1.31
+     100 |   12992 |     30.3 |  232.92 |  0.99
+     150 |   15973 |     17.9 |  226.74 |  1.11
+     200 |   16963 |      6.5 |  223.21 |  0.38
+
+profile 2: field head A_D8 595 m^2; path 224 cells, 272 m; k_ch 0.5016; convexity = 0 point -22 m from the head
+  best split, by where the profile is cut (A_end m^2: distance from the field head m): 2000: 25; 5000: 25; 10000: 48; 20000: 84; 50000: 98
+  uppermost split, the same: 2000: 15; 5000: 15; 10000: -1; 20000: 36; 50000: 29
+     -50 |       1 |    532.3 |  280.80 |   nan
+     -31 |      19 |    225.9 |  276.65 |  0.04
+     -20 |      28 |    150.9 |  274.58 |  0.07
+     -10 |     214 |    105.8 |  272.48 |  0.15
+       0 |     595 |     87.1 |  269.39 |  0.46
+       9 |     679 |     75.1 |  266.05 |  0.61
+      19 |     686 |     63.0 |  262.25 |  0.51
+      30 |     753 |     49.7 |  259.25 |  0.53
+      50 |    8492 |     36.4 |  252.98 |  2.01
+      74 |   11246 |     28.8 |  245.46 |  2.04
+     100 |   14215 |     22.1 |  239.79 |  1.46
+     150 |   32055 |     11.2 |  232.80 |  1.38
+     200 |   36006 |      3.5 |  229.21 |  0.75
+
+profile 3: field head A_D8 1433 m^2; path 168 cells, 198 m; k_ch 0.6812; convexity = 0 point -44 m from the head
+  best split, by where the profile is cut (A_end m^2: distance from the field head m): 2000: 3; 5000: 3; 10000: 27; 20000: 27; 50000: 27
+  uppermost split, the same: 2000: -65; 5000: -65; 10000: -65; 20000: -65; 50000: -65
+    -100 |      11 |    304.0 |  282.49 |   nan
+     -76 |     111 |    176.2 |  282.13 |  0.01
+     -50 |     226 |    107.2 |  278.73 |  0.22
+     -30 |     599 |     70.7 |  270.86 |  0.22
+     -20 |     606 |     57.8 |  269.72 |  0.17
+     -10 |    1230 |     47.4 |  267.42 |  0.29
+       0 |    1433 |     38.8 |  266.04 |  0.46
+      10 |    1450 |     30.2 |  260.58 |  1.08
+      20 |    4252 |     24.0 |  256.31 |  1.13
+      30 |    8068 |     20.0 |  253.02 |  1.13
+      50 |    8817 |     13.3 |  248.43 |  1.09
+      76 |    9817 |      5.6 |  243.57 |  0.74
+
+profile 4: field head A_D8 1915 m^2; path 205 cells, 230 m; k_ch 0.5927; convexity = 0 point -41 m from the head
+  best split, by where the profile is cut (A_end m^2: distance from the field head m): 2000: -13; 5000: 8; 10000: 20; 20000: 67; 50000: 43
+  uppermost split, the same: 2000: -31; 5000: -31; 10000: -31; 20000: 0; 50000: -2
+     -75 |      58 |    170.3 |  282.72 |  0.03
+     -50 |     207 |     96.3 |  279.72 |  0.12
+     -30 |     710 |     62.5 |  276.14 |  0.31
+     -20 |    1317 |     53.4 |  272.62 |  0.81
+     -10 |    1882 |     44.9 |  268.33 |  0.68
+       0 |    1915 |     37.9 |  266.63 |  0.45
+      10 |    2748 |     31.0 |  263.79 |  0.89
+      20 |    5081 |     25.6 |  260.97 |  1.26
+      30 |    7391 |     21.7 |  256.51 |  1.81
+      50 |   12986 |     16.0 |  252.37 |  0.91
+      75 |   16821 |     10.0 |  248.94 |  0.66
+     100 |   40148 |      4.8 |  246.89 |  1.13
+
+profile 5: field head A_D8 2616 m^2; path 204 cells, 240 m; k_ch 0.4907; convexity = 0 point -44 m from the head
+  best split, by where the profile is cut (A_end m^2: distance from the field head m): 2000: -14; 5000: 11; 10000: 11; 20000: 45; 50000: 6
+  uppermost split, the same: 2000: -14; 5000: 11; 10000: 11; 20000: 10; 50000: 6
+     -50 |      20 |    178.2 |  284.12 |  0.04
+     -30 |     260 |     76.4 |  279.76 |  0.24
+     -20 |    1212 |     59.3 |  276.53 |  0.44
+     -10 |    1562 |     51.1 |  274.47 |  0.57
+       0 |    2616 |     43.7 |  272.27 |  0.65
+      10 |    2809 |     37.9 |  270.15 |  0.89
+      20 |    2991 |     32.3 |  267.02 |  1.19
+      30 |    3170 |     26.3 |  263.77 |  1.14
+      50 |   16883 |     19.4 |  259.60 |  1.66
+      75 |   22709 |     13.9 |  255.04 |  1.26
+     100 |   31906 |      9.6 |  252.05 |  1.01
+     150 |   45833 |      2.6 |  248.89 |  0.99
+
+profile 6: field head A_D8 10501 m^2; path 220 cells, 255 m; k_ch 0.5155; convexity = 0 point -73 m from the head
+  best split, by where the profile is cut (A_end m^2: distance from the field head m): 2000: -48; 5000: -44; 10000: -19; 20000: 42; 50000: -6
+  uppermost split, the same: 2000: -82; 5000: -81; 10000: -82; 20000: -38; 50000: -38
+    -100 |     197 |    115.7 |  281.81 |  0.07
+     -75 |     668 |     73.8 |  277.22 |  0.59
+     -50 |    1701 |     47.0 |  269.37 |  0.40
+     -30 |    4926 |     34.2 |  264.63 |  0.85
+     -20 |    6174 |     29.9 |  263.12 |  1.10
+     -10 |    6303 |     26.0 |  260.19 |  1.72
+       0 |   10501 |     22.4 |  256.91 |  1.37
+      10 |   11719 |     19.4 |  255.35 |  0.98
+      20 |   12181 |     16.9 |  254.35 |  0.93
+      30 |   12718 |     14.2 |  252.87 |  1.13
+      50 |   12981 |      8.9 |  249.34 |  1.49
+      75 |   34875 |      4.6 |  247.10 |  1.04
+     100 |   36238 |      0.7 |  244.58 |   nan
