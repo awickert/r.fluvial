@@ -1,0 +1,72 @@
+A hillslope law from the crest down, a channel law from the bottom up, and
+the place where they meet. (Andy, 21 November 2026.)
+
+Two coordinates along one flow path, each of which makes one process domain a
+straight line against elevation z:
+
+  chi   = sum of dx * (A_0 / A)^(m/n), upstream from the path's lower end.
+          A channel at steady state under stream power is straight in chi-z.
+  eta   = sum of dx * a, downstream from the crest, a = A / w the specific
+          catchment area [m] (area per unit width of flow). A hillslope at
+          steady state under linear diffusion carries a flux per width D S
+          that must equal E a, so S = (E / D) a and z_crest - z = (E / D) eta:
+          it is straight in eta-z, with slope -E / D. On a planar slope a = x
+          and eta = x^2 / 2, the parabola. (Nonlinear diffusion near a
+          critical slope bends it; so do changes of material.)
+
+The path is the D8 path from the crest (hp.main_stem) through a field head to
+the first cell of drainage area >= A_end. For every split cell i with at
+least MIN_SEG cells either side, one line z = b0 + b1 eta is fitted to the
+cells above and one line z = c0 + c1 chi to the cells from i down; the split
+chosen is the one with the smallest total squared misfit in elevation
+[m^2]. Both misfits are in meters, so they add without a weight, and there is
+no threshold. The lines are not made to join.
+
+Two estimates of a, each run:
+  lines   a = max(a_line, one cell) / cell: the area whose traced lines of
+          steepest descent pass through the cell (flowline_convergence.py)
+  D8      a = A_D8 / cell
+
+Printed, for the field heads and for same-area comparison cells:
+  the split minus the head along the path [m], at A_end = A_STOP;
+  the RMS misfit [m] of each fit there, and E / D = -b1 [1/m];
+  a check that nothing was fitted to: the Laplacian of the smoothed DEM at the
+      crest cell should be -E / D on a steady diffusive hillslope (median
+      ratio and rank correlation over paths);
+  and what the DrEICH split failed: for the same path cut at each A_end in
+      A_ENDS, how far the split moves.
+
+Inputs: RASTERS (rasters.npz: filled, a_line), DEM, HEADS, as in the other
+scripts here. Choices: MIN_SEG (dreich's), A_ENDS, SIGMA (the crest
+Laplacian's smoothing), N_CTRL; A_0 and m/n are dreich's defaults.
+
+    python3 dev/flowline_heads/hillslope_channel_split.py RASTERS DEM HEADS
+
+
+Field heads, a from lines: 53 paths.
+  split minus head [m]: 25th -29, median -17, 75th -1; within 10, 20, 30 m: 0.21 0.43 0.70
+  D8 area at the split [m^2]: 25th 530, median 819, 75th 1337
+  RMS misfit [m], hillslope fit: 25th 1.05, median 1.68, 75th 2.10; channel fit: 0.76, 1.06, 1.30
+  E / D from the fit [1/m]: 25th 0.0010, median 0.0028, 75th 0.0043; minus the crest Laplacian (smoothing 5 m): 0.0099, 0.0184, 0.0270; ratio fit / crest where both are positive (53 paths): 0.06, 0.16, 0.30; rank correlation 0.14
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2 (53 paths that reach them all): range of the split's position [m]: 25th 2, median 8, 75th 29; range within 10 m: 0.53; range 0: 0.08
+
+Same-area cells, a from lines: 248 paths.
+  split minus head [m]: 25th -68, median -34, 75th -5; within 10, 20, 30 m: 0.19 0.30 0.39
+  D8 area at the split [m^2]: 25th 158, median 587, 75th 1225
+  RMS misfit [m], hillslope fit: 25th 0.71, median 1.26, 75th 2.00; channel fit: 0.64, 1.02, 1.41
+  E / D from the fit [1/m]: 25th 0.0009, median 0.0030, 75th 0.0101; minus the crest Laplacian (smoothing 5 m): 0.0080, 0.0171, 0.0297; ratio fit / crest where both are positive (239 paths): 0.07, 0.18, 0.65; rank correlation 0.36
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2 (248 paths that reach them all): range of the split's position [m]: 25th 0, median 3, 75th 28; range within 10 m: 0.62; range 0: 0.33
+
+Field heads, a from D8: 53 paths.
+  split minus head [m]: 25th -26, median -16, 75th 3; within 10, 20, 30 m: 0.19 0.51 0.77
+  D8 area at the split [m^2]: 25th 589, median 1076, 75th 1365
+  RMS misfit [m], hillslope fit: 25th 1.19, median 1.76, 75th 2.09; channel fit: 0.73, 0.98, 1.34
+  E / D from the fit [1/m]: 25th 0.0006, median 0.0008, 75th 0.0015; minus the crest Laplacian (smoothing 5 m): 0.0099, 0.0184, 0.0270; ratio fit / crest where both are positive (53 paths): 0.03, 0.06, 0.11; rank correlation 0.05
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2 (53 paths that reach them all): range of the split's position [m]: 25th 5, median 11, 75th 39; range within 10 m: 0.47; range 0: 0.11
+
+Same-area cells, a from D8: 248 paths.
+  split minus head [m]: 25th -67, median -33, 75th -4; within 10, 20, 30 m: 0.19 0.29 0.38
+  D8 area at the split [m^2]: 25th 162, median 598, 75th 1371
+  RMS misfit [m], hillslope fit: 25th 0.79, median 1.26, 75th 1.95; channel fit: 0.68, 1.02, 1.41
+  E / D from the fit [1/m]: 25th 0.0005, median 0.0014, 75th 0.0073; minus the crest Laplacian (smoothing 5 m): 0.0080, 0.0171, 0.0297; ratio fit / crest where both are positive (239 paths): 0.03, 0.09, 0.43; rank correlation 0.32
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2 (248 paths that reach them all): range of the split's position [m]: 25th 0, median 4, 75th 33; range within 10 m: 0.60; range 0: 0.31
