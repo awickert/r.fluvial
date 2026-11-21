@@ -1,0 +1,46 @@
+Build the landscape-contoured grid (rivernetworkx.contoured) on the Trout Creek
+catchment, southeastern Minnesota, from its lidar-derived 5 m DEM.
+
+Inputs, and what each is for (all under TROUT; none is written to):
+  LongProfiles_5m/TroutCreek_DEM_5m.tif   the surface. 5 m, UTM 15N; band name
+      SE_UMVDEM5m. Pits are filled with rivernetworkx.dreich.fill (min_slope
+      1e-4, as in the LSDTopoTools run beside it), and the FILLED surface is
+      what the lines descend, held as a contoured.RasterSurface.
+  LongProfiles_5m/chi/TroutCreek_5m_AllBasins.bil   the catchment: its cells
+      of basin 38. Everything is cut to that basin's bounding box plus MARGIN.
+  LongProfiles_5m/trout5m_channel_extraction_Dsources.csv   the channel heads:
+      the 311 DrEICH (chi-z) heads LSDTopoTools found on this DEM, x and y.
+      The network is every D8 flow path (dreich.build_flowinfo) from a head
+      in the basin down to where it leaves the basin, cut into segments at
+      the heads and confluences. Grid 1.
+Seeds: for every pair of basin cells side by side in a row or a column that
+first drain to different segments, neither segment below the other on one
+flow path (the 'ridgelines' of the landscape demo), one seed a quarter of a
+cell either side of their shared edge. Mates.
+Lines: contoured.trace with STEP and REACH. Grid 2.
+
+Nothing is filtered: every seed gives a line and the summary counts how each
+ended. Parameters (the constants below) are choices, not results.
+
+    python3 dev/contoured_trout.py [outdir [heads.csv label]]
+
+With a second argument, the network starts at the heads in that file instead
+(id,x,y with one header line, as the DrEICH sources file is laid out), and
+`label` names them in the figures; everything else is the same.
+
+heads read from dev/valleyheads_trout/heads_T5000_sigma1.5_mean7_reach6_thr0.003.csv (tangential-curvature valley)
+DEM cut to 1852 x 1750 cells of 5 m; basin 38: 1811718 cells, 45.29 km^2
+filled: 156474 cells raised, by a median of 0.033 m and at most 8.27 m
+heads in the basin: 2204 of 2204; channel cells 101404; segments 4353
+seeds: 362512 (two beside each of 181256 divide pieces)
+lines: arrived 361150, stalled 1311, left 46, unfinished 5
+arrived lines' lengths [m]: min 0, 10th percentile 6, median 68, 90th percentile 166, max 544
+their fall [m]: median 7.0, 90th percentile 46.0, max 124.2
+pieces whose two lines both arrived: 180312; their feet are on different segments: 32758
+segments with a line on them: 4270 of 4353; with lines from both banks: 3613
+tree: 14389050 points (101404 network, 14287646 line); every point before the one it passes to: True; points that pass off the map: 1
+time [s]: read, fill, route 39.5; network and seeds 19.6; trace 202.1; tree 4.2
+stalled lines: 407 stopped on ground the fill had raised (a filled pit, flat to 1e-4); 904 on ground it had not
+    where they stopped, the slope of the surface: 10th percentile 0.0000, median 0.0001, 90th 0.0204 (at their seeds: median 0.024)
+    they had come 29 m (median) and fallen 0.4 m, and were 23 m (median; 10th 10, 90th 63) from the nearest channel
+    for comparison, the slope one point above the foot of the lines that arrived: median 0.1065
