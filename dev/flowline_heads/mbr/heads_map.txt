@@ -1,0 +1,4 @@
+
+field heads: 53. Columns: set; heads on the DEM; in the field survey (hull + 50 m); then for r = 10, 30, 50 m: matched, precision, recall, F1.
+  DrEICH (this repository's port, defaults)          107    32 |   3 0.09 0.06 0.07 |  13 0.41 0.25 0.31 |  18 0.56 0.34 0.42
+  GeoNet f200_laplacian_z1.5_b30_n10, cut 100        208    57 |  13 0.23 0.25 0.24 |  32 0.56 0.60 0.58 |  34 0.60 0.64 0.62
