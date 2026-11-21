@@ -33,6 +33,17 @@ GRASS), so the same network representation is reusable outside GRASS.
 
 Each module has its own GRASS HTML manual page in its directory.
 
+## In development: the landscape-contoured grid
+
+[`rivernetworkx.contoured`](rivernetworkx/contoured.py) holds the structure of
+a grid that follows the landscape: the river network, and the lines of
+steepest descent that run down the hillsides to it. Each line ends on one
+network vertex and touches nothing else, so the two together are a tree: the
+lines can be solved all at once and the network in one pass. It carries no
+process law, and it does not assume a rectangular grid: a surface is anything
+that gives an elevation and a gradient at a point. It is **not yet wired into
+a GRASS module.**
+
 ## In development: drainage-divide networks &rarr; channel heads
 
 Work toward extracting **channel heads from drainage divides** &mdash; a

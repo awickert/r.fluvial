@@ -8,6 +8,21 @@ and this project aims to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **`rivernetworkx.contoured`: the landscape-contoured grid.** Two grids,
+  with no process law in either. Grid 1 is the river network as `build_graph`
+  makes it. Grid 2 is lines of steepest descent, each traced from a seed on a
+  hillside down to the channel, where the nearest network vertex is its
+  *foot*. A line touches the network at its foot and touches nothing else, so
+  the network and its lines are together a tree (`ContouredGrid.as_tree`):
+  the lines can be handled all at once and the network in one pass. Lines
+  seeded either side of a divide (`seeds_beside`) are recorded as mates and
+  are not joined. The surface is anything with `elevation(x, y)` and
+  `gradient(x, y)`: `AnalyticSurface`, `RasterSurface` (cells cut along their
+  lower diagonal, so that a diagonal valley has no sill), and
+  `TriangulatedSurface` (scattered points; needs SciPy) are given, and no
+  rectangular grid is assumed. Every seed gives a line, and its `status` says
+  whether it arrived, stalled in a pit, left the surface, or ran out of
+  steps. `trace` needs SciPy for its nearest-channel search.
 - **`r.fluvial.channelheads` gains `method=divides`**: chi-z (DrEICH) channel
   heads whose **first-order valleys are defined by the drainage divides** rather
   than by cross-valley curvature. Cross-valley tangential curvature &mdash; a
