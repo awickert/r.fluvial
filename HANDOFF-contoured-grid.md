@@ -45,7 +45,10 @@ memory holds that history; I do not.
 After that, in the order I would take them: widths along the lines (below);
 the 1 m lidar; the 5008 stalled lines.
 
-## What exists (six local commits on master, NOT pushed)
+## What exists (local commits on master, NOT pushed)
+
+Six commits of work, listed here, and after them the commits that hold this
+note:
 
     cba68f9 rivernetworkx.contoured: the landscape-contoured grid, a network and its lines of steepest descent
     ca3dbd1 contoured.trace: a line follows the floor of a hollow instead of stopping on it
