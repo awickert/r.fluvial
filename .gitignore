@@ -110,3 +110,4 @@ test_keyvalue_result.txt
 
 # Large derived rasters of dev experiments (regenerate with the script beside them)
 dev/flowline_heads/*/rasters.npz
+dev/flowline_heads/geonet/opt/heads.tar.gz
