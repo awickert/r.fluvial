@@ -1,0 +1,41 @@
+Channel heads as the uppermost crenulation on every flow path, map-wide.
+
+The classical contour-crenulation rule (the uppermost contour that makes a V
+into the slope marks the head of the valley), with the V measured as
+crenulation_profiles.py measures it: turn(L), the angle between the
+directions of steepest descent a distance L either way along the contour.
+
+  smoothed turn at a cell: the median of turn(L) over the WINDOW cells of the
+      flow path centered on it (up the path by each cell's largest donor,
+      down it by its receiver; the path's end cell is repeated past its ends)
+  crenulated: smoothed turn >= THETA
+  head: a crenulated cell with no crenulated cell anywhere upstream of it
+
+No drainage area enters. A flow path with no crenulated cell has no head: the
+rule can refuse a valley. THETA is a dimensionless angle, L and WINDOW are
+lengths; all three are choices and every combination in the lists below is
+run. Heads are scored against the field heads exactly as geonet_optimize.py
+scores GeoNet's (one-to-one matching inside the field survey), so the numbers
+sit beside its table.
+
+Inputs (none is written to): RASTERS (rasters.npz of flowline_convergence.py;
+only `filled` is used), DEM (georeference), HEADS (field heads), as in
+crenulation_profiles.py.
+
+Writes OUT/<L>_<THETA>_<WINDOW>.csv: easting,northing,A_D8_m2 of each head.
+
+    python3 dev/flowline_heads/crenulation_heads.py RASTERS DEM HEADS OUT
+
+field heads: 53. Columns: L [m]; THETA [degrees]; WINDOW [cells]; crenulated cells; heads on the DEM; heads in the field survey (hull + 50 m); their A_D8 [m^2]: 10th percentile, median, 90th; then for r = 10, 30, 50 m: matched, precision, recall, F1.
+    2  45  11 |  153802  53396  9329 |      1      8     76 |  53 0.01 1.00 0.01 |  53 0.01 1.00 0.01 |  53 0.01 1.00 0.01
+    2  60  11 |   99363  33304  5624 |      1      9     92 |  45 0.01 0.85 0.02 |  53 0.01 1.00 0.02 |  53 0.01 1.00 0.02
+    2  90  11 |   33736  10014  1112 |      1     10    301 |  25 0.02 0.47 0.04 |  44 0.04 0.83 0.08 |  51 0.05 0.96 0.09
+    2  45  21 |  128837  39674  7000 |      1      8     81 |  51 0.01 0.96 0.01 |  53 0.01 1.00 0.02 |  53 0.01 1.00 0.02
+    2  60  21 |   82943  23930  3865 |      1      9     95 |  42 0.01 0.79 0.02 |  53 0.01 1.00 0.03 |  53 0.01 1.00 0.03
+    2  90  21 |   27744   7728   644 |      1      1    521 |  15 0.02 0.28 0.04 |  37 0.06 0.70 0.11 |  48 0.07 0.91 0.14
+    5  45  11 |  251756  91107 15992 |      1      5     48 |  49 0.00 0.92 0.01 |  53 0.00 1.00 0.01 |  53 0.00 1.00 0.01
+    5  60  11 |  179217  68923 12002 |      1      6     57 |  46 0.00 0.87 0.01 |  53 0.00 1.00 0.01 |  53 0.00 1.00 0.01
+    5  90  11 |   98720  40156  6950 |      1      8     75 |  37 0.01 0.70 0.01 |  48 0.01 0.91 0.01 |  52 0.01 0.98 0.01
+    5  45  21 |  219807  75682 13499 |      1      5     47 |  48 0.00 0.91 0.01 |  53 0.00 1.00 0.01 |  53 0.00 1.00 0.01
+    5  60  21 |  153640  55509  9688 |      1      6     56 |  43 0.00 0.81 0.01 |  53 0.01 1.00 0.01 |  53 0.01 1.00 0.01
+    5  90  21 |   82355  30701  5133 |      1      8     75 |  34 0.01 0.64 0.01 |  47 0.01 0.89 0.02 |  52 0.01 0.98 0.02
