@@ -60,3 +60,15 @@ their paths (10 and 20 m) and three shares (0.3, 0.5, 0.7).
 
 `mbr/rasters.npz` (the four rasters; ignored by git, regenerate with
 `flowline_convergence.py`, about 35 minutes) and the field-head coordinates.
+
+## Trout Creek, Minnesota, 5 m (`trout/`)
+
+The same trace on the basin-38 clip of the 5 m DEM (799850 lines; 741177
+arrived, 27193 stalled, 31480 left), read along the flow paths through the 110
+DrEICH channel heads. Two things limit it. The stop network (D8 area of 5e4
+m^2 or more) already holds 100 of the 110 DrEICH heads, so nothing is read
+below them. And at 5 m the dip is mostly not there: R stays near 1 for the
+150 m above the heads, and on half the paths it is at 0.5 or more from the
+head to the crest. With the share at 0.7 the thread starts a median of 425 m
+above the DrEICH head, at a median D8 area of 1938 m^2 (quartiles 25 and
+16006 m^2). `trout/head_profiles.txt` has every row.

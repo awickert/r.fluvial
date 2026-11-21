@@ -1,0 +1,142 @@
+R = A_line / A_D8 along the flow paths through field-mapped channel heads.
+
+Reads what flowline_convergence.py wrote (a_line, a_lost, a_d8, filled) and
+the field heads, and tabulates, against distance along the flow path from each
+head, the share of the D8 drainage area that lines of true steepest descent
+carry through the same cell:
+
+    R    = a_line / a_d8                  lines counted at the path's cell
+    R3   = (largest a_line among the cell and its 8 neighbors) / a_d8
+           (a thread of lines one cell beside the D8 path is the same thread)
+    Rup  = (a_line + a_lost) / a_d8       were stalled lines to follow D8
+
+Inputs (none is written to):
+  RASTERS  the output directory of flowline_convergence.py, and the DEM it
+           was run on (for the georeference only).
+  HEADS    easting,northing of the field heads, one header line (Clubb et
+           al., 2014, doi:10.1002/2013WR015167; Channel_head_coords.xlsx of
+           Edinburgh DataShare 10283/524).
+
+How a field head is put on a flow path: among the cells within SNAP_DIST of
+its coordinates, the one of largest a_d8 names the valley; the flow path
+through that cell (up its largest donors to a crest, down to A_STOP) is the
+valley's path; the head is the cell of that path nearest the coordinates.
+Nothing about a_line enters. Every head is kept, and how far each was moved
+is printed.
+
+Comparison cells: for each field head, N_DRAW cells drawn at random (seed 0)
+from all cells whose a_d8 is within AREA_TOL (a factor) of the head's, at
+least EDGE from the DEM's edge. Same drainage area, any place.
+
+Where the thread starts: on each path, the first cell of the reach that keeps
+R3 >= THETA all the way down to A_STOP (the cell below the lowest one with
+R3 < THETA). Its distance along the path from the head, and its a_d8 against
+the head's, say whether the lines' own thread begins at the mapped head.
+
+Choices, none of them a result: SNAP_DIST (both values are run), A_STOP (as in
+the tracing), HALF and BIN (the table), NEAR and FAR (the before-and-after
+windows), THETAS (all are run), N_DRAW, AREA_TOL, EDGE.
+
+    python3 dev/flowline_heads/head_profiles.py RASTERS DEM HEADS
+
+field heads: 110; at least 50 m inside the DEM: 110
+
+=== SNAP_DIST 10 m: heads moved by a median of 0.0 m (90th percentile 0.0, max 0.0); A_D8 at the head [m^2]: 10th percentile 51228, median 104338, 90th 248622, max 924075; heads at or above A_STOP: 100
+
+Field heads: 110 paths. Distance is along the path, negative above the head. Columns: distance bin [m]; cells; median A_D8 [m^2]; R 25th percentile, median, 75th; median R3; median Rup; fraction of cells with R3 >= 0.5.
+   -150 to  -130 |    367 |    67050 |  0.94  1.00  1.00 |  1.00 |  1.00 |  0.99
+   -130 to  -110 |    364 |    75025 |  0.95  1.00  1.00 |  1.00 |  1.00 |  1.00
+   -110 to   -90 |    372 |    82462 |  0.97  1.00  1.00 |  1.00 |  1.00 |  0.99
+    -90 to   -70 |    364 |    88088 |  0.97  1.00  1.00 |  1.00 |  1.00 |  1.00
+    -70 to   -50 |    375 |    93900 |  0.98  1.00  1.00 |  1.00 |  1.00 |  0.99
+    -50 to   -30 |    360 |    94988 |  0.98  1.00  1.00 |  1.00 |  1.00 |  0.99
+    -30 to   -10 |    367 |   102550 |  0.98  1.00  1.00 |  1.00 |  1.00 |  0.99
+    -10 to    10 |    265 |    97450 |  0.98  1.00  1.00 |  1.00 |  1.00 |  0.98
+     10 to    30 |     31 |    30375 |  0.68  0.99  1.04 |  1.02 |  1.01 |  0.90
+     30 to    50 |     18 |    30900 |  0.41  0.86  1.05 |  1.00 |  1.00 |  0.83
+     50 to    70 |     14 |    34650 |  0.24  0.99  1.00 |  1.01 |  1.00 |  0.71
+     70 to    90 |      8 |    37662 |  0.22  0.80  0.97 |  0.89 |  0.90 |  0.62
+     90 to   110 |      6 |     4800 |  0.18  0.23  0.67 |  0.25 |  0.23 |  0.33
+    110 to   130 |      6 |    21638 |  0.17  0.61  1.20 |  0.61 |  0.61 |  0.50
+    130 to   150 |      4 |    49800 |  0.75  0.99  1.00 |  1.02 |  1.00 |  1.00
+  per path, median R3 over the 10-30 m above and the 10-30 m below the head (10 paths with both): above, median over paths 1.07 (25th 1.01, 75th 1.11); below, 1.02 (0.82, 1.06); paths where below > above: 0.30; paths with above < 0.5 <= below: 0.00
+
+Field heads: where the thread starts. Columns: THETA; paths with a start; start minus head along the path [m] (negative: the thread starts above the head): 10th percentile, 25th, median, 75th, 90th; fraction of paths with the start within 10, 20, 30 m of the head; A_D8 at the start [m^2]: 25th percentile, median, 75th; Spearman rank correlation between A_D8 at the start and A_D8 at the head.
+  0.3 |  110 |  -897  -661  -529  -420  -331 | 0.01 0.01 0.01 |     25     25     25 | -0.03
+  0.5 |  109 |  -876  -610  -487  -384  -245 | 0.00 0.00 0.00 |     25     25   1925 | -0.03
+  0.7 |  108 |  -819  -581  -425  -326  -188 | 0.00 0.00 0.00 |     25   1938  16006 |  0.04
+
+comparison cells: 2200 (20 per head); A_D8 median 104688 m^2
+
+Same-area cells: 2200 paths. Distance is along the path, negative above the head. Columns: distance bin [m]; cells; median A_D8 [m^2]; R 25th percentile, median, 75th; median R3; median Rup; fraction of cells with R3 >= 0.5.
+   -150 to  -130 |   7286 |    68825 |  0.93  1.00  1.00 |  1.00 |  1.00 |  0.96
+   -130 to  -110 |   7303 |    73250 |  0.94  1.00  1.00 |  1.00 |  1.00 |  0.97
+   -110 to   -90 |   7310 |    77700 |  0.95  1.00  1.00 |  1.00 |  1.00 |  0.97
+    -90 to   -70 |   7415 |    83350 |  0.96  1.00  1.00 |  1.00 |  1.00 |  0.97
+    -70 to   -50 |   7276 |    88250 |  0.97  1.00  1.00 |  1.00 |  1.00 |  0.97
+    -50 to   -30 |   7209 |    93950 |  0.97  1.00  1.00 |  1.00 |  1.00 |  0.98
+    -30 to   -10 |   7243 |    99800 |  0.97  1.00  1.00 |  1.00 |  1.00 |  0.98
+    -10 to    10 |   5289 |   100100 |  0.97  1.00  1.00 |  1.00 |  1.00 |  0.98
+     10 to    30 |    658 |    36575 |  0.68  0.98  1.02 |  1.02 |  0.99 |  0.92
+     30 to    50 |    482 |    33688 |  0.67  0.97  1.01 |  1.01 |  0.98 |  0.92
+     50 to    70 |    382 |    34975 |  0.56  0.97  1.01 |  1.01 |  0.98 |  0.92
+     70 to    90 |    315 |    35275 |  0.40  0.95  1.01 |  1.01 |  0.98 |  0.86
+     90 to   110 |    261 |    35850 |  0.41  0.93  1.01 |  1.00 |  0.98 |  0.80
+    110 to   130 |    209 |    34525 |  0.42  0.82  1.00 |  0.98 |  0.96 |  0.82
+    130 to   150 |    151 |    35925 |  0.41  0.77  1.00 |  0.97 |  0.96 |  0.80
+  per path, median R3 over the 10-30 m above and the 10-30 m below the head (204 paths with both): above, median over paths 1.02 (25th 0.95, 75th 1.08); below, 1.02 (0.97, 1.08); paths where below > above: 0.48; paths with above < 0.5 <= below: 0.02
+
+Same-area cells: where the thread starts. Columns: THETA; paths with a start; start minus head along the path [m] (negative: the thread starts above the head): 10th percentile, 25th, median, 75th, 90th; fraction of paths with the start within 10, 20, 30 m of the head; A_D8 at the start [m^2]: 25th percentile, median, 75th; Spearman rank correlation between A_D8 at the start and A_D8 at the head.
+  0.3 | 2191 |  -961  -722  -537  -392  -236 | 0.00 0.00 0.01 |     25     25     25 | -0.08
+  0.5 | 2169 |  -908  -682  -504  -341  -173 | 0.00 0.01 0.01 |     25     25  13575 | -0.04
+  0.7 | 2136 |  -836  -621  -434  -264  -125 | 0.01 0.01 0.02 |     25   4275  27850 | -0.03
+
+=== SNAP_DIST 20 m: heads moved by a median of 0.0 m (90th percentile 0.0, max 20.0); A_D8 at the head [m^2]: 10th percentile 59245, median 104338, 90th 248622, max 924075; heads at or above A_STOP: 102
+
+Field heads: 110 paths. Distance is along the path, negative above the head. Columns: distance bin [m]; cells; median A_D8 [m^2]; R 25th percentile, median, 75th; median R3; median Rup; fraction of cells with R3 >= 0.5.
+   -150 to  -130 |    367 |    69550 |  0.95  1.00  1.00 |  1.00 |  1.00 |  0.99
+   -130 to  -110 |    365 |    75925 |  0.95  1.00  1.00 |  1.00 |  1.00 |  1.00
+   -110 to   -90 |    372 |    83550 |  0.96  1.00  1.00 |  1.00 |  1.00 |  0.99
+    -90 to   -70 |    364 |    90162 |  0.97  1.00  1.00 |  1.00 |  1.00 |  1.00
+    -70 to   -50 |    378 |    94462 |  0.98  1.00  1.00 |  1.00 |  1.00 |  0.99
+    -50 to   -30 |    359 |    96625 |  0.98  1.00  1.00 |  1.00 |  1.00 |  0.99
+    -30 to   -10 |    368 |   102538 |  0.98  1.00  1.00 |  1.00 |  1.00 |  0.99
+    -10 to    10 |    262 |    99638 |  0.98  1.00  1.00 |  1.00 |  1.00 |  0.98
+     10 to    30 |     25 |    38650 |  0.66  1.00  1.04 |  1.03 |  1.02 |  0.88
+     30 to    50 |     15 |    33650 |  0.37  0.90  1.00 |  1.01 |  1.00 |  0.80
+     50 to    70 |      8 |    41712 |  0.25  0.99  0.99 |  1.02 |  1.00 |  0.75
+     70 to    90 |      5 |    37725 |  0.82  0.97  1.00 |  1.00 |  1.00 |  1.00
+     90 to   110 |      2 |    38288 |  0.89  0.97  1.04 |  1.25 |  0.97 |  1.00
+    110 to   130 |      3 |    38400 |  1.13  1.26  1.26 |  1.27 |  1.26 |  1.00
+    130 to   150 |      2 |    49800 |  1.00  1.00  1.00 |  1.02 |  1.00 |  1.00
+  per path, median R3 over the 10-30 m above and the 10-30 m below the head (8 paths with both): above, median over paths 1.09 (25th 1.05, 75th 1.14); below, 1.02 (0.92, 1.05); paths where below > above: 0.12; paths with above < 0.5 <= below: 0.00
+
+Field heads: where the thread starts. Columns: THETA; paths with a start; start minus head along the path [m] (negative: the thread starts above the head): 10th percentile, 25th, median, 75th, 90th; fraction of paths with the start within 10, 20, 30 m of the head; A_D8 at the start [m^2]: 25th percentile, median, 75th; Spearman rank correlation between A_D8 at the start and A_D8 at the head.
+  0.3 |  110 |  -897  -669  -552  -421  -335 | 0.01 0.01 0.01 |     25     25     25 |  0.01
+  0.5 |  109 |  -876  -632  -501  -391  -258 | 0.00 0.00 0.00 |     25     25   1775 | -0.01
+  0.7 |  108 |  -819  -581  -430  -329  -219 | 0.00 0.01 0.01 |     25   1938  16006 |  0.04
+
+comparison cells: 2200 (20 per head); A_D8 median 105038 m^2
+
+Same-area cells: 2200 paths. Distance is along the path, negative above the head. Columns: distance bin [m]; cells; median A_D8 [m^2]; R 25th percentile, median, 75th; median R3; median Rup; fraction of cells with R3 >= 0.5.
+   -150 to  -130 |   7325 |    68925 |  0.93  1.00  1.00 |  1.00 |  1.00 |  0.96
+   -130 to  -110 |   7344 |    73400 |  0.94  1.00  1.00 |  1.00 |  1.00 |  0.97
+   -110 to   -90 |   7349 |    77975 |  0.95  1.00  1.00 |  1.00 |  1.00 |  0.97
+    -90 to   -70 |   7425 |    83950 |  0.96  1.00  1.00 |  1.00 |  1.00 |  0.97
+    -70 to   -50 |   7272 |    89300 |  0.97  1.00  1.00 |  1.00 |  1.00 |  0.97
+    -50 to   -30 |   7196 |    94762 |  0.97  1.00  1.00 |  1.00 |  1.00 |  0.98
+    -30 to   -10 |   7238 |   100238 |  0.97  1.00  1.00 |  1.00 |  1.00 |  0.98
+    -10 to    10 |   5252 |   101775 |  0.97  1.00  1.00 |  1.00 |  1.00 |  0.98
+     10 to    30 |    539 |    37500 |  0.70  0.98  1.02 |  1.01 |  0.99 |  0.91
+     30 to    50 |    380 |    37275 |  0.70  0.98  1.01 |  1.00 |  0.98 |  0.92
+     50 to    70 |    307 |    37500 |  0.60  0.97  1.00 |  1.00 |  0.98 |  0.93
+     70 to    90 |    244 |    38488 |  0.55  0.95  1.01 |  1.01 |  0.98 |  0.89
+     90 to   110 |    197 |    40175 |  0.59  0.94  1.01 |  1.00 |  0.98 |  0.84
+    110 to   130 |    147 |    39850 |  0.64  0.93  1.01 |  1.00 |  0.98 |  0.86
+    130 to   150 |    110 |    38575 |  0.56  0.85  1.01 |  0.98 |  0.97 |  0.85
+  per path, median R3 over the 10-30 m above and the 10-30 m below the head (167 paths with both): above, median over paths 1.01 (25th 0.92, 75th 1.05); below, 1.02 (0.92, 1.07); paths where below > above: 0.50; paths with above < 0.5 <= below: 0.03
+
+Same-area cells: where the thread starts. Columns: THETA; paths with a start; start minus head along the path [m] (negative: the thread starts above the head): 10th percentile, 25th, median, 75th, 90th; fraction of paths with the start within 10, 20, 30 m of the head; A_D8 at the start [m^2]: 25th percentile, median, 75th; Spearman rank correlation between A_D8 at the start and A_D8 at the head.
+  0.3 | 2190 |  -961  -722  -539  -401  -257 | 0.00 0.00 0.01 |     25     25     25 | -0.07
+  0.5 | 2169 |  -908  -683  -506  -352  -190 | 0.00 0.01 0.01 |     25     25  13575 | -0.03
+  0.7 | 2137 |  -836  -621  -437  -271  -134 | 0.01 0.01 0.02 |     25   4325  28775 | -0.03
