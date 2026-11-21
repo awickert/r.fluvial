@@ -1,0 +1,351 @@
+COMPLETE
+chiz_stem_tracking.py  (2026-11-21 19:30)
+INPUTS
+  DEM (topography): /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/mbr/mbr_dem_1m_clip.tif
+    shape (2458, 1799), res 1.0 m, west 400342.99997008, north 4366784.00004325, nodata cells 0
+  field heads (hull + Part 5 target): /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/mbr/clubb_mbr_heads.csv  (53 heads)
+  anchor (read only): /home/awickert/dataanalysis/r.fluvial/dev/divide_heads/results/low_t_sweep_mbr.csv
+  per-profile rows: /home/awickert/dataanalysis/r.fluvial/dev/divide_heads/results/chiz_stem_tracking_mbr.csv
+PARAMETERS
+  T list [10000, 5000, 3000, 2000, 1000, 500, 300, 200, 100] m^2 (task); threshold = int(T/res^2) cells
+  valleys='divides', min_segment_length=10, min_profile_nodes=21, A_0=1000.0, m_over_n=0.525, head_rule='global', extend_to_junction=False (dreich defaults = what low_t_sweep.py ran)
+  HULL_BUF 50.0 m (low_t_sweep.py); move thresholds (10.0, 30.0) m (task); field radius 30.0 m (task)
+  stem identity = identical hilltop node (choice C1); head = per-source head before dedup (C2); degenerate heads excluded (C3)
+  survey hull (+50.0 m): 53 of 53 field heads inside
+  smallest distance from a buffered-hull vertex to the DEM edge: 255 m
+fill + flowinfo: 65 s, 4421942 nodes
+T=10000: 122 sources/profiles written, per-source heads identical to channel_heads_from_valleys (2 s)
+T=5000: 225 sources/profiles written, per-source heads identical to channel_heads_from_valleys (3 s)
+T=3000: 381 sources/profiles written, per-source heads identical to channel_heads_from_valleys (5 s)
+T=2000: 584 sources/profiles written, per-source heads identical to channel_heads_from_valleys (7 s)
+T=1000: 1200 sources/profiles written, per-source heads identical to channel_heads_from_valleys (10 s)
+T=500: 2493 sources/profiles written, per-source heads identical to channel_heads_from_valleys (17 s)
+T=300: 4307 sources/profiles written, per-source heads identical to channel_heads_from_valleys (25 s)
+T=200: 6748 sources/profiles written, per-source heads identical to channel_heads_from_valleys (31 s)
+T=100: 14232 sources/profiles written, per-source heads identical to channel_heads_from_valleys (43 s)
+
+ANCHOR against low_t_sweep_mbr.csv (their crop buffer 400 m; this clip is used whole)
+  n_src_hull = sources inside hull+50 m; n_heads_hull = heads after dedup inside hull+50 m
+  (here: profiles with is_final=1, counted once per distinct head node, head inside hull)
+    T_m2  src_here src_low_t heads_here heads_low_t match
+   10000        24        24         25          25 yes
+    5000        44        44         45          45 yes
+    3000        67        67         68          68 yes
+    2000       114       114        114         114 yes
+    1000       222       222        222         222 yes
+     500       471       471        477         477 yes
+     300       817       817        820         820 yes
+     200      1275      1275       1289        1289 yes
+     100      2627      2627       2648        2648 yes
+
+PROFILE POPULATION per T, every profile in the DEM clip (not stem-matched)
+  n = profiles; degen = degenerate heads (C3); ext = profiles extended below the source;
+  nonfinal = heads removed by the dedup; L_med = median profile_len_m; pos_med = median
+  head_dist_m; A/T = median head_area_m2 / T; frac q25/med/q75 = head_frac quartiles;
+  at_min = fraction of heads at head_idx == 10 (the uppermost split the code can return);
+  at_max = fraction at head_idx == n_nodes - 10 (the lowermost)
+    T_m2      n degen   ext nonfinal   L_med pos_med    A/T  f_q25  f_med  f_q75 at_min at_max
+   10000    122     0     0        0   188.7   152.3  0.647  0.780  0.851  0.914  0.000  0.123
+    5000    225     0     0        0   152.0   128.1  0.565  0.813  0.888  0.919  0.000  0.240
+    3000    381     0     0        0   132.8   111.4  0.511  0.792  0.880  0.910  0.000  0.283
+    2000    584     0     0        0   118.3    97.8  0.496  0.781  0.868  0.902  0.000  0.349
+    1000   1200     0     0        0    95.8    77.1  0.415  0.744  0.844  0.882  0.000  0.376
+     500   2493     0     0        0    79.0    62.2  0.410  0.734  0.817  0.861  0.000  0.422
+     300   4307     0     2        0    67.9    52.5  0.413  0.722  0.793  0.842  0.003  0.494
+     200   6748     0    29        0    59.0    45.2  0.440  0.707  0.775  0.828  0.004  0.575
+     100  14232     4   899        1    45.1    32.8  0.470  0.649  0.730  0.792  0.014  0.729
+
+====================================================================================================
+REFERENCE T = 10000 m^2, subset = hull: 25 reference stems (profiles at T=10000 with a non-degenerate head, head inside hull+50 m)
+  pooled median head_frac f0 = 0.8265 (C6)
+  TABLE A. head displacement along the stem relative to the reference T
+  followed = reference stems with a profile from the same hilltop node at this T;
+  lost = no source with that hilltop; degen = followed but head degenerate (excluded);
+  L = profile_len_m (hilltop to profile end), pos = head_dist_m (hilltop to head), medians;
+  dpos = pos(T) - pos(Tref) [m], negative = upstream; f>10, f>30 = fraction of followed
+  stems with |dpos| > 10 m, > 30 m; A/T = median head_area_m2 / T; frac = median head_frac
+    T_m2 followed  lost degen   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30    A/T   frac
+   10000       25     0     0   172.4   138.8      0.0      0.0      0.0  0.00  0.00  0.645  0.837
+    5000       21     4     0   125.8   110.0    -37.4    -25.4    -14.7  0.90  0.38  0.426  0.904
+    3000       16     9     0   120.7   108.8    -44.7    -33.1    -25.0  1.00  0.62  0.516  0.893
+    2000       18     7     0   114.1    96.2    -61.6    -40.7    -30.3  1.00  0.78  0.649  0.888
+    1000       18     7     0    90.0    74.9    -73.5    -62.1    -48.8  1.00  0.94  0.468  0.841
+     500       18     7     0    71.4    59.5    -91.1    -80.0    -72.0  1.00  0.94  0.452  0.827
+     300       20     5     0    64.9    50.6    -99.3    -88.1    -74.9  1.00  1.00  0.617  0.810
+     200       23     2     0    51.6    41.7   -126.5    -96.7    -81.5  1.00  1.00  0.545  0.781
+     100       23     2     0    30.3    19.7   -132.8   -116.5    -99.8  1.00  1.00  0.470  0.644
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(T) - L(Tref)) [m], the displacement the null predicts, quartiles;
+  nf>10, nf>30 = fraction of stems with |ndpos| > 10, 30 m; r = Pearson r between dpos and
+  ndpos over stems; two predictors of pos(T): PINNED = pos(Tref); FIXED = f_T * L(T) with
+  f_T the median head_frac at this T; err_pin, err_fix = median |pos(T) - predictor| [m];
+  pin_wins = fraction of stems where PINNED is the closer predictor (ties count half)
+    T_m2    n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_T err_pin err_fix pin_wins
+    5000   21     -48.1     -33.0     -20.6  0.95  0.57   0.35  0.904    25.4     3.3     0.10
+    3000   16     -49.5     -36.8     -27.7  1.00  0.69   0.19  0.893    33.1     4.5     0.00
+    2000   18     -63.1     -51.0     -40.3  1.00  0.83   0.30  0.888    40.7     3.1     0.00
+    1000   18     -77.0     -65.6     -51.4  1.00  1.00   0.65  0.841    62.1     6.8     0.00
+     500   18     -83.3     -75.7     -71.4  1.00  1.00   0.79  0.827    80.0     2.9     0.00
+     300   20     -97.6     -85.8     -72.4  1.00  1.00   0.80  0.810    88.1     3.3     0.00
+     200   23    -116.6    -103.4     -84.3  1.00  1.00   0.78  0.781    96.7     2.7     0.00
+     100   23    -128.8    -115.9     -97.2  1.00  1.00   0.74  0.644   116.5     2.2     0.00
+  TABLE C. stems whose reference head is within 30 m of a field head: 13
+  d_near = distance from the stem head at T to the nearest field head (any); d_same = distance
+  to the field head that was nearest at Tref; medians [m]; closer / farther = number of stems
+  whose d_same fell / rose by more than 1 m relative to Tref; in30 = fraction with d_same <= 30 m
+    T_m2    n d_near_med d_same_med closer farther  in30
+   10000   13       17.6       17.6      0       0  1.00
+    5000   12       14.8       20.9      3       8  0.67
+    3000   11       13.9       21.5      3       8  0.55
+    2000   11       20.3       30.7      1      10  0.45
+    1000   10       39.9       44.4      1       9  0.10
+     500   10       52.0       64.3      0      10  0.00
+     300   11       65.3       72.2      0      11  0.00
+     200   12       66.9       72.9      0      12  0.00
+     100   13       81.6       89.9      0      13  0.00
+
+====================================================================================================
+REFERENCE T = 10000 m^2, subset = all: 122 reference stems (profiles at T=10000 with a non-degenerate head)
+  pooled median head_frac f0 = 0.8265 (C6)
+  TABLE A. head displacement along the stem relative to the reference T
+  followed = reference stems with a profile from the same hilltop node at this T;
+  lost = no source with that hilltop; degen = followed but head degenerate (excluded);
+  L = profile_len_m (hilltop to profile end), pos = head_dist_m (hilltop to head), medians;
+  dpos = pos(T) - pos(Tref) [m], negative = upstream; f>10, f>30 = fraction of followed
+  stems with |dpos| > 10 m, > 30 m; A/T = median head_area_m2 / T; frac = median head_frac
+    T_m2 followed  lost degen   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30    A/T   frac
+   10000      122     0     0   188.7   152.3      0.0      0.0      0.0  0.00  0.00  0.647  0.851
+    5000      104    18     0   145.6   125.8    -49.7    -28.1    -10.3  0.83  0.52  0.549  0.895
+    3000      101    21     0   132.8   114.1    -64.7    -40.5    -19.8  0.89  0.66  0.572  0.894
+    2000       97    25     0   118.7   103.4    -77.3    -53.5    -31.4  0.93  0.79  0.568  0.892
+    1000       91    31     0    91.3    75.7   -106.1    -76.8    -53.0  0.96  0.90  0.510  0.843
+     500       95    27     0    76.0    59.9   -116.6    -88.5    -68.2  1.00  0.94  0.506  0.824
+     300      102    20     0    66.5    54.4   -137.8   -104.2    -74.3  1.00  0.95  0.603  0.805
+     200      103    19     0    52.0    40.9   -144.2   -116.2    -85.2  1.00  1.00  0.600  0.763
+     100      113     9     0    35.0    24.5   -160.8   -123.2   -100.3  0.99  0.99  0.580  0.689
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(T) - L(Tref)) [m], the displacement the null predicts, quartiles;
+  nf>10, nf>30 = fraction of stems with |ndpos| > 10, 30 m; r = Pearson r between dpos and
+  ndpos over stems; two predictors of pos(T): PINNED = pos(Tref); FIXED = f_T * L(T) with
+  f_T the median head_frac at this T; err_pin, err_fix = median |pos(T) - predictor| [m];
+  pin_wins = fraction of stems where PINNED is the closer predictor (ties count half)
+    T_m2    n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_T err_pin err_fix pin_wins
+    5000  104     -52.3     -35.6     -22.6  0.98  0.64   0.38  0.895    31.2     4.3     0.10
+    3000  101     -69.1     -45.6     -32.4  0.99  0.79   0.51  0.894    40.9     4.4     0.07
+    2000   97     -78.3     -64.2     -43.8  1.00  0.89   0.48  0.892    53.5     3.6     0.05
+    1000   91    -106.2     -77.3     -61.2  1.00  0.98   0.53  0.843    76.8     4.6     0.04
+     500   95    -124.6     -90.2     -72.7  1.00  0.99   0.70  0.824    88.5     4.5     0.00
+     300  102    -131.2    -103.0     -77.2  1.00  1.00   0.74  0.805   104.2     2.8     0.00
+     200  103    -135.1    -113.9     -92.9  1.00  1.00   0.78  0.763   116.2     2.8     0.00
+     100  113    -148.7    -128.0    -105.2  1.00  1.00   0.70  0.689   123.2     2.4     0.01
+  TABLE C. stems whose reference head is within 30 m of a field head: 13
+  d_near = distance from the stem head at T to the nearest field head (any); d_same = distance
+  to the field head that was nearest at Tref; medians [m]; closer / farther = number of stems
+  whose d_same fell / rose by more than 1 m relative to Tref; in30 = fraction with d_same <= 30 m
+    T_m2    n d_near_med d_same_med closer farther  in30
+   10000   13       17.6       17.6      0       0  1.00
+    5000   12       14.8       20.9      3       8  0.67
+    3000   11       13.9       21.5      3       8  0.55
+    2000   11       20.3       30.7      1      10  0.45
+    1000   10       39.9       44.4      1       9  0.10
+     500   10       52.0       64.3      0      10  0.00
+     300   11       65.3       72.2      0      11  0.00
+     200   12       66.9       72.9      0      12  0.00
+     100   13       81.6       89.9      0      13  0.00
+
+====================================================================================================
+REFERENCE T = 5000 m^2, subset = hull: 45 reference stems (profiles at T=5000 with a non-degenerate head, head inside hull+50 m)
+  pooled median head_frac f0 = 0.8258 (C6)
+  TABLE A. head displacement along the stem relative to the reference T
+  followed = reference stems with a profile from the same hilltop node at this T;
+  lost = no source with that hilltop; degen = followed but head degenerate (excluded);
+  L = profile_len_m (hilltop to profile end), pos = head_dist_m (hilltop to head), medians;
+  dpos = pos(T) - pos(Tref) [m], negative = upstream; f>10, f>30 = fraction of followed
+  stems with |dpos| > 10 m, > 30 m; A/T = median head_area_m2 / T; frac = median head_frac
+    T_m2 followed  lost degen   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30    A/T   frac
+   10000       24    21     0   176.3   140.0     17.0     25.7     41.9  0.92  0.42  0.655  0.836
+    5000       45     0     0   139.8   116.9      0.0      0.0      0.0  0.00  0.00  0.540  0.892
+    3000       33    12     0   124.0   110.5    -25.1    -16.1     -2.4  0.70  0.24  0.569  0.893
+    2000       35    10     0   113.8    96.5    -43.3    -27.7    -16.2  0.89  0.43  0.619  0.892
+    1000       34    11     0    94.9    77.2    -67.5    -49.7    -29.4  0.91  0.76  0.442  0.841
+     500       33    12     0    73.2    60.3    -85.5    -65.7    -45.6  0.97  0.88  0.478  0.826
+     300       35    10     0    66.3    54.2    -97.0    -67.8    -49.6  1.00  0.89  0.690  0.821
+     200       41     4     0    53.5    42.2   -110.4    -78.0    -61.7  0.98  0.93  0.545  0.776
+     100       43     2     0    31.8    21.1   -125.6    -99.2    -81.1  1.00  0.95  0.510  0.649
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(T) - L(Tref)) [m], the displacement the null predicts, quartiles;
+  nf>10, nf>30 = fraction of stems with |ndpos| > 10, 30 m; r = Pearson r between dpos and
+  ndpos over stems; two predictors of pos(T): PINNED = pos(Tref); FIXED = f_T * L(T) with
+  f_T the median head_frac at this T; err_pin, err_fix = median |pos(T) - predictor| [m];
+  pin_wins = fraction of stems where PINNED is the closer predictor (ties count half)
+    T_m2    n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_T err_pin err_fix pin_wins
+   10000   24      20.5      33.2      48.8  0.96  0.58   0.55  0.836    25.7     9.5     0.17
+    3000   33     -20.8     -13.1      -7.0  0.61  0.12   0.62  0.893    17.9     3.3     0.21
+    2000   35     -35.5     -24.1     -15.5  0.86  0.40   0.78  0.892    27.7     2.7     0.06
+    1000   34     -59.0     -39.7     -28.6  0.91  0.71   0.86  0.841    49.7     4.9     0.06
+     500   33     -74.6     -53.9     -40.1  0.97  0.88   0.91  0.826    65.7     2.8     0.03
+     300   35     -84.3     -61.4     -45.0  1.00  0.97   0.92  0.821    67.8     2.3     0.00
+     200   41     -93.2     -70.6     -55.7  1.00  0.95   0.93  0.776    78.0     2.6     0.00
+     100   43    -109.9     -84.9     -70.3  1.00  1.00   0.92  0.649    99.2     2.3     0.02
+  TABLE C. stems whose reference head is within 30 m of a field head: 24
+  d_near = distance from the stem head at T to the nearest field head (any); d_same = distance
+  to the field head that was nearest at Tref; medians [m]; closer / farther = number of stems
+  whose d_same fell / rose by more than 1 m relative to Tref; in30 = fraction with d_same <= 30 m
+    T_m2    n d_near_med d_same_med closer farther  in30
+   10000   15       25.4       25.3      4      10  0.53
+    5000   24        9.7        9.7      0       0  1.00
+    3000   17       16.4       17.6      3       9  0.76
+    2000   20       18.7       21.7      5      15  0.60
+    1000   17       30.0       34.1      0      17  0.35
+     500   16       43.0       49.7      0      16  0.19
+     300   17       49.8       53.1      0      17  0.18
+     200   20       64.7       66.6      0      20  0.10
+     100   24       76.2       82.3      0      24  0.00
+
+====================================================================================================
+REFERENCE T = 5000 m^2, subset = all: 225 reference stems (profiles at T=5000 with a non-degenerate head)
+  pooled median head_frac f0 = 0.8226 (C6)
+  TABLE A. head displacement along the stem relative to the reference T
+  followed = reference stems with a profile from the same hilltop node at this T;
+  lost = no source with that hilltop; degen = followed but head degenerate (excluded);
+  L = profile_len_m (hilltop to profile end), pos = head_dist_m (hilltop to head), medians;
+  dpos = pos(T) - pos(Tref) [m], negative = upstream; f>10, f>30 = fraction of followed
+  stems with |dpos| > 10 m, > 30 m; A/T = median head_area_m2 / T; frac = median head_frac
+    T_m2 followed  lost degen   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30    A/T   frac
+   10000      104   121     0   188.9   153.7     10.3     28.1     49.7  0.83  0.52  0.661  0.849
+    5000      225     0     0   152.0   128.1      0.0      0.0      0.0  0.00  0.00  0.565  0.888
+    3000      198    27     0   130.1   111.8    -33.6    -15.5      0.0  0.68  0.30  0.566  0.887
+    2000      184    41     0   115.9    97.1    -53.6    -27.8    -12.6  0.84  0.49  0.551  0.874
+    1000      176    49     0    93.5    76.1    -74.5    -49.2    -28.8  0.92  0.77  0.462  0.849
+     500      174    51     0    82.4    65.0    -85.7    -61.7    -42.1  0.97  0.89  0.529  0.826
+     300      185    40     0    66.1    51.8   -100.5    -76.7    -52.1  0.98  0.90  0.533  0.801
+     200      185    40     0    53.1    41.8   -110.8    -84.0    -62.9  0.98  0.95  0.580  0.768
+     100      205    20     0    36.4    25.1   -123.0    -97.8    -80.0  1.00  0.98  0.560  0.689
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(T) - L(Tref)) [m], the displacement the null predicts, quartiles;
+  nf>10, nf>30 = fraction of stems with |ndpos| > 10, 30 m; r = Pearson r between dpos and
+  ndpos over stems; two predictors of pos(T): PINNED = pos(Tref); FIXED = f_T * L(T) with
+  f_T the median head_frac at this T; err_pin, err_fix = median |pos(T) - predictor| [m];
+  pin_wins = fraction of stems where PINNED is the closer predictor (ties count half)
+    T_m2    n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_T err_pin err_fix pin_wins
+   10000  104      22.5      35.4      52.0  0.98  0.64   0.38  0.849    31.2    12.7     0.25
+    3000  198     -28.7     -15.9      -8.2  0.68  0.22   0.55  0.887    19.4     4.5     0.28
+    2000  184     -44.8     -29.9     -15.8  0.86  0.50   0.60  0.874    29.0     5.0     0.12
+    1000  176     -64.1     -48.0     -31.2  0.97  0.77   0.70  0.849    50.2     4.3     0.03
+     500  174     -77.4     -58.3     -41.6  0.99  0.89   0.78  0.826    61.7     4.6     0.02
+     300  185     -90.1     -69.8     -52.0  1.00  0.97   0.81  0.801    76.7     3.1     0.01
+     200  185    -102.8     -80.1     -61.5  1.00  0.96   0.83  0.768    84.0     2.9     0.01
+     100  205    -115.1     -91.5     -74.2  1.00  1.00   0.83  0.689    97.8     2.6     0.01
+  TABLE C. stems whose reference head is within 30 m of a field head: 24
+  d_near = distance from the stem head at T to the nearest field head (any); d_same = distance
+  to the field head that was nearest at Tref; medians [m]; closer / farther = number of stems
+  whose d_same fell / rose by more than 1 m relative to Tref; in30 = fraction with d_same <= 30 m
+    T_m2    n d_near_med d_same_med closer farther  in30
+   10000   15       25.4       25.3      4      10  0.53
+    5000   24        9.7        9.7      0       0  1.00
+    3000   17       16.4       17.6      3       9  0.76
+    2000   20       18.7       21.7      5      15  0.60
+    1000   17       30.0       34.1      0      17  0.35
+     500   16       43.0       49.7      0      16  0.19
+     300   17       49.8       53.1      0      17  0.18
+     200   20       64.7       66.6      0      20  0.10
+     100   24       76.2       82.3      0      24  0.00
+
+====================================================================================================
+REFERENCE T = 2000 m^2, subset = hull: 114 reference stems (profiles at T=2000 with a non-degenerate head, head inside hull+50 m)
+  pooled median head_frac f0 = 0.8230 (C6)
+  TABLE A. head displacement along the stem relative to the reference T
+  followed = reference stems with a profile from the same hilltop node at this T;
+  lost = no source with that hilltop; degen = followed but head degenerate (excluded);
+  L = profile_len_m (hilltop to profile end), pos = head_dist_m (hilltop to head), medians;
+  dpos = pos(T) - pos(Tref) [m], negative = upstream; f>10, f>30 = fraction of followed
+  stems with |dpos| > 10 m, > 30 m; A/T = median head_area_m2 / T; frac = median head_frac
+    T_m2 followed  lost degen   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30    A/T   frac
+   10000       22    92     0   182.0   145.2     31.1     47.8     69.0  1.00  0.82  0.633  0.869
+    5000       35    79     0   145.2   129.7     14.8     27.7     40.2  0.89  0.43  0.540  0.897
+    3000       62    52     0   125.8   113.3      2.1     15.6     30.6  0.60  0.27  0.648  0.895
+    2000      114     0     0   114.6    94.2      0.0      0.0      0.0  0.00  0.00  0.537  0.880
+    1000       90    24     0    92.8    76.5    -32.7    -20.5    -10.7  0.78  0.30  0.439  0.852
+     500       80    34     0    75.6    63.8    -50.2    -30.7    -15.6  0.85  0.53  0.560  0.824
+     300       93    21     0    63.7    49.7    -64.2    -42.9    -27.1  0.97  0.71  0.507  0.798
+     200       99    15     0    59.5    46.2    -73.8    -48.4    -31.6  0.96  0.77  0.570  0.791
+     100      104    10     0    36.9    25.7    -86.1    -64.8    -49.5  0.98  0.91  0.495  0.691
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(T) - L(Tref)) [m], the displacement the null predicts, quartiles;
+  nf>10, nf>30 = fraction of stems with |ndpos| > 10, 30 m; r = Pearson r between dpos and
+  ndpos over stems; two predictors of pos(T): PINNED = pos(Tref); FIXED = f_T * L(T) with
+  f_T the median head_frac at this T; err_pin, err_fix = median |pos(T) - predictor| [m];
+  pin_wins = fraction of stems where PINNED is the closer predictor (ties count half)
+    T_m2    n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_T err_pin err_fix pin_wins
+   10000   22      43.8      51.1      65.6  1.00  0.86   0.60  0.869    47.8    10.4     0.09
+    5000   35      15.3      23.5      33.8  0.86  0.37   0.78  0.897    27.7     4.3     0.09
+    3000   62       5.9       9.3      19.0  0.47  0.06   0.65  0.895    15.6     3.4     0.29
+    1000   90     -27.0     -16.9      -9.7  0.73  0.19   0.78  0.852    21.1     3.6     0.12
+     500   80     -43.6     -30.4     -18.3  0.94  0.51   0.89  0.824    30.7     2.9     0.10
+     300   93     -58.4     -38.2     -26.2  0.98  0.65   0.92  0.798    42.9     2.5     0.01
+     200   99     -65.3     -44.3     -28.8  0.96  0.72   0.93  0.791    48.4     2.9     0.02
+     100  104     -76.0     -61.0     -44.9  1.00  0.95   0.92  0.691    64.8     3.0     0.01
+  TABLE C. stems whose reference head is within 30 m of a field head: 38
+  d_near = distance from the stem head at T to the nearest field head (any); d_same = distance
+  to the field head that was nearest at Tref; medians [m]; closer / farther = number of stems
+  whose d_same fell / rose by more than 1 m relative to Tref; in30 = fraction with d_same <= 30 m
+    T_m2    n d_near_med d_same_med closer farther  in30
+   10000   11       22.6       36.7      3       7  0.45
+    5000   14       13.0       13.0      6       8  0.79
+    3000   22       14.0       14.0      9       4  1.00
+    2000   38       17.1       17.1      0       0  1.00
+    1000   27       30.0       34.1      0      23  0.41
+     500   26       41.8       42.8      0      25  0.23
+     300   30       49.5       52.7      2      28  0.10
+     200   34       54.2       55.8      3      30  0.21
+     100   32       68.6       72.0      0      32  0.03
+
+====================================================================================================
+REFERENCE T = 2000 m^2, subset = all: 584 reference stems (profiles at T=2000 with a non-degenerate head)
+  pooled median head_frac f0 = 0.8172 (C6)
+  TABLE A. head displacement along the stem relative to the reference T
+  followed = reference stems with a profile from the same hilltop node at this T;
+  lost = no source with that hilltop; degen = followed but head degenerate (excluded);
+  L = profile_len_m (hilltop to profile end), pos = head_dist_m (hilltop to head), medians;
+  dpos = pos(T) - pos(Tref) [m], negative = upstream; f>10, f>30 = fraction of followed
+  stems with |dpos| > 10 m, > 30 m; A/T = median head_area_m2 / T; frac = median head_frac
+    T_m2 followed  lost degen   L_med pos_med dpos_q25 dpos_med dpos_q75  f>10  f>30    A/T   frac
+   10000       97   487     0   191.3   154.8     31.4     53.5     77.3  0.93  0.79  0.609  0.849
+    5000      184   400     0   154.5   129.2     12.6     27.8     53.6  0.84  0.49  0.569  0.889
+    3000      333   251     0   133.9   111.9      0.0      9.1     24.9  0.53  0.23  0.574  0.880
+    2000      584     0     0   118.3    97.8      0.0      0.0      0.0  0.00  0.00  0.496  0.868
+    1000      470   114     0    96.8    78.5    -33.2    -18.2     -5.7  0.73  0.32  0.446  0.847
+     500      453   131     0    81.4    64.4    -53.7    -32.4    -15.9  0.88  0.54  0.472  0.824
+     300      480   104     0    67.9    53.4    -64.6    -44.8    -23.9  0.93  0.68  0.495  0.804
+     200      476   108     0    58.2    45.2    -71.8    -49.4    -31.9  0.95  0.77  0.545  0.778
+     100      524    60     0    39.6    28.1    -86.6    -65.4    -47.0  0.97  0.90  0.555  0.717
+  TABLE B. null: head at a fixed fraction of whatever profile it is handed
+  ndpos = f0 * (L(T) - L(Tref)) [m], the displacement the null predicts, quartiles;
+  nf>10, nf>30 = fraction of stems with |ndpos| > 10, 30 m; r = Pearson r between dpos and
+  ndpos over stems; two predictors of pos(T): PINNED = pos(Tref); FIXED = f_T * L(T) with
+  f_T the median head_frac at this T; err_pin, err_fix = median |pos(T) - predictor| [m];
+  pin_wins = fraction of stems where PINNED is the closer predictor (ties count half)
+    T_m2    n ndpos_q25 ndpos_med ndpos_q75 nf>10 nf>30      r    f_T err_pin err_fix pin_wins
+   10000   97      43.3      63.5      77.4  1.00  0.89   0.48  0.849    53.5    13.6     0.16
+    5000  184      15.7      29.7      44.5  0.86  0.49   0.60  0.889    29.0     5.9     0.21
+    3000  333       4.4      10.1      18.9  0.51  0.09   0.51  0.880    12.1     6.1     0.44
+    1000  470     -26.9     -16.1      -9.5  0.73  0.20   0.68  0.847    20.0     4.4     0.17
+     500  453     -44.3     -29.1     -18.1  0.92  0.48   0.83  0.824    32.7     4.3     0.09
+     300  480     -55.0     -40.1     -25.9  0.97  0.68   0.86  0.804    44.8     3.2     0.05
+     200  476     -64.9     -46.8     -29.8  0.98  0.75   0.87  0.778    49.4     3.3     0.04
+     100  524     -77.3     -61.7     -45.0  1.00  0.93   0.86  0.717    65.4     3.1     0.03
+  TABLE C. stems whose reference head is within 30 m of a field head: 40
+  d_near = distance from the stem head at T to the nearest field head (any); d_same = distance
+  to the field head that was nearest at Tref; medians [m]; closer / farther = number of stems
+  whose d_same fell / rose by more than 1 m relative to Tref; in30 = fraction with d_same <= 30 m
+    T_m2    n d_near_med d_same_med closer farther  in30
+   10000   11       22.6       36.7      3       7  0.45
+    5000   15       11.5       11.5      7       8  0.80
+    3000   23       13.9       13.9     10       4  1.00
+    2000   40       17.4       17.4      0       0  1.00
+    1000   29       30.0       34.1      1      24  0.41
+     500   27       40.4       40.4      0      26  0.26
+     300   31       48.2       52.4      2      29  0.10
+     200   35       53.0       55.7      3      31  0.20
+     100   34       70.7       73.0      0      34  0.03
+
