@@ -30,10 +30,10 @@ from 35350 to 175 m^2 without a plateau, and it moves with the valley scale T
 and with both lengths as well. The curvature's median rises steadily with
 drainage area, so a threshold on it is a threshold on area by another name.
 
-**The two checks pull apart.** Every DrEICH head has a valley head upstream,
-and no valley head lies below a DrEICH head, only at thresholds of 0.003 per m
-and under; there the share of heads in the four-site band of 1e3 to 4e3 m^2
-is at most 0.46. The largest share in the band in the whole table is 0.75, on
+**The two checks pull apart.** On 19 of the 72 rows every DrEICH head has a
+valley head upstream and no valley head lies below a DrEICH head; all 19 have
+a threshold of 0.003 per m or under, and on them the share of heads in the
+four-site band of 1e3 to 4e3 m^2 is at most 0.45. The largest share in the band in the whole table is 0.75, on
 a row that puts a valley head above 0.30 of the DrEICH heads.
 
 Read `summary.txt` for all 72 rows and the definitions of its columns.
