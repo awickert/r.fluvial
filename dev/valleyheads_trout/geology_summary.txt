@@ -1,0 +1,68 @@
+Does the tangential curvature - drainage area relation on Trout Creek differ
+between bedrock units? And do the heads (DrEICH channel heads; valley heads at
+one threshold) sit at different drainage areas on different units?
+
+If curvature against area is the same on every unit, a curvature threshold
+carries no geologic signal of its own on this DEM. If it differs, it carries
+some.
+
+Inputs (none is written to):
+  the Trout Creek DEM, basin raster, and DrEICH sources, as in
+      valleyheads_trout.py (same loading, same routing).
+  BEDROCK  bg_polygon_win.shp, the bedrock geology polygons of the Geologic
+      Atlas of Winona County, Minnesota (Minnesota Geological Survey County
+      Atlas C-34, Part A, Plate 2, 2014; https://hdl.handle.net/11299/164935),
+      EPSG:26915, mapped at 1:100,000. Its MAP_LABEL is rasterized onto the
+      DEM's grid (cell centers). The DEM is WGS 84 / UTM 15N; the meter or so
+      between the datums is ignored.
+
+A cell's unit is the bedrock mapped under it. The units are a stack, so a
+unit is also a position in the landscape (the dolomites cap the uplands; the
+sandstones crop out down the valley sides): unit and position are not
+separated here.
+
+Tabulated, per unit: the basin's cells; by drainage-area bin, the median
+tangential curvature (smoothing SIGMA) and the fraction of cells where it is
+positive; the DrEICH heads on the unit and their drainage areas; and the
+valley heads of one row of the valleyheads_trout.py sweep (ROW; not a chosen
+value) and theirs.
+
+    python3 dev/valleyheads_trout_geology.py BEDROCK [outdir]
+
+basin cells: 1811718; with no unit of this map under them: 48954
+
+Median tangential curvature [1/m, x 1000] (smoothing 1.5 m) and, in parentheses, the fraction of cells where it is positive, by D8 drainage area [m^2] and bedrock unit. A dash: fewer than 100 cells.
+unit                           cells |     25-100    |    100-300    |    300-1000   |   1000-3000   |   3000-10000  |  10000-30000  |  30000-100000 | 100000-1e+06  |
+Cj Jordan Sandstone           166559 | -4.78 (0.22)  | -1.53 (0.39)  | -0.42 (0.47)  |  2.88 (0.69)  |  6.29 (0.82)  | 15.34 (0.89)  | 37.70 (0.93)  | 24.48 (0.94)  |
+Clr Lone Rock Formation       159570 | -1.40 (0.30)  |  0.30 (0.55)  |  0.43 (0.58)  |  1.08 (0.70)  |  1.95 (0.78)  |  2.60 (0.81)  |  3.23 (0.86)  |  6.62 (0.86)  |
+Cs St. Lawrence Formation     110661 | -2.67 (0.25)  | -0.32 (0.47)  | -0.01 (0.50)  |  1.65 (0.67)  |  3.58 (0.79)  |  4.60 (0.83)  |  6.32 (0.85)  | 13.65 (0.93)  |
+Cw Wonewoc Sandstone           60252 | -1.43 (0.31)  |  0.99 (0.65)  |  1.69 (0.76)  |  1.74 (0.78)  |  2.03 (0.79)  |  3.78 (0.82)  |  4.59 (0.81)  |  3.58 (0.81)  |
+Opo Oneota Dolomite           898815 | -2.10 (0.23)  | -0.27 (0.46)  |  0.96 (0.62)  |  3.01 (0.81)  |  6.11 (0.91)  | 20.55 (0.97)  | 30.26 (0.96)  | 16.23 (0.92)  |
+Ops Shakopee Formation        366907 | -0.91 (0.28)  |  0.20 (0.56)  |  0.96 (0.75)  |  1.83 (0.88)  |  2.73 (0.92)  |  3.81 (0.93)  |  4.79 (0.93)  |  5.87 (0.83)  |
+all units                    1762764 | -1.64 (0.25)  | -0.09 (0.48)  |  0.75 (0.61)  |  2.18 (0.78)  |  3.81 (0.87)  |  7.64 (0.91)  | 12.45 (0.93)  | 14.52 (0.91)  |
+
+DrEICH channel heads, by the unit under them: number, and their D8 drainage area [m^2]: 25th percentile, median, 75th.
+  Cj Jordan Sandstone           15 |    69050   122825   156775
+  Clr Lone Rock Formation        3 |   143325   182475   281788
+  Cs St. Lawrence Formation      3 |   167212   186000   310150
+  Cw Wonewoc Sandstone           1 |   306050   306050   306050
+  Opo Oneota Dolomite           79 |    73900   104500   154950
+  Ops Shakopee Formation         6 |    64525    77975    91312
+  all                          110 |    73488   104338   160175
+
+Valley heads (T 5000 m^2, mean 7 m, reach 6 m, threshold 0.003 per m; smoothing 1.5 m), by the unit under them: number, and their D8 drainage area [m^2]: 25th percentile, median, 75th.
+  Cj Jordan Sandstone          179 |      325      525      738
+  Clr Lone Rock Formation      124 |      512     1075     2319
+  Cs St. Lawrence Formation     91 |      538      850     1212
+  Cw Wonewoc Sandstone          48 |      269      825     2556
+  Opo Oneota Dolomite         1093 |      300      650     1525
+  Ops Shakopee Formation       607 |      425     1125     2550
+  all                         2204 |      325      750     1675
+
+Cells of the D8 network below the DrEICH heads per 1000 basin cells, by the unit under them:
+  Cj Jordan Sandstone         15.87
+  Clr Lone Rock Formation     21.59
+  Cs St. Lawrence Formation   20.17
+  Cw Wonewoc Sandstone        21.18
+  Opo Oneota Dolomite          4.89
+  Ops Shakopee Formation       0.28
