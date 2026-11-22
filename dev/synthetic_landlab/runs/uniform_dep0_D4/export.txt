@@ -1,0 +1,7 @@
+input runs/uniform_dep0_D4: 600 rows x 600 columns kept of (601, 602) nodes
+wrote runs/uniform_dep0_D4/dem_2m.tif  600 rows x 600 columns of 2 m  values 0 to 52.3786
+wrote runs/uniform_dep0_D4/dzdt_over_U_2m.tif  600 rows x 600 columns of 2 m  values -0.0313596 to 0.00738584
+10 m blocks: 5 x 5 cells each; dropped 0 north rows and 0 east columns
+wrote runs/uniform_dep0_D4/dem_10m.tif  120 rows x 120 columns of 10 m  values 0.0538512 to 52.3587
+30 m blocks: 15 x 15 cells each; dropped 0 north rows and 0 east columns
+wrote runs/uniform_dep0_D4/dem_30m.tif  40 rows x 40 columns of 30 m  values 0.263237 to 52.1929

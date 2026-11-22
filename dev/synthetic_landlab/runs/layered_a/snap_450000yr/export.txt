@@ -1,0 +1,10 @@
+input runs/layered_a/snap_450000yr: 600 rows x 600 columns kept of (601, 602) nodes
+wrote runs/layered_a/snap_450000yr/dem_2m.tif  600 rows x 600 columns of 2 m  values 0 to 70.6838
+wrote runs/layered_a/snap_450000yr/K_2m.tif  600 rows x 600 columns of 2 m  values 3.33333e-06 to 1e-05
+wrote runs/layered_a/snap_450000yr/D_2m.tif  600 rows x 600 columns of 2 m  values 0.02 to 0.02
+wrote runs/layered_a/snap_450000yr/layer_2m.tif  600 rows x 600 columns of 2 m  values -3 to 1
+wrote runs/layered_a/snap_450000yr/E_2m.tif  600 rows x 600 columns of 2 m  values 9.0951e-17 to 0.0111164
+10 m blocks: 5 x 5 cells each; dropped 0 north rows and 0 east columns
+wrote runs/layered_a/snap_450000yr/dem_10m.tif  120 rows x 120 columns of 10 m  values 0.213516 to 70.6097
+30 m blocks: 15 x 15 cells each; dropped 0 north rows and 0 east columns
+wrote runs/layered_a/snap_450000yr/dem_30m.tif  40 rows x 40 columns of 30 m  values 1.18232 to 69.9918

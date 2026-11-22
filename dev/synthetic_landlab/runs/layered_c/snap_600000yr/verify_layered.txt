@@ -1,0 +1,46 @@
+INPUT  runs/layered_c/snap_600000yr/dem_2m.tif and K, D, layer, E beside it (600 x 600 cells of 2 m)
+  case c; equation dz/dt = U - K A^m S^n + min(D del^2 z, 0) with K and D of the exposed layer; layers 15 m thick; t = 600000 yr since the layers were switched on; E window 500 yr
+  U = 0.0001 m/yr, m = 0.525, n = 1; K values present [3.3333333333333337e-06, 1e-05]; D values present [0.02, 0.06]
+  mean elevation of core cells 28.035 m; max 60.611 m
+  pits 0
+
+EROSION RATE  E / U (E = U - dz/dt over the E window)
+  all core cells   n  359400  median 0.8747  quartiles 0.2750 1.2048  5th-95th 0.0091 to 3.0342
+  layer  -4 (K 1e-05, D 0.06; z 0.0 to 15.0 m)  n   79275  median 1.0329  quartiles 1.0014 1.1442  5th-95th 0.9452 to 1.8155;  away from contacts n   69043 median 1.0262
+  layer  -3 (K 3.33e-06, D 0.02; z 15.0 to 30.0 m)  n   58561  median 1.7422  quartiles 0.9183 2.7994  5th-95th 0.0764 to 6.5410;  away from contacts n   38316 median 1.7504
+  layer  -2 (K 1e-05, D 0.06; z 30.0 to 45.0 m)  n  193628  median 0.3427  quartiles 0.1303 0.7205  5th-95th 0.0017 to 1.4540;  away from contacts n  173183 median 0.3649
+  layer  -1 (K 3.33e-06, D 0.02; z 45.0 to 60.0 m)  n   26545  median 1.7101  quartiles 0.9167 2.6049  5th-95th 0.2812 to 3.9314;  away from contacts n   21643 median 1.4618
+  layer   0 (K 1e-05, D 0.06; z 60.0 to 60.6 m)  n    1391  median 0.2129  quartiles 0.1970 0.2202  5th-95th 0.1598 to 0.2251;  away from contacts n    1060 median 0.2147
+
+CHANNELS away from contacts (>= 10 m from another layer), by layer
+  A >= 1000   layer  -4  n   1281 (above the E floor: 1281)  steepness / predicted from local E: quartiles 0.9997 1.0000 1.0001;  K A^m S^n / E: 0.9997 1.0000 1.0001;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 1000   layer  -3  n    532 (above the E floor: 531)  steepness / predicted from local E: quartiles 0.1862 0.2889 0.9470;  K A^m S^n / E: 0.1862 0.2889 0.9470;  1 + diffusion term/E: 0.1782 0.3114 0.9835
+  A >= 1000   layer  -2  n   2217 (above the E floor: 631)  steepness / predicted from local E: quartiles 0.9397 0.9645 0.9808;  K A^m S^n / E: 0.9397 0.9645 0.9808;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 1000   layer  -1: 2 cells, skipped
+  A >= 1000   layer   0: 0 cells, skipped
+  A >= 10000  layer  -4  n   1164 (above the E floor: 1164)  steepness / predicted from local E: quartiles 0.9998 1.0000 1.0001;  K A^m S^n / E: 0.9998 1.0000 1.0001;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 10000  layer  -3  n    250 (above the E floor: 250)  steepness / predicted from local E: quartiles 0.5623 1.0029 1.0162;  K A^m S^n / E: 0.5623 1.0029 1.0162;  1 + diffusion term/E: 0.5281 1.0000 1.0000
+  A >= 10000  layer  -2  n    927 (above the E floor: 22)  steepness / predicted from local E: quartiles 0.9535 0.9594 0.9637;  K A^m S^n / E: 0.9535 0.9594 0.9637;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 10000  layer  -1: 0 cells, skipped
+  A >= 10000  layer   0: 0 cells, skipped
+
+CRESTS (no-donor cells) away from contacts, by layer
+  layer  -4  n   1805  -D lap / E: quartiles 0.9891 1.0090 1.0855;  1 - K A^m S^n / E: 0.9739 0.9785 0.9847;  -D lap / U: 1.0357 1.1250 1.3216
+  layer  -3  n    924  -D lap / E: quartiles 1.0012 1.0031 1.0069;  1 - K A^m S^n / E: 0.9937 0.9952 0.9972;  -D lap / U: 0.8927 1.3838 1.9135
+  layer  -2  n   7758  -D lap / E: quartiles 0.9852 0.9949 1.0260;  1 - K A^m S^n / E: 0.9280 0.9766 0.9913;  -D lap / U: 0.0714 0.2569 0.5490
+  layer  -1  n   1100  -D lap / E: quartiles 1.0042 1.0061 1.0083;  1 - K A^m S^n / E: 0.9956 0.9968 0.9982;  -D lap / U: 0.5767 0.9990 1.8209
+  layer   0  n     77  -D lap / E: quartiles 0.9920 0.9940 0.9968;  1 - K A^m S^n / E: 0.9907 0.9934 0.9964;  -D lap / U: 0.2055 0.2172 0.2234
+
+RESIDUAL of the equation with the measured rate: (E - K A^m S^n + diffusion term) / U; 0 if the surface was eroding at E by this equation
+  all core cells       n  359400  median +8.677e-05  |.|: median 6.114e-03, 90th 1.445e-01, 99th 2.198e+00
+  away from contacts   n  303245  median +1.542e-04  |.|: median 4.976e-03, 90th 7.430e-02, 99th 3.133e-01
+
+CROSS-OVER  balance ratio K A^m a / D with each cell's own K and D
+  cells with ratio >= 1: 10161 of 359400 core cells; first-crossing cells 617
+  layer  -4  first-crossing cells    105; their A [m^2]: quartiles 476.0 476.0 552.0
+  layer  -3  first-crossing cells     69; their A [m^2]: quartiles 484.0 512.0 580.0
+  layer  -2  first-crossing cells    430; their A [m^2]: quartiles 492.0 544.0 636.0
+  layer  -1  first-crossing cells     13; their A [m^2]: quartiles 520.0 532.0 556.0
+wrote runs/layered_c/snap_600000yr/balance_ratio.tif
+wrote runs/layered_c/snap_600000yr/crossover_cells.tif
+figures: verify_layered.png, hillshade.png in runs/layered_c/snap_600000yr

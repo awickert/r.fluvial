@@ -1,0 +1,96 @@
+INPUT  elevation: runs/uniform_dep0_D4/dem_2m.tif (600 x 600 cells of 2 m; south row is the open edge)
+INPUT  parameters: runs/uniform_dep0_D4/params.json
+  equation dz/dt = U - K A^m S^n + min(D del^2 z, 0)
+  U = 0.0001 m/yr, K = 1e-05 m^(1-2m)/yr, D = 0.08 m^2/yr, m = 0.525, n = 1, dx = 2 m
+  derived: U/D = 0.00125 1/m; U/K = 10; l_c = D/(K A_0^m) = 212.8580 m with A_0 = 1000 m^2;
+           (U/(K A_0^m))^(1/n) = 0.266073; L_c = (D/K)^(1/(2m+1)) = 80.158 m;
+           A_x = (D dx/K)^(1/(1+m)) = 571.22 m^2, i.e. a = A_x/dx = 285.61 m
+  relief 52.379 m; mean elevation of core cells 19.766 m
+  core cells 359400; pits (core cells with no lower neighbor) 0
+  S over core cells: median 0.0855, 90th percentile 0.1350, 99th 0.1796, max 0.4005
+
+CHECK 0  residual R/U = (U - K A^m S^n + diffusion term) / U over the 359400 core cells
+  mean 6.928e-05; median -1.018e-05; |R/U|: median 8.143e-04, 90th percentile 2.181e-03, 99th 4.552e-03, max 1.250e-01
+  A = one cell     n    8423  median R/U -7.656e-05  median |R/U| 8.332e-04  99th |R/U| 4.117e-03
+  A to 1e3 m^2     n  347867  median R/U -1.044e-05  median |R/U| 8.176e-04  99th |R/U| 4.534e-03
+  1e3 <= A < 1e4   n     664  median R/U +1.109e-04  median |R/U| 8.898e-04  99th |R/U| 1.243e-02
+  A >= 1e4         n    2446  median R/U +2.615e-05  median |R/U| 3.540e-04  99th |R/U| 5.573e-03
+
+CHECK 1  -D lap / U at crests (predicted by the equation: 1 - K A^m S^n / U; by diffusion alone: 1)
+  crest cells (no donors)      n   8423
+    -D lap/U        : quartiles 0.9837 0.9892 0.9958; mean 0.9891
+    1 - K A^m S^n/U : quartiles 0.9837 0.9892 0.9952; mean 0.9889
+    their ratio     : quartiles 0.9995 1.0001 1.0011
+    lap [1/m]: median -1.236460e-03 against -U/D = -1.250000e-03
+  summit cells (local maxima)  n     10
+    -D lap/U        : quartiles 0.9988 1.0002 1.0009; mean 0.9996
+    1 - K A^m S^n/U : quartiles 0.9995 0.9996 0.9997; mean 0.9996
+    their ratio     : quartiles 0.9993 1.0006 1.0012
+    lap [1/m]: median -1.250197e-03 against -U/D = -1.250000e-03
+
+CHECK 2  channels in chi-z (chi with A_0 = 1000 m^2, m/n = 0.525); predicted slope (U/(K A_0^m))^(1/n) = 0.266073
+  A >= 1000     n   3110  slope of z on chi 0.236737 (ratio to predicted 0.8897), intercept 0.978 m, RMS 2.444 m;
+       K A^m S^n / U over the same cells: quartiles 0.9991 1.0000 1.0002; 1 + diffusion term/U: quartiles 1.0000 1.0000 1.0000
+  A >= 10000    n   2446  slope of z on chi 0.265917 (ratio to predicted 0.9994), intercept 0.002 m, RMS 0.005 m;
+       K A^m S^n / U over the same cells: quartiles 0.9995 1.0000 1.0002; 1 + diffusion term/U: quartiles 1.0000 1.0000 1.0000
+  A >= 100000   n   1250  slope of z on chi 0.265860 (ratio to predicted 0.9992), intercept 0.003 m, RMS 0.003 m;
+       K A^m S^n / U over the same cells: quartiles 0.9996 1.0000 1.0000; 1 + diffusion term/U: quartiles 1.0000 1.0000 1.0000
+
+CHECK 3  the cross-over
+  predicted: l_c = 212.8580 m; a (A/A_0)^m = l_c with a = A/dx at A_x = 571.22 m^2 (a = 285.61 m); L_c = 80.158 m
+  first cell down each crest path with incision term >= U/2: found on 7826 of 8423 paths
+    its A [m^2]                  : quartiles 21604.0 85936.0 261608.0
+    A of the cell above it [m^2] : quartiles 72.0 180.0 288.0
+    its a (A/A_0)^m / l_c, a=A/dx: quartiles 254.709 2091.690 11423.464
+    path length from the crest [m]: quartiles 42.0 97.4 148.2
+  first cell down each crest path with incision term >= U: found on 7816 of 8423 paths
+    its A [m^2]                  : quartiles 49924.0 222716.0 374536.0
+    A of the cell above it [m^2] : quartiles 208.0 29192.0 373808.0
+    its a (A/A_0)^m / l_c, a=A/dx: quartiles 913.696 8937.189 19745.026
+    path length from the crest [m]: quartiles 95.3 183.7 670.2
+  by drainage area (core cells; medians)
+    A bin [m^2]                   n        S  K A^m S^n/U   -D lap/U    S/S_b
+          3.0 - 5.3            8423   0.0523       0.0108     0.9892  20.9277
+          5.3 - 9.5            8039   0.0527       0.0157     0.9843  10.5641
+          9.5 - 16.9          15561   0.0543       0.0215     0.9784   6.2387
+         16.9 - 30.0          22183   0.0569       0.0299     0.9703   3.8317
+         30.0 - 53.3          40814   0.0616       0.0432     0.9570   2.4055
+         53.3 - 94.9          59329   0.0715       0.0684     0.9321   1.6164
+         94.9 - 168.7         88568   0.0909       0.1159     0.8844   1.2544
+        168.7 - 300.0         77329   0.1097       0.1834     0.8165   0.9789
+        300.0 - 533.4         31325   0.1097       0.2443     0.7555   0.7241
+        533.4 - 948.5          4639   0.0868       0.2568     0.7420   0.4741
+        948.5 - 1686.8          349   0.0605       0.2379     0.7615   0.3285
+       1686.8 - 2999.6          131   0.1623       1.0000   -41.3076   1.0997
+       2999.6 - 5334.1          110   0.1309       1.0009   -91.5259   1.0538
+       5334.1 - 9485.5          137   0.0928       0.9999  -102.4707   1.0202
+       9485.5 - 16867.9         184   0.0694       1.0000  -108.8187   1.0085
+      16867.9 - 29995.8         311   0.0518       0.9999  -101.7582   1.0034
+      29995.8 - 53340.9         328   0.0373       1.0003  -109.1697   1.0015
+      53340.9 - 94854.9         371   0.0287       1.0001   -92.5467   1.0008
+      94854.9 - 168678.6        346   0.0203       0.9996   -90.9662   0.9999
+     168678.6 - 299957.7        363   0.0161       0.9999  -111.7475   1.0000
+     299957.7 - 533408.6        381   0.0119       1.0000  -113.9907   1.0000
+     533408.6 - 948549.5        179   0.0092       1.0000  -104.0896   1.0000
+  the bin with the greatest median S is centered on A = 2249.4 m^2 (S = 0.1623)
+
+CHECK 4  grid lock: D8 directions of channel cells and their straight runs
+  A >= 1000     n    3110  along rows or columns 0.617, diagonal 0.383;  by direction: N 0.001  S 0.410  E 0.067  W 0.139  NE 0.005  NW 0.015  SE 0.182  SW 0.181
+       straight runs: n 1126; length [cells] median 1, 90th percentile 5, 99th 26.75, longest 46; share of channel cells in runs of 10 or more cells 0.388
+  A >= 10000    n    2446  along rows or columns 0.585, diagonal 0.415;  by direction: N 0.000  S 0.451  E 0.044  W 0.090  NE 0.000  NW 0.009  SE 0.195  SW 0.210
+       straight runs: n 872; length [cells] median 1, 90th percentile 6, 99th 27, longest 46; share of channel cells in runs of 10 or more cells 0.396
+  A >= 100000   n    1250  along rows or columns 0.502, diagonal 0.498;  by direction: N 0.000  S 0.378  E 0.032  W 0.092  NE 0.000  NW 0.001  SE 0.202  SW 0.294
+       straight runs: n 311; length [cells] median 2, 90th percentile 10, 99th 27.9, longest 39; share of channel cells in runs of 10 or more cells 0.518
+
+CHECK 5  hillslope length: crest cell down to the first cell with K A^m >= D/a, a = A/dx
+  crest cells 8423; reached such a cell on 7831 (the rest drain to the open row first)
+  length [cells, D8 steps]: 5th 2, quartiles 16 37 60, 95th 102; share of paths of 5 or fewer steps 0.113
+  length [m]              : 5th 4.8, quartiles 40.9 97.3 148.5, 95th 243.2
+  cells with ratio >= 1: 6772 of 359400 core cells; first-crossing cells 178
+wrote runs/uniform_dep0_D4/balance_ratio.tif
+wrote runs/uniform_dep0_D4/crossover_cells.tif
+
+CROSS-CHECK of the routing only: Landlab's drainage_area (area.npy) differs from this script's A on 0 of 359400 core cells (max difference 0.0 m^2)
+
+figure: runs/uniform_dep0_D4/verify.png
+figure: runs/uniform_dep0_D4/hillshade.png

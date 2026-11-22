@@ -1,0 +1,8 @@
+INPUT ../flowline_heads/mbr/rasters.npz ['filled']: 2458 x 1799 cells; z 207.2 to 306.4 m; arrays in the file: ['a_line', 'a_lost', 'a_d8', 'filled']
+  cells with no lower neighbor (flats of the filled DEM, and pits): 134 of 4420143
+  A >= 1000     n   67256  along rows or columns 0.523, diagonal 0.477;  by direction: N 0.181  S 0.082  E 0.150  W 0.109  NE 0.174  NW 0.125  SE 0.113  SW 0.064
+       straight runs: n 29419; length [cells] median 1, 90th percentile 5, 99th 13, longest 146; share of channel cells in runs of 10 or more cells 0.157
+  A >= 10000    n   23327  along rows or columns 0.480, diagonal 0.520;  by direction: N 0.175  S 0.079  E 0.139  W 0.087  NE 0.184  NW 0.157  SE 0.135  SW 0.043
+       straight runs: n 11733; length [cells] median 1, 90th percentile 4, 99th 10, longest 35; share of channel cells in runs of 10 or more cells 0.077
+  A >= 100000   n    8632  along rows or columns 0.423, diagonal 0.577;  by direction: N 0.197  S 0.031  E 0.139  W 0.057  NE 0.283  NW 0.170  SE 0.103  SW 0.021
+       straight runs: n 4570; length [cells] median 1, 90th percentile 4, 99th 9, longest 27; share of channel cells in runs of 10 or more cells 0.053

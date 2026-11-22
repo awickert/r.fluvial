@@ -1,0 +1,41 @@
+INPUT  runs/layered_b/snap_450000yr/dem_2m.tif and K, D, layer, E beside it (600 x 600 cells of 2 m)
+  case b; equation dz/dt = U - K A^m S^n + min(D del^2 z, 0) with K and D of the exposed layer; layers 15 m thick; t = 450000 yr since the layers were switched on; E window 500 yr
+  U = 0.0001 m/yr, m = 0.525, n = 1; K values present [1e-05]; D values present [0.02, 0.06]
+  mean elevation of core cells 22.294 m; max 56.494 m
+  pits 0
+
+EROSION RATE  E / U (E = U - dz/dt over the E window)
+  all core cells   n  359400  median 0.9744  quartiles 0.8179 1.0493  5th-95th 0.4583 to 1.9810
+  layer  -3 (K 1e-05, D 0.06; z 0.0 to 15.0 m)  n  118194  median 0.9881  quartiles 0.9403 1.0109  5th-95th 0.7889 to 1.1056;  away from contacts n  103868 median 0.9914
+  layer  -2 (K 1e-05, D 0.02; z 15.0 to 30.0 m)  n  136148  median 1.0403  quartiles 0.9346 1.4208  5th-95th 0.6377 to 2.4414;  away from contacts n  108876 median 1.0253
+  layer  -1 (K 1e-05, D 0.06; z 30.0 to 45.0 m)  n  101713  median 0.7381  quartiles 0.5342 0.9006  5th-95th 0.3466 to 1.1080;  away from contacts n   87430 median 0.7717
+  layer   0 (K 1e-05, D 0.02; z 45.0 to 56.5 m)  n    3345  median 2.0753  quartiles 1.6756 2.5559  5th-95th 1.0499 to 3.4807;  away from contacts n    2253 median 1.8934
+
+CHANNELS away from contacts (>= 10 m from another layer), by layer
+  A >= 1000   layer  -3  n   2082 (above the E floor: 2082)  steepness / predicted from local E: quartiles 0.9999 1.0000 1.0001;  K A^m S^n / E: 0.9999 1.0000 1.0001;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 1000   layer  -2  n   1509 (above the E floor: 1509)  steepness / predicted from local E: quartiles 0.9991 0.9999 1.0002;  K A^m S^n / E: 0.9991 0.9999 1.0002;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 1000   layer  -1  n    197 (above the E floor: 197)  steepness / predicted from local E: quartiles 0.9934 1.0002 1.0020;  K A^m S^n / E: 0.9934 1.0002 1.0020;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 1000   layer   0: 0 cells, skipped
+  A >= 10000  layer  -3  n   1808 (above the E floor: 1808)  steepness / predicted from local E: quartiles 0.9999 1.0000 1.0001;  K A^m S^n / E: 0.9999 1.0000 1.0001;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 10000  layer  -2  n    988 (above the E floor: 988)  steepness / predicted from local E: quartiles 0.9997 0.9999 1.0002;  K A^m S^n / E: 0.9997 0.9999 1.0002;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 10000  layer  -1: 1 cells, skipped
+  A >= 10000  layer   0: 0 cells, skipped
+
+CRESTS (no-donor cells) away from contacts, by layer
+  layer  -3  n   2912  -D lap / E: quartiles 0.9890 0.9979 1.0405;  1 - K A^m S^n / E: 0.9789 0.9835 0.9883;  -D lap / U: 0.9883 1.0173 1.0816
+  layer  -2  n   4301  -D lap / E: quartiles 0.9846 0.9930 0.9984;  1 - K A^m S^n / E: 0.9735 0.9814 0.9903;  -D lap / U: 0.8331 0.9863 1.2201
+  layer  -1  n   3282  -D lap / E: quartiles 0.9905 0.9956 1.0021;  1 - K A^m S^n / E: 0.9831 0.9907 0.9967;  -D lap / U: 0.5370 0.7928 0.9548
+  layer   0  n    220  -D lap / E: quartiles 0.9933 1.0003 1.0024;  1 - K A^m S^n / E: 0.9859 0.9908 0.9940;  -D lap / U: 1.5568 1.8623 2.1138
+
+RESIDUAL of the equation with the measured rate: (E - K A^m S^n + diffusion term) / U; 0 if the surface was eroding at E by this equation
+  all core cells       n  359400  median -1.574e-04  |.|: median 6.835e-03, 90th 1.108e-01, 99th 1.935e+00
+  away from contacts   n  302427  median -1.843e-04  |.|: median 4.735e-03, 90th 5.956e-02, 99th 1.994e-01
+
+CROSS-OVER  balance ratio K A^m a / D with each cell's own K and D
+  cells with ratio >= 1: 15322 of 359400 core cells; first-crossing cells 1190
+  layer  -3  first-crossing cells     71; their A [m^2]: quartiles 476.0 500.0 590.0
+  layer  -2  first-crossing cells   1074; their A [m^2]: quartiles 232.0 252.0 300.0
+  layer  -1  first-crossing cells     44; their A [m^2]: quartiles 480.0 526.0 595.0
+wrote runs/layered_b/snap_450000yr/balance_ratio.tif
+wrote runs/layered_b/snap_450000yr/crossover_cells.tif
+figures: verify_layered.png, hillshade.png in runs/layered_b/snap_450000yr

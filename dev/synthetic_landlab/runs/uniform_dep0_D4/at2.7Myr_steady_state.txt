@@ -1,0 +1,19 @@
+INPUT runs/uniform_dep0_D4/history.csv: 16000 steps, t = 500 to 2700000 yr; dt values used: [6.2, 25.0, 100.0, 500.0]
+steps with pits: 0; the last at t = none yr
+last 100 steps (t 2699381 to 2700000 yr, dt [6.2] yr):
+  max over core nodes of |dz/dt|/U:  largest of the steps 3.633e-01, median of the steps 2.369e-01
+  99th percentile over core nodes:   largest of the steps 4.531e-02, median of the steps 4.475e-02
+  median over core nodes:            largest of the steps 1.514e-03, median of the steps 1.512e-03
+  mean elevation: 19.795126 m at the first of them, 19.795062 m at the last (change -6.400e-05 m in 619 yr: d(mean z)/dt = -1.034e-03 U)
+mean and max elevation through the run:
+  t     800500 yr  mean z   19.9327 m  max z   43.0523 m
+  t    1600500 yr  mean z   19.9236 m  max z   47.0782 m
+  t    2400500 yr  mean z   19.8260 m  max z   47.8287 m
+  t    2610025 yr  mean z   19.8031 m  max z   47.9390 m
+  t    2650006 yr  mean z   19.8005 m  max z   47.9688 m
+  t    2660000 yr  mean z   19.7994 m  max z   47.9764 m
+  t    2670000 yr  mean z   19.7983 m  max z   47.9839 m
+  t    2680000 yr  mean z   19.7972 m  max z   47.9914 m
+  t    2690000 yr  mean z   19.7961 m  max z   47.9987 m
+  t    2700000 yr  mean z   19.7951 m  max z   48.0060 m
+figure: runs/uniform_dep0_D4/steady_state.png

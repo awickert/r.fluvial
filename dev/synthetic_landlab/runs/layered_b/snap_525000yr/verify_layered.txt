@@ -1,0 +1,42 @@
+INPUT  runs/layered_b/snap_525000yr/dem_2m.tif and K, D, layer, E beside it (600 x 600 cells of 2 m)
+  case b; equation dz/dt = U - K A^m S^n + min(D del^2 z, 0) with K and D of the exposed layer; layers 15 m thick; t = 525000 yr since the layers were switched on; E window 500 yr
+  U = 0.0001 m/yr, m = 0.525, n = 1; K values present [1e-05]; D values present [0.02, 0.06]
+  mean elevation of core cells 22.244 m; max 49.935 m
+  pits 0
+
+EROSION RATE  E / U (E = U - dz/dt over the E window)
+  all core cells   n  359400  median 0.9596  quartiles 0.7667 1.0504  5th-95th 0.4345 to 1.8740
+  layer  -4 (K 1e-05, D 0.02; z 0.0 to 7.5 m)  n   25451  median 0.9924  quartiles 0.9257 1.0148  5th-95th 0.5081 to 1.2319;  away from contacts n   15689 median 0.9956
+  layer  -3 (K 1e-05, D 0.06; z 7.5 to 22.5 m)  n  182411  median 0.9375  quartiles 0.7570 1.0018  5th-95th 0.4889 to 1.1481;  away from contacts n  157511 median 0.9520
+  layer  -2 (K 1e-05, D 0.02; z 22.5 to 37.5 m)  n  102450  median 1.1248  quartiles 0.9690 1.6162  5th-95th 0.6915 to 2.6042;  away from contacts n   80139 median 1.0874
+  layer  -1 (K 1e-05, D 0.06; z 37.5 to 49.9 m)  n   49088  median 0.6423  quartiles 0.4427 0.8302  5th-95th 0.2965 to 0.9855;  away from contacts n   40685 median 0.7112
+
+CHANNELS away from contacts (>= 10 m from another layer), by layer
+  A >= 1000   layer  -4  n    619 (above the E floor: 619)  steepness / predicted from local E: quartiles 0.9999 1.0000 1.0001;  K A^m S^n / E: 0.9999 1.0000 1.0001;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 1000   layer  -3  n   2142 (above the E floor: 2142)  steepness / predicted from local E: quartiles 0.9993 0.9999 1.0003;  K A^m S^n / E: 0.9993 0.9999 1.0003;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 1000   layer  -2  n    824 (above the E floor: 824)  steepness / predicted from local E: quartiles 0.9990 0.9999 1.0007;  K A^m S^n / E: 0.9990 0.9999 1.0007;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 1000   layer  -1: 0 cells, skipped
+  A >= 10000  layer  -4  n    582 (above the E floor: 582)  steepness / predicted from local E: quartiles 0.9999 1.0000 1.0001;  K A^m S^n / E: 0.9999 1.0000 1.0001;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 10000  layer  -3  n   1534 (above the E floor: 1534)  steepness / predicted from local E: quartiles 0.9996 1.0000 1.0003;  K A^m S^n / E: 0.9996 1.0000 1.0003;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 10000  layer  -2  n    431 (above the E floor: 431)  steepness / predicted from local E: quartiles 0.9997 1.0001 1.0006;  K A^m S^n / E: 0.9997 1.0001 1.0006;  1 + diffusion term/E: 1.0000 1.0000 1.0000
+  A >= 10000  layer  -1: 0 cells, skipped
+
+CRESTS (no-donor cells) away from contacts, by layer
+  layer  -4  n    715  -D lap / E: quartiles 0.9817 0.9904 1.0035;  1 - K A^m S^n / E: 0.9693 0.9778 0.9846;  -D lap / U: 0.9602 0.9865 1.0143
+  layer  -3  n   4341  -D lap / E: quartiles 0.9873 0.9957 1.0178;  1 - K A^m S^n / E: 0.9774 0.9829 0.9892;  -D lap / U: 0.8938 0.9945 1.0844
+  layer  -2  n   3243  -D lap / E: quartiles 0.9867 0.9943 0.9991;  1 - K A^m S^n / E: 0.9768 0.9850 0.9919;  -D lap / U: 0.9058 1.0914 1.5417
+  layer  -1  n   2085  -D lap / E: quartiles 0.9905 0.9942 0.9978;  1 - K A^m S^n / E: 0.9875 0.9933 0.9976;  -D lap / U: 0.4553 0.6140 0.8591
+
+RESIDUAL of the equation with the measured rate: (E - K A^m S^n + diffusion term) / U; 0 if the surface was eroding at E by this equation
+  all core cells       n  359400  median +2.666e-04  |.|: median 7.010e-03, 90th 1.059e-01, 99th 3.773e+00
+  away from contacts   n  294024  median +2.363e-04  |.|: median 4.590e-03, 90th 5.517e-02, 99th 2.030e-01
+
+CROSS-OVER  balance ratio K A^m a / D with each cell's own K and D
+  cells with ratio >= 1: 17454 of 359400 core cells; first-crossing cells 1436
+  layer  -4  first-crossing cells    617; their A [m^2]: quartiles 232.0 264.0 320.0
+  layer  -3  first-crossing cells    109; their A [m^2]: quartiles 476.0 508.0 564.0
+  layer  -2  first-crossing cells    688; their A [m^2]: quartiles 232.0 248.0 300.0
+  layer  -1  first-crossing cells     22; their A [m^2]: quartiles 482.0 530.0 559.0
+wrote runs/layered_b/snap_525000yr/balance_ratio.tif
+wrote runs/layered_b/snap_525000yr/crossover_cells.tif
+figures: verify_layered.png, hillshade.png in runs/layered_b/snap_525000yr

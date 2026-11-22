@@ -1,0 +1,66 @@
+{
+ "name": "layered_a/snap_450000yr",
+ "equation": "dz/dt = U - K A^m S^n + min(D del^2 z, 0)",
+ "U_m_per_yr": 0.0001,
+ "K": 1e-05,
+ "K_units": "m^(1-2m)/yr",
+ "D_m2_per_yr": 0.02,
+ "m": 0.525,
+ "n": 1.0,
+ "dx_m": 2.0,
+ "nrows": 601,
+ "ncols": 602,
+ "seed": 0,
+ "deposit": false,
+ "schedule_tend_yr_dt_yr_finder": [
+  [
+   8000000.0,
+   500.0,
+   "none"
+  ],
+  [
+   8100000.0,
+   100.0,
+   "lemdemo"
+  ],
+  [
+   8200000.0,
+   25.0,
+   "lemdemo"
+  ]
+ ],
+ "t_end_yr": 8200000.0,
+ "steps": 21000,
+ "diffuser_substep_yr": 30.0,
+ "init": "flat",
+ "steps_with_pits_this_process": 0,
+ "start_from": "runs/initial_601x602_seed0.npy",
+ "boundaries": "south row open at z = 0; east, north, west closed",
+ "initial_surface": "numpy RandomState(seed).rand(n_nodes) / 1000 [m]",
+ "components": "FlowAccumulator(D8, DepressionFinderAndRouter); FastscapeEroder; LinearDiffuser",
+ "loop": "z[core] += U dt; diffuse(dt); route; erode(dt)",
+ "array_orientation": "z.npy row 0 is the south (open) row; node spacing dx",
+ "landlab": "2.11.0",
+ "numpy": "2.5.5",
+ "python": "3.12.3",
+ "dzdt_over_U_window_yr": [
+  8100000.0,
+  8200000.0
+ ],
+ "wall_s": 3112.9739441871643,
+ "command": "run_layered.py --name layered_a --base runs/uniform_dep0 --case a --H 15 --kfac 3 --dfac 3 --schedule 6e5:25 --snap-times 375000,450000,525000,600000 --e-window 500 --checkpoint-every 400",
+ "base_run": "runs/uniform_dep0",
+ "case": "a",
+ "layer_thickness_m": 15.0,
+ "K_factor": 3.0,
+ "D_factor": 3.0,
+ "t_since_layers_yr": 450000.0,
+ "e_window_yr": 500.0,
+ "layer_rule": "L = floor((z - U t) / H); odd L is the contrast layer",
+ "schedule_tend_yr_dt_yr": [
+  [
+   600000.0,
+   25.0
+  ]
+ ]
+}

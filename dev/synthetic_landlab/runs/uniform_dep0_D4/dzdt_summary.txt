@@ -1,0 +1,3 @@
+runs/uniform_dep0_D4/dzdt_over_U.npy over core nodes: mean rate of change over t = [5075000.0, 5100000.0] yr, over U
+  mean -2.236e-04; |.|: median 9.396e-04, 90th percentile 2.264e-03, 99th 4.435e-03, max 3.136e-02; share of cells with |.| > 0.01: 0.0011; > 0.001: 0.4701
+  wall_s 10790

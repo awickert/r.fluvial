@@ -1,0 +1,48 @@
+{
+ "name": "uniform_plain",
+ "equation": "dz/dt = U - K A^m S^n + D del^2 z",
+ "U_m_per_yr": 0.0001,
+ "K": 1e-05,
+ "K_units": "m^(1-2m)/yr",
+ "D_m2_per_yr": 0.02,
+ "m": 0.525,
+ "n": 1.0,
+ "dx_m": 2.0,
+ "nrows": 601,
+ "ncols": 602,
+ "seed": 0,
+ "deposit": true,
+ "schedule_tend_yr_dt_yr_finder": [
+  [
+   4000000.0,
+   500.0,
+   "none"
+  ],
+  [
+   4050000.0,
+   100.0,
+   "lemdemo"
+  ],
+  [
+   4100000.0,
+   25.0,
+   "lemdemo"
+  ]
+ ],
+ "t_end_yr": 4100000.0,
+ "steps": 10500,
+ "diffuser_substep_yr": 30.0,
+ "init": "flat",
+ "steps_with_pits_this_process": 238,
+ "start_from": "runs/initial_601x602_seed0.npy",
+ "boundaries": "south row open at z = 0; east, north, west closed",
+ "initial_surface": "numpy RandomState(seed).rand(n_nodes) / 1000 [m]",
+ "components": "FlowAccumulator(D8, DepressionFinderAndRouter); FastscapeEroder; LinearDiffuser",
+ "loop": "z[core] += U dt; diffuse(dt); route; erode(dt)",
+ "array_orientation": "z.npy row 0 is the south (open) row; node spacing dx",
+ "landlab": "2.11.0",
+ "numpy": "2.5.5",
+ "python": "3.12.3",
+ "wall_s": 3081.320578813553,
+ "command": "run_lem.py --name uniform_plain --nrows 601 --ncols 602 --dx 2 --U 1e-4 --K 1e-5 --m 0.525 --n 1 --seed 0 --start-from runs/initial_601x602_seed0.npy --checkpoint-every 200 --D 0.02 --deposit 1 --schedule 4e6:500:none,4.05e6:100:lemdemo,4.1e6:25:lemdemo"
+}
