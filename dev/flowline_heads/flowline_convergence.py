@@ -11,6 +11,14 @@ of its points). It writes, as rasters on the DEM's grid (.npy, row 0 north):
 
   a_line   count * (SEED_SPACING * cell)^2 [m^2]: the area whose lines pass
            through the cell.
+  a_len    [m^2] (length of line inside the cell) * (SEED_SPACING * cell)^2
+           / cell. A cell crossed at an angle t from the grid axis catches
+           lines over a width cos t + sin t - STEP sin t cos t cells, so
+           a_line / cell is too large by that factor as a specific catchment
+           area (dev/synthetic_landlab/a_line_width_test.py); length of line
+           per cell area is lines per unit width whatever the direction, so
+           a_len / cell is the specific catchment area without that bias.
+           Each point of a line carries half the steps on either side of it.
   a_lost   [m^2] the same for lines that STALLED upstream: each stalled
            line's last cell, carried down the D8 path from there. A line that
            stalls (nearly all on pit-filled ground) is missing from a_line
@@ -117,6 +125,7 @@ def main(dem_path, outdir):
     seeds = ~channel[fi['NodeIndex'][si, sj]]
     si, sj = si[seeds], sj[seeds]
     count = np.zeros(nr * nc, dtype=np.int64)
+    inside = np.zeros(nr * nc)
     lost = np.zeros(nr * nc, dtype=np.int64)
     ended = {s: 0 for s in (cg.ARRIVED, cg.STALLED, cg.LEFT, cg.UNFINISHED)}
     length = []
@@ -133,6 +142,9 @@ def main(dem_path, outdir):
             jj = np.clip(np.rint((line.x - xc[0]) / dx).astype(int), 0, nc - 1)
             ii = np.clip(np.rint((yc[0] - line.y) / dx).astype(int), 0, nr - 1)
             count[np.unique(ii * nc + jj)] += 1
+            ds = np.diff(line.s)
+            inside += np.bincount(ii * nc + jj, 0.5 * (np.r_[0.0, ds] + np.r_[ds, 0.0]),
+                                  minlength=nr * nc)
             if line.status in (cg.STALLED, cg.UNFINISHED):
                 lost[ii[-1] * nc + jj[-1]] += 1
         if (b // BATCH) % 10 == 0:
@@ -162,13 +174,17 @@ def main(dem_path, outdir):
     stop = np.zeros((nr, nc), dtype=bool)
     stop[row_of, col_of] = channel
     a_line[stop] = (a_d8 - a_lost)[stop]
-    for name, arr in (('a_line', a_line), ('a_lost', a_lost), ('a_d8', a_d8),
+    a_len = (inside * cell / dx).reshape(nr, nc)
+    a_len[stop] = a_line[stop]
+    for name, arr in (('a_line', a_line), ('a_len', a_len), ('a_lost', a_lost), ('a_d8', a_d8),
                       ('filled', filled)):
         np.save(os.path.join(outdir, name + '.npy'), arr.astype('f4'))
     off = ~stop
     print('off the stop network, sum of a_line / sum of a_d8: %.3f; with a_lost: %.3f'
           % (a_line[off].sum() / a_d8[off].sum(),
              (a_line + a_lost)[off].sum() / a_d8[off].sum()))
+    print('off the stop network, sum of a_len / sum of a_d8: %.3f'
+          % (a_len[off].sum() / a_d8[off].sum()))
     print('time: %.0f s' % (time.perf_counter() - t0))
 
 
