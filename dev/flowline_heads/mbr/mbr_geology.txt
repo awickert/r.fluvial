@@ -1,0 +1,42 @@
+DEM mbr_dem_1m_clip.tif: 2458 x 1799 cells of 1 m; elevation 207.3 to 306.3 m
+field heads: 53; elevation [m] min, 10th, 25th, median, 75th, 90th, max: 252.6, 256.7, 264.7, 269.7, 278.1, 281.1, 283.5
+
+1. Elevation bands of 4 m. Hillslope cells: a_d8 < 500 m^2 (4319614 cells, 0.98 of the DEM). Columns: band [m]; hillslope cells; median gradient; share steeper than 0.5; median Laplacian [1/m]; field heads.
+204-208     3137  0.064  0.000  +0.0265   0
+208-212    14821  0.152  0.103  +0.0074   0
+212-216    75696  0.058  0.036  +0.0016   0
+216-220   121497  0.077  0.038  +0.0013   0
+220-224   140352  0.130  0.036  +0.0019   0
+224-228   192725  0.195  0.030  +0.0008   0
+228-232   218054  0.230  0.032  -0.0005   0
+232-236   214948  0.261  0.078  +0.0019   0
+236-240   200142  0.280  0.206  +0.0022   0
+240-244   184796  0.394  0.340  +0.0047   0
+244-248   174162  0.505  0.512  -0.0041   0
+248-252   188636  0.502  0.507  -0.0098   0
+252-256   215568  0.463  0.386  -0.0146   3
+256-260   283261  0.331  0.202  -0.0125   8
+260-264   319053  0.264  0.131  -0.0063   2
+264-268   297716  0.277  0.106  -0.0075  10
+268-272   307877  0.241  0.074  -0.0062   8
+272-276   275323  0.225  0.098  -0.0065   5
+276-280   267537  0.205  0.054  -0.0076   8
+280-284   241081  0.179  0.022  -0.0055   9
+284-288   174659  0.174  0.006  -0.0028   0
+288-292   105885  0.200  0.006  -0.0029   0
+292-296    52888  0.234  0.025  -0.0082   0
+296-300    31520  0.229  0.001  -0.0066   0
+300-304    13615  0.224  0.000  -0.0190   0
+304-308     4665  0.100  0.000  -0.0150   0
+
+2. Ames limestone line: 25 features, 4852 points every 5 m, 3284 inside the DEM (16420 m of line).
+   elevation along it [m] min, 10th, 25th, median, 75th, 90th, max: 264.6, 270.9, 273.6, 277.1, 280.6, 282.9, 287.1
+   gradient at its points, median: 0.231; share steeper than 0.5: 0.118
+   median elevation by northing quarter (low to high): 275.0, 274.8, 277.8, 279.5
+   median elevation by easting quarter (low to high): 281.8, 279.3, 275.0, 272.6
+
+3. Elevation minus that of the nearest point of the Ames line [m]: min, 10th, 25th, median, 75th, 90th, max; interquartile range; share within 0 to +20 m; median distance to that point [m]. Comparison cells: 20 per head, a_d8 within a factor 1.1 of the cell at the head coordinate, >= 50 m from the edge, seed 0.
+   field heads (53)         -23.2, -18.2, -10.8, -5.4, -1.5, 0.9, 6.5; IQR 9.3; 0.17; 26
+   comparison cells (1060)  -60.0, -52.6, -39.4, -18.2, -4.8, 4.3, 20.3; IQR 34.6; 0.17; 85
+   field heads above the line: 9 of 53; comparison cells: 0.17
+   standard deviation of head elevation: 8.9 m; of head elevation minus Ames elevation: 7.2 m
