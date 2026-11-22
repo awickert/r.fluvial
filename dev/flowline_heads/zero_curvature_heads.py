@@ -33,7 +33,7 @@ Figure OUT/map.png: for each SIGMA in FIG_SIGMAS, the hillshade of the DEM
 around the field heads (PAD beyond them), the zero-curvature line, the
 turnarounds and the field heads.
 
-Choices (Claude's, none fitted): FIG_SIGMAS, PAD, SIGMAS (Andy's 1 to 32 m, and 0), DS,
+Choices (Claude's, none fitted): FIG_SIGMAS, PAD, SIGMAS (Andy's 1 to 128 m, and 0), DS,
 W_OVER_SIGMA (from the synthetic sweep, where turnarounds first appeared at
 chords of about 4 SIGMA), W_MIN, TURN_MIN, EPS; BUFFER and RADII are
 geonet_compare's.
@@ -58,13 +58,13 @@ import head_profiles as hp  # noqa: E402
 from geonet_compare import BUFFER, RADII, _dist_to_polygon  # noqa: E402
 
 gdal.UseExceptions()
-SIGMAS = (0.0, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0)   # m
+SIGMAS = (0.0, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 48.0, 64.0, 96.0, 128.0)   # m
 DS = 0.5              # m
 W_OVER_SIGMA = 4.0
 W_MIN = 4.0           # m
 TURN_MIN = 90.0       # degrees
 EPS = 0.5             # m
-FIG_SIGMAS = (4.0, 8.0, 16.0, 32.0)
+FIG_SIGMAS = (4.0, 8.0, 16.0, 32.0, 48.0, 64.0, 96.0, 128.0)
 PAD = 120.0           # m
 
 
@@ -155,7 +155,7 @@ def main(dem_path, heads_path, rasters, out):
           'the concave side >= %g degrees.' % (W_OVER_SIGMA, W_MIN, TURN_MIN))
 
     shade = LightSource(315, 45).hillshade(z, vert_exag=2, dx=dx, dy=dx)
-    fig, axs = plt.subplots(2, 2, figsize=(16, 16))
+    fig, axs = plt.subplots(2, 4, figsize=(30, 17))
     panels = dict(zip(FIG_SIGMAS, axs.ravel()))
     for sigma in SIGMAS:
         zs = gaussian_filter(z, sigma / dx, mode='nearest') if sigma > 0 else z
