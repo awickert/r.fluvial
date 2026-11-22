@@ -30,7 +30,9 @@ cross-over cell a (A/A_0)^m >= l_c; a table every EVERY m along the path.
 All cells go to OUT.csv; the figure to OUT.png. A second figure, OUT_parts.png, is
 each chi against elevation over its own part ALONE, with one least-squares
 line: the channel chi from the head to the lower end (after Perron and
-Royden, 2013), and the hillslope chi_h from the crest to the head.
+Royden, 2013), and the hillslope chi_h from the crest to the head. A third,
+OUT_residual.png, is elevation minus the one line z ~ chi_D fitted over the
+whole path, against distance and against chi_D.
 
     python3 dev/flowline_heads/chi_three_integrals.py RASTERS DEM HEADS LC OUT
 """
@@ -211,7 +213,36 @@ def main(rasters, dem_path, heads_path, lc, out, snap=hp.SNAP_DISTS[0], ks_known
                  % (site, k, hs.A_0, hs.M_OVER_N, lc), fontsize=10)
     fig.tight_layout()
     fig.savefig(out + '_parts.png', dpi=150)
-    print('\nAll cells: %s.csv; figures: %s.png, %s_parts.png' % (out, out, out))
+    # what the one line z ~ chi_D over the whole path leaves
+    q = np.polyfit(chi_D, z_n[p], 1)
+    res = z_n[p] - np.polyval(q, chi_D)
+    print('Residual of the one line z ~ chi_D over the whole path (slope %.4g%s; elevation '
+          'minus the line) [m]: min %+.2f at %.0f m upstream of the lower end, max %+.2f at '
+          '%.0f m; RMS %.2f; crest to head: mean %+.2f, RMS %.2f; head to lower end: mean '
+          '%+.2f, RMS %.2f.'
+          % (q[0], '' if ks_known is None else ', known k_s %.4g' % ks_known, res.min(),
+             s[res.argmin()], res.max(), s[res.argmax()], np.sqrt((res**2).mean()),
+             res[:k0 + 1].mean(), np.sqrt((res[:k0 + 1]**2).mean()),
+             res[k0:].mean(), np.sqrt((res[k0:]**2).mean())))
+    fig, ax = plt.subplots(1, 2, figsize=(10.4, 4.2), sharey=True)
+    for axis, xs, xl in ((ax[0], s, 'Distance upstream of the lower end [m]'),
+                         (ax[1], chi_D, lab['chi_D'] + ' [m]')):
+        axis.axhline(0, color='0.6', lw=0.8)
+        axis.plot(xs[k0:], res[k0:], color=col['chi'], lw=2, label='head to lower end')
+        axis.plot(xs[:k0 + 1], res[:k0 + 1], color=col['chi_h'], lw=2, label='crest to head')
+        axis.plot(xs[[k0, cross]], res[[k0, cross]], 'o', mfc='w', mec='k', ms=6)
+        axis.annotate('head', (xs[k0], res[k0]), fontsize=8, xytext=(4, -12),
+                      textcoords='offset points')
+        axis.annotate('cross-over', (xs[cross], res[cross]), fontsize=8, xytext=(4, 6),
+                      textcoords='offset points')
+        axis.set(xlabel=xl)
+    ax[0].set(ylabel=r'Elevation minus the one line in $\chi_D$ [m]')
+    ax[0].legend(fontsize=8)
+    fig.suptitle('%s: head %d; residual of one line $z$ ~ $\\chi_D$ over the whole path '
+                 '(slope %.4g, $l_c$ = %g m)' % (site, k, q[0], lc), fontsize=10)
+    fig.tight_layout()
+    fig.savefig(out + '_residual.png', dpi=150)
+    print('\nAll cells: %s.csv; figures: %s.png, %s_parts.png, %s_residual.png' % (out, out, out, out))
 
 
 if __name__ == '__main__':

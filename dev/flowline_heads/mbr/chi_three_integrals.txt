@@ -30,7 +30,9 @@ cross-over cell a (A/A_0)^m >= l_c; a table every EVERY m along the path.
 All cells go to OUT.csv; the figure to OUT.png. A second figure, OUT_parts.png, is
 each chi against elevation over its own part ALONE, with one least-squares
 line: the channel chi from the head to the lower end (after Perron and
-Royden, 2013), and the hillslope chi_h from the crest to the head.
+Royden, 2013), and the hillslope chi_h from the crest to the head. A third,
+OUT_residual.png, is elevation minus the one line z ~ chi_D fitted over the
+whole path, against distance and against chi_D.
 
     python3 dev/flowline_heads/chi_three_integrals.py RASTERS DEM HEADS LC OUT
 
@@ -75,5 +77,6 @@ Every 10 m (x upstream of the lower end [m]; z [m]; A [m^2]; a [m]; the three in
 
 The channel alone, head to lower end (101 cells, 124 m along the path, A 1579 to 135084 m^2): one line z ~ chi, chi measured from the lower cell of the part: slope 0.5311, intercept 230.42 m (that cell 230.97 m), RMS misfit 0.23 m, R^2 0.9990.
 The hillslope alone, crest to head (63 cells, 67 m along the path, A 1 to 1579 m^2): one line z ~ chi_h, chi_h measured from the lower cell of the part: slope 0.2392, intercept 247.04 m (that cell 255.83 m), RMS misfit 3.77 m, R^2 0.6258.
+Residual of the one line z ~ chi_D over the whole path (slope 0.5732; elevation minus the line) [m]: min -2.28 at 136 m upstream of the lower end, max +5.50 at 191 m; RMS 1.55; crest to head: mean -0.07, RMS 2.42; head to lower end: mean +0.03, RMS 0.49.
 
-All cells: dev/flowline_heads/mbr/chi_three_integrals.csv; figures: dev/flowline_heads/mbr/chi_three_integrals.png, dev/flowline_heads/mbr/chi_three_integrals_parts.png
+All cells: dev/flowline_heads/mbr/chi_three_integrals.csv; figures: dev/flowline_heads/mbr/chi_three_integrals.png, dev/flowline_heads/mbr/chi_three_integrals_parts.png, dev/flowline_heads/mbr/chi_three_integrals_residual.png
