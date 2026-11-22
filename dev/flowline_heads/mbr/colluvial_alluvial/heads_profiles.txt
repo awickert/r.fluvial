@@ -1,0 +1,143 @@
+Every head of the 50/50 line of chi with diffusion, and the long profile
+through each. (Andy, 22 November 2026: "Find all channel heads from the 2-m
+smoothing. Trace long profiles up all of these.")
+
+Inputs (none is written to):
+  RASTERS  directory with rasters.npz of flowline_convergence.py on the DEM:
+           `filled` (pit-filled DEM, row 0 north) and `a_line` (area whose
+           traced lines of steepest descent pass through the cell, m^2).
+  DEM      the DEM that RASTERS was made from (georeference, and its
+           elevations before pit filling).
+  RAW      a second DEM on the same grid whose elevations are sampled along
+           each profile (for Mid Bailey Run: the 1 m lidar DEM before any
+           smoothing). Give DEM again where there is none.
+  LC       l_c [m], the one cross-over length for the landscape that
+           chi_diffusion.py fitted (a from the traced lines).
+  OUT      output directory.
+
+Definitions, with a = max(a_line, one cell) / dx [m], A the D8 drainage area
+from rivernetworkx.dreich.build_flowinfo + contributing_area on `filled`
+[m^2], A_0 and m those of hillslope_channel_split.py:
+  v = a (A / A_0)^m,   F = v / (v + LC),   "fluvial": F >= 1/2.
+  HEAD (the rule used throughout): a fluvial cell with a D8 receiver other
+      than itself that NONE of its D8 donors (all of them, not only the
+      largest) is fluvial, and that is at least EDGE from every side of
+      the DEM. The count under the rule of
+      dev/synthetic_landlab/chi_diffusion_map.py (the donor of LARGEST D8
+      area is not fluvial) is printed beside it for comparison only.
+  PROFILE of a head: up the donor of largest D8 area (ties: the donor of
+      largest node index) from the head until a cell without donors (the
+      crest); down the D8 receivers from the head to the first cell with
+      A >= A_STOP, which is kept, or to a cell that is its own receiver (the
+      DEM's edge).
+Nothing is filtered: every head gets a profile and a row of attributes.
+
+Two attributes exist because the D8 path and the thread of traced lines are
+not the same cells (a D8 path often runs one cell beside the thread, and a
+thread's side cells have small D8 areas and no fluvial donor):
+  tip8    1 if none of the head's 8 neighbors is both fluvial and higher on
+          `filled`: the head is an upper end of the 50/50 line as drawn, not
+          a cell on the side of it.
+  F3      F with a_line replaced by the largest a_line among the cell and its
+          8 neighbors (head_profiles.py's R3: "a thread of lines one cell
+          beside the D8 path is the same thread"). stays3, L_fluv3 and
+          n_gap3 are stays, L_fluv and n_gap with F3 in place of F.
+
+Choices, none of them a result: EDGE and A_STOP (head_profiles.py's, as the
+task set them); SLOPE_WINDOW (the reach over which the windowed slope is
+taken; ca_transition.py reruns its tables with it halved and doubled, which
+is why three are stored).
+
+Written to OUT:
+  heads.csv      one row per head; columns are defined in its header line and
+                 printed below.
+  profiles.npz   every profile's cells end to end, crest first. `start[i]` to
+                 `start[i+1]` are the cells of profile i; `k_head[i]` is the
+                 index of the head within its profile. Per-cell arrays:
+      node       node index of rivernetworkx.dreich (row-major over the DEM)
+      x, y       cell center [m]
+      dist       distance along the path from the head [m], + downstream
+      z          elevation on `filled` [m]
+      z_dem      elevation on DEM (before pit filling) [m]
+      z_raw      elevation on RAW [m]
+      area       D8 drainage area A [m^2]
+      a_line     area from the traced lines [m^2] (not floored)
+      slope      drop to the D8 receiver over the step, on `filled` [-]
+      slope_w<W> drop on `filled` from the cell to the cell W / dx steps
+                 down its D8 path, over the path length between them [-],
+                 for W = SLOPE_WINDOW / 2, SLOPE_WINDOW, 2 SLOPE_WINDOW
+                 (nan where the path ends sooner)
+      chi        sum of step (A_0 / A)^m upstream from the profile's last
+                 cell [m]: ordinary chi
+      chi_D      sum of step / ((A / A_0)^m + LC / a) upstream from the
+                 profile's last cell [m]: chi with diffusion
+      F          the stream-power share
+      F3         the same with the 3 x 3 largest a_line (above)
+
+    python3 dev/flowline_heads/ca_heads_profiles.py RASTERS DEM RAW LC OUT
+
+INPUTS
+  RASTERS dev/flowline_heads/mbr/zero_curvature/sigma2m/rasters.npz: filled (D8 routing, elevations), a_line (a)
+  DEM     dev/flowline_heads/mbr/zero_curvature/dem_sigma2m.tif: georeference; z_dem. 2458 x 1799 cells of 1 m
+  RAW     /tmp/claude-1000/-home-awickert-dataanalysis-r-fluvial/46e3c6bf-73e4-406b-bffa-96204fdc9d5e/scratchpad/mbr/mbr_dem_1m_clip.tif: z_raw
+PARAMETERS
+  LC = 100 m (command line; the landscape l_c of chi_diffusion.py, a from lines)
+  A_0 = 1000 m^2, m = 0.525 (hillslope_channel_split.A_0, M_OVER_N)
+  EDGE = 50 m, A_STOP = 50000 m^2 (head_profiles.py; set by the task)
+  SLOPE_WINDOW = 10 m (this script; a proposal; stored at half and double too)
+
+MASKS (cells of 4421942)
+  fluvial, F >= 1/2: 118771 (0.0269 of the DEM)
+  fluvial with no fluvial D8 donor: 20336
+    of these, their own receiver (edge or pit): 5
+    of these, with a receiver and >= 50 m inside the DEM = HEADS: 18615
+  for comparison only, the largest-donor rule (fluvial; donor of largest area not fluvial or absent; with a receiver; inside): 19761
+
+PROFILES: 18615; cells in all 2620277 (unique cells 840762). Length in cells: min 2, median 132, max 426
+  slope_w5: drop over 5 steps down the D8 path
+  slope_w10: drop over 10 steps down the D8 path
+  slope_w20: drop over 20 steps down the D8 path
+
+COLUMNS of heads.csv
+  head     index of the head and of its profile in profiles.npz
+  x        easting of the cell center [m]
+  y        northing of the cell center [m]
+  z        elevation of the head on `filled` [m]
+  A_d8     D8 drainage area at the head [m^2]
+  a_line   area from the traced lines at the head [m^2]
+  F        stream-power share at the head
+  L_crest  path length from the crest to the head [m]
+  L_down   path length from the head to the profile's last cell [m]
+  A_end    D8 area at the profile's last cell [m^2]
+  reaches  1 if the last cell has A >= A_STOP (0: the path left the DEM first)
+  L_fluv   path length from the head to the first cell below it with F < 1/2 [m]; L_down if there is none
+  stays    1 if every cell from the head to the last cell has F >= 1/2 and reaches = 1
+  n_gap    cells below the head with F < 1/2
+  L_gap    summed D8 steps out of those cells [m]
+  tip8     1 if no 8-neighbor of the head is fluvial and higher on `filled`
+  n_nb     fluvial cells among the head's 8 neighbors
+  L_fluv3  L_fluv with F3 (3 x 3 largest a_line) in place of F
+  stays3   stays with F3 in place of F
+  n_gap3   n_gap with F3 in place of F
+
+HEADS: 18615. Percentiles over heads: 10th, 25th, median, 75th, 90th.
+  A_d8           10.0       29.0       75.0      212.0      527.0
+  a_line        176.0      330.0      784.0     2640.0     7592.0
+  F               0.5        0.5        0.6        0.8        0.9
+  z             220.5      227.9      243.6      261.1      271.7
+  L_crest         8.8       22.4       55.7       85.6      112.2
+  L_down         14.5       41.9       95.8      160.6      220.8
+  L_fluv          2.8        7.1       25.6       87.6      151.7
+  n_gap           0.0        0.0        2.0       10.0       23.0
+  reaches A_STOP: 17680; leaves the DEM first: 935
+  stays = 1 (fluvial all the way to A_STOP): 7838; stays = 0: 10777
+  the head is the only fluvial cell of its run (the receiver has F < 1/2): 953
+  L_fluv [m] at least 5, 10, 20, 50, 100: 15305 12597 10155 6958 3995
+  reaches and L_gap [m] at most 0, 2, 5, 10, 20: 7838 9263 11006 13003 15259
+  tip8 = 1: 3805 (of which with no fluvial neighbor at all: 471); tip8 = 0: 14810
+  stays3 = 1: 14061
+  cross-table, heads: tip8 & stays 1009; tip8 & stays3 2488; tip8 & reaches 3560; tip8 & stays3 & L_down >= 50 m: 1558
+  tip8 & stays3 (2488): A_d8 [m^2] 46.4 153 358 637 1.04e+03; a_line / A_d8 0.109 0.239 0.609 2.28 17.4; L_down [m] 7.78 25.3 83.5 163 220
+  tip8 = 0 (14810): A_d8 [m^2] 9 23 61 125 284; a_line / A_d8 1.18 5.24 24.3 127 532; L_down [m] 15.1 42.4 94.1 155 214
+  profile cells raised by pit filling by more than 1 mm: 0.0301 of all profile cells; 0.0456 of those below a head
+wrote dev/flowline_heads/mbr/colluvial_alluvial/heads.csv and profiles.npz

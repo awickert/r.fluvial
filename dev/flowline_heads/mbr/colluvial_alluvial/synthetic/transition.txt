@@ -1,0 +1,590 @@
+Is there a colluvial-to-alluvial transition on the long profiles, downstream
+of the 50/50 heads? (Andy, 22 November 2026.) Exploratory: every method below
+returns a number on every profile, so a number alone is not a transition; the
+same script is run on a synthetic landscape of stream power and diffusion
+only (no colluvial process) and the two outputs are read side by side.
+
+Inputs (none is written to): OUT, the output directory of
+ca_heads_profiles.py (heads.csv, profiles.npz); FIELD (optional), the
+field-mapped channel heads (easting,northing; one header line).
+
+SETS of heads, each run through everything:
+  all       every head of heads.csv.
+  proposed  tip8 = 1 and stays3 = 1 (heads.csv: an upper end of the 50/50
+            line as drawn, whose D8 path stays on the fluvial side, by the
+            3 x 3 largest a_line, down to A_STOP). A PROPOSAL, not a filter
+            applied silently.
+The REACH of a profile is its cells from the head (included) down to its
+last cell. Elevation is `z` (the pit-filled DEM the heads were found on).
+
+(a) Slope against drainage area.
+    STACK: the reach cells of a set, each cell once however many profiles
+    pass through it; slope is slope_w<W> (the drop over W m down the D8
+    path). In bins of log10 A, BINS per decade: cells, the median and
+    quartiles of slope, and theta = -d log10(median slope) / d log10(A)
+    between the bin and the next. A straight power law has one theta. Also
+    the median of k_sn = slope (A / A_0)^m, the local dz/dchi: constant
+    where z is straight against ordinary chi.
+    STACK BREAK: over the stack's cells with A from A_LO to A_STOP = 5e4 m^2
+    (beyond it the stack holds only the profiles' last cells), log10 slope
+    against log10 A is fitted by least squares with one line and with two
+    lines joined at a break A*; A* is searched on a grid of BREAK_STEP in
+    log10 A, no nearer than BREAK_MARGIN (in log10 A) to either end.
+    Printed: A*, theta on each side, and the RMS misfit in log10 slope of
+    one line and of two. As with (b), two lines always fit at least as well:
+    the control says what a landscape without a colluvial reach returns.
+    (A first version took A_LO from the data, as the bin of largest median
+    slope; the Mid Bailey Run stack has two humps, one of them the side
+    cells of threads at A < 100 m^2, and the rule picked that one. Dropped.)
+    WHERE A* IS: per profile, the first reach cell with A >= A* (A* of the
+    set's default stack break): its distance below the head, and A there
+    over A at the cell above it (a large ratio: A* is passed at a
+    confluence). With FIELD, the same distance measured from the field head
+    on the LONGEST profile of (d).
+    PER PROFILE: log10 slope_w against log10 A over the reach, one line, and
+    two lines that are not made to join (split with at least MIN_SEG of path
+    in cells either side, least total squared misfit): theta above and below
+    the split. Drainage area steps at confluences, so few profiles have many
+    distinct areas; this is weak and is given for completeness.
+(b) Elevation against chi over the reach, with ordinary chi and with chi_D
+    (chi with diffusion: in a landscape of stream power and diffusion alone,
+    z against chi_D is one line through the head, so a bend in chi_D is
+    something those two do not explain).
+    TWO LINES: as in (a), not made to join; the split is the candidate
+    transition. Printed: where it is (path distance below the head, D8 area),
+    RATIO = slope of the upper line / slope of the lower (> 1: the upper
+    reach is steeper than the lower one's law), and GAIN = 1 - SSE(two lines)
+    / SSE(one line). Two lines always fit at least as well as one, so GAIN
+    > 0 and a split exist on every profile, transition or none.
+    EXCESS: one line fitted to the lowest LOW_FRAC of the reach's cells and
+    extended up to the head; excess = (z at the head) - (the line there),
+    over the reach's drop. > 0: the head stands above the lower reach's law.
+    ARCH: the residuals of ONE line over the reach, over the reach's drop,
+    against the position in chi (0 at the last cell, 1 at the head), in 10
+    bins: the median over profiles of each profile's mean residual in the
+    bin. A straight profile gives zeros; a steeper upper reach gives negative
+    values in the middle and positive ones at both ends.
+(c) A descriptor only: the reach cell below which slope_w<W> stays under S_C
+    all the way down ("last crossing"), for S_C in S_CS; its distance below
+    the head and its D8 area. S_CS are round gradients bracketing where
+    debris flows are said to stop running and to deposit (about 0.03-0.10;
+    Stock and Dietrich, 2003, FROM MEMORY, UNVERIFIED), not measurements
+    from this site.
+(d) The field heads (if FIELD is given). A field head is put on the set's
+    profiles only if a reach cell of the set lies within SNAP of it: the
+    nearest such cell. Failing that, if a cell above a head (crest to head)
+    lies within SNAP, the nearest of those (the field head is then above the
+    50/50 head). Otherwise it is not used. For every profile through the
+    snapped cell: the field head's distance below the 50/50 head, and the
+    two-line chi_D split's distance below the field head. Per field head the
+    profile used is LONGEST (the profile on which the field head is farthest
+    below the 50/50 head: the main stem by length) and, separately,
+    SHORTEST. Beside the share of splits within 10, 20, 30 m of the field
+    head is the same share for a split placed at random among the cells the
+    method could have chosen (uniformly; computed exactly), the comparison
+    that says whether the split knows where the field head is.
+
+Choices, each a PROPOSAL; the tables are repeated with each halved and
+doubled, the others held:
+  MIN_SEG  = 20 m   least path either side of a split (in cells: MIN_SEG / dx)
+  W        = 10 m   the slope window (stored by ca_heads_profiles.py)
+  BINS     = 4      bins per decade of drainage area in the stack
+  LOW_FRAC = 0.5    the "lowest part" of the reach for EXCESS (0.25, 0.5, 1)
+  SNAP     = 10 m   (the task's)
+  A_LO     = 1000 m^2  the stack break's smallest area (= A_0; it has to
+             lie past the roll-over of the stack)
+  BREAK_STEP = 0.05, BREAK_MARGIN = 0.25 (log10 A; the stack break's grid;
+             not varied)
+A profile enters a two-line fit only if its reach has at least 2 MIN_SEG / dx
+cells (and, for log slope, that many cells with a finite positive slope_w);
+how many do is printed every time.
+
+Written to OUT: transition.csv (per head, at the default choices; columns
+defined in the output) and, with FIELD, field_heads.csv.
+
+    python3 dev/flowline_heads/ca_transition.py OUT [FIELD]
+
+INPUTS
+  dev/flowline_heads/mbr/colluvial_alluvial/synthetic/profiles.npz: the profiles (arrays as ca_heads_profiles.py defines them); l_c = 50.1187 m, cells of 2 m
+  dev/flowline_heads/mbr/colluvial_alluvial/synthetic/heads.csv: tip8, stays3 (the sets)
+  FIELD None: the field heads, used in (d) only
+PARAMETERS (all this script's proposals, but SNAP, the task's)
+  MIN_SEG = 20 m (10 cells); W = 10 m; BINS = 4 per decade; LOW_FRAC = 0.5; SNAP = 10 m; S_CS = (0.2, 0.1, 0.05, 0.03)
+SETS
+  all      2385 heads
+  proposed 835 heads
+COLUMNS of transition.csv (chi_ and chiD_ prefixes: with ordinary chi, with chi_D)
+  head, proposed: index in heads.csv; 1 if in the proposed set
+  n_reach    cells of the reach (head to last cell)
+  L_reach    path length of the reach [m]
+  drop       z at the head minus z at the last cell [m]
+  split_d    two-line split: path distance below the head of the first cell of the lower line [m]
+  split_A    D8 area at that cell [m^2]
+  ratio      slope of the upper line / slope of the lower line (dz/dchi)
+  gain       1 - SSE(two lines) / SSE(one line)
+  rms1       RMS misfit of one line over the reach [m]
+  rms2       RMS misfit of the two lines [m]
+  k_one      slope dz/dchi of the one line
+  excess     (z at the head - the lower line extended to the head) / drop; the lower line is fitted to the lowest LOW_FRAC of the reach cells
+  k_low      slope dz/dchi of that lower line
+  theta_one  minus the slope of log10 slope_w on log10 A over the reach, one line
+  theta_up   the same above the two-line split in log slope-log area
+  theta_dn   the same below it
+  sa_split_d that split: path distance below the head [m]
+  sa_split_A D8 area there [m^2]
+  cross_d    last crossing: path distance below the head of the first reach cell from which slope_w stays below S_C to the end [m] (0: already below at the head; nan: never below, or no slope_w at the head)
+  cross_A    D8 area there [m^2]
+
+=== DEFAULT CHOICES ===
+
+--- set all (2385 profiles) ---
+  reach length [m]: 8.8 35.7 89.3 154 211; reach drop [m]: 1.12 2.67 6.03 10 13.9
+ (a) stacked slope against area
+  all: reach cells, each once: 7843; with a slope_w10 (the path goes on 10 m): 7838; of those with slope <= 0: 0
+    columns: bin of D8 area [m^2]; cells; median area [m^2]; slope 25th, median, 75th; theta to the next bin; median k_sn
+           3-6            107         4  0.0556 0.0655 0.0890   -0.10  0.0036
+           6-10            55         8  0.0505 0.0700 0.0927   -0.30  0.0055
+          10-18            92        12  0.0584 0.0790 0.0984   -0.16  0.0084
+          18-32           124        24  0.0591 0.0882 0.1002    0.07  0.0123
+          32-56           233        40  0.0650 0.0849 0.1111   -0.25  0.0167
+          56-100          407        80  0.0804 0.1009 0.1289   -0.40  0.0256
+         100-178          902       148  0.0940 0.1289 0.2095   -1.09  0.0460
+         178-316         1807       224  0.1266 0.2022 0.2645    0.15  0.0927
+         316-562          312       400  0.1261 0.1855 0.2806   -0.48  0.1149
+         562-1000         284       766  0.2283 0.2541 0.2752    0.49  0.2264
+        1000-1778         255      1332  0.1806 0.1938 0.2100    0.40  0.2354
+        1778-3162         322      2488  0.1408 0.1510 0.1622    0.49  0.2451
+        3162-5623         428      4378  0.1077 0.1145 0.1229    0.49  0.2522
+        5623-10000        604      7628  0.0816 0.0873 0.0950    0.49  0.2578
+       10000-17783        723     13624  0.0614 0.0656 0.0706    0.51  0.2613
+       17783-31623        524     23310  0.0456 0.0498 0.0540    0.51  0.2632
+       31623-56234        445     40204  0.0357 0.0377 0.0400    0.51  0.2642
+       56234-100000        59     77948  0.0244 0.0269 0.0282    0.55  0.2647
+      100000-177828        38    108444  0.0210 0.0224 0.0231    0.51  0.2650
+      177828-316228        70    246510  0.0140 0.0148 0.0163    0.53  0.2657
+      316228-562341        42    413988  0.0102 0.0112 0.0122    0.52  0.2659
+      562341-1000000        5    788120  0.0080 0.0080 0.0080     nan  0.2660
+    STACK BREAK: A_LO = 1000 m^2; cells from there to A_STOP: 3296; one line: theta 0.48, RMS 0.063 (log10 slope); two joined lines: A* = 1778 m^2, theta 0.14 for A < A*, 0.49 for A > A*, RMS 0.061
+    STACK BREAK: A_LO = 500 m^2; cells from there to A_STOP: 3631; one line: theta 0.46, RMS 0.075 (log10 slope); two joined lines: A* = 2233 m^2, theta 0.34 for A < A*, 0.49 for A > A*, RMS 0.074
+    STACK BREAK: A_LO = 2000 m^2; cells from there to A_STOP: 2991; one line: theta 0.49, RMS 0.055 (log10 slope); two joined lines: A* = 5024 m^2, theta 0.45 for A < A*, 0.50 for A > A*, RMS 0.055
+ (a) per profile, (b), (c)
+  all, z against chi: 1702 of 2385 profiles have a reach long enough for two lines
+    split below the head [m] (10th 25th median 75th 90th): 20.8 21.7 22.5 25 26.6; as a share of the reach: 0.0959 0.13 0.195 0.294 0.417
+    D8 area at the split [m^2]: 4.58e+03 7.23e+03 1.32e+04 2.35e+04 3.73e+04
+    RATIO upper / lower slope: 0.271 0.452 0.597 0.731 0.864; share of profiles with RATIO > 1: 0.01; > 1.5: 0.00; > 2: 0.00; < 1/1.5: 0.63; < 1/2: 0.33
+    GAIN: 0.526 0.66 0.773 0.875 0.966
+    RMS misfit [m], one line: 0.0671 0.114 0.175 0.282 0.501; two lines: 0.0275 0.0524 0.0791 0.107 0.142; one line over the drop: 0.00585 0.0115 0.0246 0.0488 0.0907
+    EXCESS at the head over the drop (1702 profiles): -0.81 -0.391 -0.191 -0.106 -0.0548; share > 0: 0.01; > 0.1: 0.00; < -0.1: 0.76
+  all, z against chi_D: 1702 of 2385 profiles have a reach long enough for two lines
+    split below the head [m] (10th 25th median 75th 90th): 20.8 21.7 22.5 25 26.6; as a share of the reach: 0.0964 0.13 0.193 0.291 0.409
+    D8 area at the split [m^2]: 4.19e+03 6.9e+03 1.28e+04 2.3e+04 3.72e+04
+    RATIO upper / lower slope: 0.32 0.527 0.71 0.908 1.08; share of profiles with RATIO > 1: 0.17; > 1.5: 0.00; > 2: 0.00; < 1/1.5: 0.43; < 1/2: 0.22
+    GAIN: 0.446 0.602 0.727 0.831 0.914
+    RMS misfit [m], one line: 0.0361 0.0759 0.127 0.207 0.356; two lines: 0.0217 0.0423 0.0665 0.0949 0.124; one line over the drop: 0.0031 0.00712 0.0153 0.0365 0.0737
+    EXCESS at the head over the drop (1702 profiles): -0.55 -0.26 -0.118 -0.0372 0.0309; share > 0: 0.17; > 0.1: 0.01; < -0.1: 0.55
+  all, log slope_w against log A per profile: 1702 of 2385 profiles (reach long enough, and at least 4 distinct areas)
+    theta, one line: 0.109 0.175 0.268 0.36 0.431; above the split: 0.0532 0.0724 0.099 0.162 0.312; below: 0.434 0.442 0.495 0.546 0.568; split below the head [m]: 21.7 22.5 26.6 50 77.5; D8 area there [m^2]: 5.52e+03 8.55e+03 1.56e+04 2.42e+04 3.86e+04
+  all, slope_w stays below 0.20: 2384 of 2385 profiles have such a cell; at the head already: 1938; distance below the head [m]: 0 0 0 0 5.9; D8 area there [m^2]: 20 60 128 212 395
+  all, slope_w stays below 0.10: 2384 of 2385 profiles have such a cell; at the head already: 1026; distance below the head [m]: 0 0 2 12 32; D8 area there [m^2]: 24 96 368 6.25e+03 9.41e+03
+  all, slope_w stays below 0.05: 2384 of 2385 profiles have such a cell; at the head already: 79; distance below the head [m]: 2 4.83 39.5 84.8 121; D8 area there [m^2]: 7.5e+03 1.55e+04 2.34e+04 2.93e+04 4.79e+04
+  all, slope_w stays below 0.03: 2004 of 2385 profiles have such a cell; at the head already: 16; distance below the head [m]: 6.83 30.4 83.1 144 206; D8 area there [m^2]: 1.36e+04 1.98e+04 4.02e+04 6.42e+04 1.09e+05
+  all, ARCH in chi (1702 profiles), bins from the last cell (left) to the head (right): -0.010 -0.004 -0.000 +0.003 +0.007 +0.010 +0.010 +0.008 +0.005 -0.140
+  all, ARCH in chi_D (1702 profiles), bins from the last cell (left) to the head (right): -0.005 -0.003 -0.000 +0.001 +0.003 +0.005 +0.006 +0.006 +0.005 -0.101
+  all, WHERE A* = 1778 m^2 IS: profiles whose reach has a cell with A >= A*: 2384 of 2385; whose head already has: 0; distance below the head [m]: 2 2 2 2.83 11.7; A there over A one cell above: 14 50.5 132 403 1.3e+03; share of those ratios above 2: 0.95
+
+--- set proposed (835 profiles) ---
+  reach length [m]: 6.8 26 88.8 158 217; reach drop [m]: 1.15 2.65 6.11 10.3 14.9
+ (a) stacked slope against area
+  proposed: reach cells, each once: 5328; with a slope_w10 (the path goes on 10 m): 5328; of those with slope <= 0: 0
+    columns: bin of D8 area [m^2]; cells; median area [m^2]; slope 25th, median, 75th; theta to the next bin; median k_sn
+           3-6             13         4  0.0585 0.0754 0.0995   -0.17  0.0042
+           6-10             5         8  0.0778 0.0847 0.0956    0.99  0.0067
+          10-18             8        12  0.0461 0.0567 0.0703   -0.35  0.0056
+          18-32            17        24  0.0575 0.0722 0.0859   -0.27  0.0102
+          32-56            66        48  0.0752 0.0870 0.1029   -0.34  0.0177
+          56-100          151        72  0.0854 0.0996 0.1168   -0.34  0.0252
+         100-178          276       156  0.0879 0.1299 0.2484   -1.08  0.0466
+         178-316          909       228  0.1286 0.1958 0.2648   -0.14  0.0901
+         316-562          241       416  0.1294 0.2130 0.2958   -0.29  0.1300
+         562-1000         280       768  0.2288 0.2543 0.2752    0.49  0.2265
+        1000-1778         244      1330  0.1807 0.1940 0.2101    0.40  0.2346
+        1778-3162         291      2484  0.1407 0.1511 0.1625    0.49  0.2449
+        3162-5623         384      4386  0.1073 0.1142 0.1228    0.48  0.2521
+        5623-10000        581      7688  0.0815 0.0872 0.0949    0.50  0.2578
+       10000-17783        723     13624  0.0614 0.0656 0.0706    0.51  0.2613
+       17783-31623        524     23310  0.0456 0.0498 0.0540    0.51  0.2632
+       31623-56234        444     40202  0.0357 0.0377 0.0400    0.51  0.2642
+       56234-100000        47     78652  0.0243 0.0268 0.0283    0.57  0.2648
+      100000-177828        29    108880  0.0209 0.0222 0.0231    0.50  0.2652
+      177828-316228        58    238588  0.0140 0.0150 0.0162    0.53  0.2657
+      316228-562341        34    412156  0.0108 0.0112 0.0124    0.52  0.2659
+      562341-1000000        3    787976  0.0080 0.0080 0.0081     nan  0.2660
+    STACK BREAK: A_LO = 1000 m^2; cells from there to A_STOP: 3187; one line: theta 0.48, RMS 0.060 (log10 slope); two joined lines: A* = 1778 m^2, theta 0.19 for A < A*, 0.49 for A > A*, RMS 0.060
+    STACK BREAK: A_LO = 500 m^2; cells from there to A_STOP: 3517; one line: theta 0.46, RMS 0.074 (log10 slope); two joined lines: A* = 1991 m^2, theta 0.32 for A < A*, 0.49 for A > A*, RMS 0.072
+    STACK BREAK: A_LO = 2000 m^2; cells from there to A_STOP: 2896; one line: theta 0.49, RMS 0.054 (log10 slope); two joined lines: A* = 5024 m^2, theta 0.45 for A < A*, 0.50 for A > A*, RMS 0.054
+ (a) per profile, (b), (c)
+  proposed, z against chi: 568 of 835 profiles have a reach long enough for two lines
+    split below the head [m] (10th 25th median 75th 90th): 20.8 21.7 22.5 23.3 26.6; as a share of the reach: 0.0935 0.122 0.18 0.284 0.404
+    D8 area at the split [m^2]: 3.8e+03 8.16e+03 1.4e+04 2.27e+04 3.38e+04
+    RATIO upper / lower slope: 0.407 0.503 0.614 0.771 0.973; share of profiles with RATIO > 1: 0.02; > 1.5: 0.00; > 2: 0.00; < 1/1.5: 0.61; < 1/2: 0.25
+    GAIN: 0.515 0.691 0.792 0.875 0.972
+    RMS misfit [m], one line: 0.0244 0.0875 0.15 0.237 0.345; two lines: 0.0154 0.0336 0.0584 0.0888 0.113; one line over the drop: 0.00164 0.00815 0.0191 0.0394 0.0639
+    EXCESS at the head over the drop (568 profiles): -0.535 -0.315 -0.158 -0.0762 -0.0142; share > 0: 0.02; > 0.1: 0.00; < -0.1: 0.69
+  proposed, z against chi_D: 568 of 835 profiles have a reach long enough for two lines
+    split below the head [m] (10th 25th median 75th 90th): 20.8 21.7 22.5 23.3 25; as a share of the reach: 0.0934 0.12 0.174 0.272 0.393
+    D8 area at the split [m^2]: 2.91e+03 7.67e+03 1.35e+04 2.17e+04 3.37e+04
+    RATIO upper / lower slope: 0.469 0.599 0.78 1.07 1.2; share of profiles with RATIO > 1: 0.33; > 1.5: 0.00; > 2: 0.00; < 1/1.5: 0.35; < 1/2: 0.12
+    GAIN: 0.548 0.643 0.752 0.84 0.906
+    RMS misfit [m], one line: 0.0269 0.0668 0.113 0.163 0.227; two lines: 0.013 0.0339 0.0516 0.0773 0.101; one line over the drop: 0.00267 0.00638 0.0107 0.0251 0.0503
+    EXCESS at the head over the drop (568 profiles): -0.356 -0.19 -0.0765 0.025 0.0634; share > 0: 0.34; > 0.1: 0.01; < -0.1: 0.43
+  proposed, log slope_w against log A per profile: 568 of 835 profiles (reach long enough, and at least 4 distinct areas)
+    theta, one line: 0.14 0.2 0.288 0.373 0.474; above the split: 0.0691 0.0843 0.121 0.251 0.445; below: 0.434 0.441 0.465 0.535 0.561; split below the head [m]: 20.8 22.5 28.5 63.5 92.8; D8 area there [m^2]: 6.83e+03 9.82e+03 1.71e+04 2.43e+04 3.65e+04
+  proposed, slope_w stays below 0.20: 835 of 835 profiles have such a cell; at the head already: 588; distance below the head [m]: 0 0 0 2.83 12; D8 area there [m^2]: 49.6 80 172 272 902
+  proposed, slope_w stays below 0.10: 835 of 835 profiles have such a cell; at the head already: 314; distance below the head [m]: 0 0 2 10 34.1; D8 area there [m^2]: 56 144 388 6.32e+03 1.1e+04
+  proposed, slope_w stays below 0.05: 835 of 835 profiles have such a cell; at the head already: 7; distance below the head [m]: 2 6 35.8 84.1 122; D8 area there [m^2]: 1.36e+04 1.82e+04 2.37e+04 3.64e+04 1.26e+05
+  proposed, slope_w stays below 0.03: 722 of 835 profiles have such a cell; at the head already: 1; distance below the head [m]: 5.69 20.5 78.9 146 203; D8 area there [m^2]: 1.49e+04 2.12e+04 4.66e+04 7.08e+04 2.14e+05
+  proposed, ARCH in chi (568 profiles), bins from the last cell (left) to the head (right): -0.007 -0.003 -0.000 +0.002 +0.005 +0.008 +0.007 +0.006 +0.002 -0.117
+  proposed, ARCH in chi_D (568 profiles), bins from the last cell (left) to the head (right): -0.002 -0.001 -0.000 +0.001 +0.002 +0.003 +0.004 +0.003 +0.003 -0.063
+  proposed, WHERE A* = 1778 m^2 IS: profiles whose reach has a cell with A >= A*: 835 of 835; whose head already has: 0; distance below the head [m]: 2 2 2 8 17.3; A there over A one cell above: 6.46 55.2 150 336 1.07e+03; share of those ratios above 2: 0.93
+
+=== EACH CHOICE HALVED AND DOUBLED (the others at their defaults) ===
+
+--- set all, MIN_SEG = 10 m ---
+  all, z against chi: 1962 of 2385 profiles have a reach long enough for two lines
+    split below the head [m] (10th 25th median 75th 90th): 10 10.8 11.7 12.5 13.3; as a share of the reach: 0.051 0.0701 0.114 0.2 0.347
+    D8 area at the split [m^2]: 2.92e+03 5.76e+03 1.17e+04 2.15e+04 3.73e+04
+    RATIO upper / lower slope: 0.141 0.27 0.405 0.547 0.738; share of profiles with RATIO > 1: 0.01; > 1.5: 0.00; > 2: 0.00; < 1/1.5: 0.87; < 1/2: 0.67
+    GAIN: 0.845 0.92 0.959 0.981 0.996
+    RMS misfit [m], one line: 0.0712 0.119 0.182 0.284 0.482; two lines: 0.0129 0.0232 0.0345 0.0488 0.0683; one line over the drop: 0.0064 0.0129 0.0289 0.0635 0.123
+    EXCESS at the head over the drop (1962 profiles): -1.06 -0.51 -0.222 -0.115 -0.0588; share > 0: 0.01; > 0.1: 0.00; < -0.1: 0.79
+  all, z against chi_D: 1962 of 2385 profiles have a reach long enough for two lines
+    split below the head [m] (10th 25th median 75th 90th): 10 10.8 11.7 12.8 13.3; as a share of the reach: 0.052 0.0705 0.114 0.194 0.333
+    D8 area at the split [m^2]: 2.51e+03 5.33e+03 1.12e+04 2.05e+04 3.7e+04
+    RATIO upper / lower slope: 0.169 0.311 0.482 0.768 1.11; share of profiles with RATIO > 1: 0.14; > 1.5: 0.00; > 2: 0.00; < 1/1.5: 0.69; < 1/2: 0.52
+    GAIN: 0.784 0.891 0.943 0.971 0.987
+    RMS misfit [m], one line: 0.0406 0.0809 0.135 0.223 0.354; two lines: 0.0126 0.0215 0.0315 0.0438 0.0629; one line over the drop: 0.00353 0.00805 0.0187 0.051 0.108
+    EXCESS at the head over the drop (1962 profiles): -0.823 -0.359 -0.138 -0.0471 0.0267; share > 0: 0.15; > 0.1: 0.01; < -0.1: 0.60
+
+--- set all, MIN_SEG = 40 m ---
+  all, z against chi: 1179 of 2385 profiles have a reach long enough for two lines
+    split below the head [m] (10th 25th median 75th 90th): 41.7 43.3 45 47.5 49.1; as a share of the reach: 0.175 0.232 0.292 0.397 0.457
+    D8 area at the split [m^2]: 6.95e+03 1.06e+04 1.61e+04 2.49e+04 3.55e+04
+    RATIO upper / lower slope: 0.492 0.708 0.831 0.9 0.958; share of profiles with RATIO > 1: 0.01; > 1.5: 0.00; > 2: 0.00; < 1/1.5: 0.22; < 1/2: 0.11
+    GAIN: 0.253 0.316 0.4 0.57 0.848
+    RMS misfit [m], one line: 0.0567 0.1 0.156 0.249 0.508; two lines: 0.0444 0.0786 0.111 0.162 0.234; one line over the drop: 0.00438 0.00894 0.0176 0.0325 0.057
+    EXCESS at the head over the drop (1179 profiles): -0.569 -0.274 -0.149 -0.0851 -0.042; share > 0: 0.01; > 0.1: 0.00; < -0.1: 0.69
+  all, z against chi_D: 1179 of 2385 profiles have a reach long enough for two lines
+    split below the head [m] (10th 25th median 75th 90th): 41.7 43.3 45 47.5 49.1; as a share of the reach: 0.175 0.23 0.289 0.395 0.453
+    D8 area at the split [m^2]: 6.89e+03 1.04e+04 1.6e+04 2.46e+04 3.55e+04
+    RATIO upper / lower slope: 0.61 0.805 0.9 0.987 1.07; share of profiles with RATIO > 1: 0.22; > 1.5: 0.00; > 2: 0.00; < 1/1.5: 0.13; < 1/2: 0.07
+    GAIN: 0.188 0.276 0.367 0.536 0.725
+    RMS misfit [m], one line: 0.0309 0.0659 0.113 0.176 0.334; two lines: 0.0252 0.0538 0.0841 0.13 0.203; one line over the drop: 0.00249 0.00551 0.011 0.0226 0.0449
+    EXCESS at the head over the drop (1179 profiles): -0.392 -0.182 -0.0913 -0.0184 0.0377; share > 0: 0.20; > 0.1: 0.01; < -0.1: 0.46
+
+--- set all, LOW_FRAC = 0.25 --- EXCESS over the drop, chi: -0.825 -0.392 -0.192 -0.106 -0.0554; chi_D: -0.552 -0.262 -0.119 -0.0368 0.0314; share > 0 in chi_D: 0.17
+
+--- set all, LOW_FRAC = 1 --- EXCESS over the drop, chi: -0.389 -0.241 -0.14 -0.0849 -0.0423; chi_D: -0.343 -0.202 -0.101 -0.0312 0.0181; share > 0 in chi_D: 0.15
+
+--- set all, W = 5 m ---
+  all: reach cells, each once: 7843; with a slope_w5 (the path goes on 5 m): 7841; of those with slope <= 0: 0
+    columns: bin of D8 area [m^2]; cells; median area [m^2]; slope 25th, median, 75th; theta to the next bin; median k_sn
+           3-6            107         4  0.0840 0.0981 0.1193    0.03  0.0054
+           6-10            55         8  0.0768 0.0964 0.1239   -0.22  0.0076
+          10-18            92        12  0.0893 0.1055 0.1305   -0.11  0.0109
+          18-32           124        24  0.0926 0.1137 0.1396   -0.13  0.0159
+          32-56           233        40  0.0988 0.1218 0.1491   -0.28  0.0231
+          56-100          407        80  0.1183 0.1478 0.1787   -0.36  0.0374
+         100-178          902       148  0.1405 0.1841 0.2847   -0.80  0.0653
+         178-316         1810       224  0.1885 0.2560 0.3012   -0.09  0.1151
+         316-562          312       400  0.1766 0.2703 0.3416   -0.11  0.1599
+         562-1000         284       766  0.2701 0.2907 0.3104    0.52  0.2561
+        1000-1778         255      1332  0.2031 0.2177 0.2360    0.48  0.2589
+        1778-3162         322      2488  0.1508 0.1612 0.1749    0.52  0.2610
+        3162-5623         428      4378  0.1125 0.1202 0.1305    0.51  0.2629
+        5623-10000        604      7628  0.0840 0.0903 0.0981    0.51  0.2641
+       10000-17783        723     13624  0.0627 0.0671 0.0720    0.53  0.2650
+       17783-31623        524     23310  0.0468 0.0506 0.0549    0.52  0.2654
+       31623-56234        445     40204  0.0360 0.0381 0.0404    0.52  0.2656
+       56234-100000        59     77948  0.0245 0.0270 0.0283    0.52  0.2655
+      100000-177828        38    108444  0.0210 0.0227 0.0233    0.52  0.2657
+      177828-316228        70    246510  0.0140 0.0148 0.0163    0.53  0.2660
+      316228-562341        42    413988  0.0102 0.0112 0.0122    0.52  0.2660
+      562341-1000000        5    788120  0.0080 0.0080 0.0080     nan  0.2660
+    STACK BREAK: A_LO = 1000 m^2; cells from there to A_STOP: 3296; one line: theta 0.51, RMS 0.027 (log10 slope); two joined lines: A* = 1778 m^2, theta 0.41 for A < A*, 0.52 for A > A*, RMS 0.027
+    STACK BREAK: A_LO = 500 m^2; cells from there to A_STOP: 3631; one line: theta 0.50, RMS 0.035 (log10 slope); two joined lines: A* = 889 m^2, theta 0.29 for A < A*, 0.51 for A > A*, RMS 0.034
+    STACK BREAK: A_LO = 2000 m^2; cells from there to A_STOP: 2991; one line: theta 0.52, RMS 0.023 (log10 slope); two joined lines: A* = 5024 m^2, theta 0.50 for A < A*, 0.52 for A > A*, RMS 0.023
+  per profile theta, one line: 0.162 0.23 0.316 0.392 0.459; above the split: 0.0948 0.127 0.164 0.229 0.362; below: 0.505 0.517 0.525 0.531 0.538
+  slope_w stays below 0.20: 2384 profiles; at the head already: 1615; distance below the head [m]: 0 0 0 2 8.83; D8 area [m^2]: 20 64 144 305 2.83e+03
+  slope_w stays below 0.10: 2384 profiles; at the head already: 316; distance below the head [m]: 0 2 2 14.8 35.3; D8 area [m^2]: 81.2 6.36e+03 9e+03 1.92e+04 4.69e+04
+  slope_w stays below 0.05: 2384 profiles; at the head already: 16; distance below the head [m]: 2 6 42.1 88.9 125; D8 area [m^2]: 1.55e+04 2.03e+04 2.42e+04 4.27e+04 1.76e+05
+  slope_w stays below 0.03: 1911 profiles; at the head already: 1; distance below the head [m]: 7.66 30.1 81.9 141 208; D8 area [m^2]: 6.42e+04 8.7e+04 1.17e+05 3e+05 3.98e+05
+
+--- set all, W = 20 m ---
+  all: reach cells, each once: 7843; with a slope_w20 (the path goes on 20 m): 7833; of those with slope <= 0: 0
+    columns: bin of D8 area [m^2]; cells; median area [m^2]; slope 25th, median, 75th; theta to the next bin; median k_sn
+           3-6            107         4  0.0428 0.0520 0.0753   -0.10  0.0029
+           6-10            55         8  0.0423 0.0559 0.0777   -0.16  0.0044
+          10-18            92        12  0.0447 0.0597 0.0835   -0.30  0.0065
+          18-32           124        24  0.0469 0.0737 0.0860    0.06  0.0104
+          32-56           233        40  0.0508 0.0715 0.0946   -0.24  0.0138
+          56-100          407        80  0.0663 0.0846 0.1091   -0.34  0.0216
+         100-178          902       148  0.0752 0.1045 0.1583   -0.72  0.0367
+         178-316         1802       224  0.0892 0.1409 0.2082    0.02  0.0653
+         316-562          312       400  0.0834 0.1396 0.2048   -0.62  0.0851
+         562-1000         284       766  0.1787 0.2092 0.2320    0.38  0.1859
+        1000-1778         255      1332  0.1490 0.1697 0.1847    0.36  0.2009
+        1778-3162         322      2488  0.1261 0.1358 0.1466    0.42  0.2222
+        3162-5623         428      4378  0.1001 0.1069 0.1145    0.45  0.2363
+        5623-10000        604      7628  0.0772 0.0832 0.0905    0.46  0.2470
+       10000-17783        723     13624  0.0589 0.0637 0.0689    0.52  0.2547
+       17783-31623        524     23310  0.0443 0.0482 0.0521    0.48  0.2591
+       31623-56234        445     40204  0.0352 0.0370 0.0393    0.49  0.2615
+       56234-100000        59     77948  0.0243 0.0267 0.0280    0.60  0.2632
+      100000-177828        38    108444  0.0202 0.0220 0.0230    0.49  0.2638
+      177828-316228        70    246510  0.0140 0.0147 0.0162    0.53  0.2653
+      316228-562341        42    413988  0.0101 0.0112 0.0122    0.52  0.2656
+      562341-1000000        5    788120  0.0080 0.0080 0.0080     nan  0.2659
+    STACK BREAK: A_LO = 1000 m^2; cells from there to A_STOP: 3296; one line: theta 0.44, RMS 0.091 (log10 slope); two joined lines: A* = 1778 m^2, theta -0.05 for A < A*, 0.46 for A > A*, RMS 0.089
+    STACK BREAK: A_LO = 500 m^2; cells from there to A_STOP: 3631; one line: theta 0.41, RMS 0.106 (log10 slope); two joined lines: A* = 2233 m^2, theta 0.22 for A < A*, 0.46 for A > A*, RMS 0.103
+    STACK BREAK: A_LO = 2000 m^2; cells from there to A_STOP: 2991; one line: theta 0.46, RMS 0.082 (log10 slope); two joined lines: A* = 4477 m^2, theta 0.38 for A < A*, 0.47 for A > A*, RMS 0.082
+  per profile theta, one line: 0.0812 0.156 0.246 0.339 0.411; above the split: 0.0354 0.0488 0.0758 0.162 0.285; below: 0.305 0.324 0.348 0.506 0.577
+  slope_w stays below 0.20: 2384 profiles; at the head already: 2152; distance below the head [m]: 0 0 0 0 0; D8 area [m^2]: 20 60 124 196 280
+  slope_w stays below 0.10: 2384 profiles; at the head already: 1414; distance below the head [m]: 0 0 0 7.66 27; D8 area [m^2]: 21.2 72 184 4.85e+03 5.72e+03
+  slope_w stays below 0.05: 2384 profiles; at the head already: 310; distance below the head [m]: 0 2.83 34 77.5 114; D8 area [m^2]: 146 8.69e+03 1.88e+04 2.36e+04 3.25e+04
+  slope_w stays below 0.03: 2004 profiles; at the head already: 35; distance below the head [m]: 6 27.3 79.7 140 200; D8 area [m^2]: 8.9e+03 1.65e+04 3.74e+04 4.96e+04 9.35e+04
+
+--- set all, BINS = 2 per decade ---
+  all: reach cells, each once: 7843; with a slope_w10 (the path goes on 10 m): 7838; of those with slope <= 0: 0
+    columns: bin of D8 area [m^2]; cells; median area [m^2]; slope 25th, median, 75th; theta to the next bin; median k_sn
+           3-10           162         4  0.0538 0.0688 0.0918   -0.15  0.0042
+          10-32           216        20  0.0590 0.0870 0.1000   -0.08  0.0106
+          32-100          640        68  0.0748 0.0954 0.1234   -0.55  0.0223
+         100-316         2709       200  0.1078 0.1723 0.2576   -0.33  0.0750
+         316-1000         596       544  0.1557 0.2399 0.2775    0.30  0.1954
+        1000-3162         577      1924  0.1454 0.1634 0.1900    0.45  0.2412
+        3162-10000       1032      6160  0.0849 0.0969 0.1114    0.50  0.2561
+       10000-31623       1247     16408  0.0504 0.0592 0.0671    0.51  0.2622
+       31623-100000       504     41372  0.0350 0.0371 0.0396    0.52  0.2643
+      100000-316228       108    201928  0.0142 0.0164 0.0211    0.52  0.2656
+      316228-1000000       47    417204  0.0100 0.0112 0.0121     nan  0.2659
+    STACK BREAK: A_LO = 1000 m^2; cells from there to A_STOP: 3296; one line: theta 0.48, RMS 0.063 (log10 slope); two joined lines: A* = 1778 m^2, theta 0.14 for A < A*, 0.49 for A > A*, RMS 0.061
+    STACK BREAK: A_LO = 500 m^2; cells from there to A_STOP: 3631; one line: theta 0.46, RMS 0.075 (log10 slope); two joined lines: A* = 2233 m^2, theta 0.34 for A < A*, 0.49 for A > A*, RMS 0.074
+    STACK BREAK: A_LO = 2000 m^2; cells from there to A_STOP: 2991; one line: theta 0.49, RMS 0.055 (log10 slope); two joined lines: A* = 5024 m^2, theta 0.45 for A < A*, 0.50 for A > A*, RMS 0.055
+
+--- set all, BINS = 8 per decade ---
+  all: reach cells, each once: 7843; with a slope_w10 (the path goes on 10 m): 7838; of those with slope <= 0: 0
+    columns: bin of D8 area [m^2]; cells; median area [m^2]; slope 25th, median, 75th; theta to the next bin; median k_sn
+           3-4            107         4  0.0556 0.0655 0.0890   -0.10  0.0036
+           7-10            55         8  0.0505 0.0700 0.0927   -0.16  0.0055
+          10-13            57        12  0.0540 0.0747 0.0973   -0.70  0.0073
+          13-18            35        16  0.0661 0.0914 0.0994    0.24  0.0104
+          18-24            32        20  0.0581 0.0866 0.0996   -0.10  0.0111
+          24-32            92        24  0.0600 0.0882 0.1005    0.12  0.0125
+          32-42           118        36  0.0604 0.0839 0.1118   -0.05  0.0145
+          42-56           115        48  0.0688 0.0850 0.1089   -0.33  0.0180
+          56-75           160        68  0.0782 0.0954 0.1136   -0.50  0.0231
+          75-100          247        88  0.0822 0.1085 0.1371   -0.20  0.0297
+         100-133          331       116  0.0898 0.1147 0.1570   -0.84  0.0370
+         133-178          571       160  0.0967 0.1504 0.2648   -1.44  0.0563
+         178-237         1164       208  0.1309 0.2197 0.2723    1.12  0.0976
+         237-316          643       260  0.1162 0.1709 0.2362    0.34  0.0854
+         316-422          180       360  0.1113 0.1528 0.2331   -1.79  0.0921
+         422-562          132       480  0.1584 0.2557 0.3115   -0.26  0.1790
+         562-750          130       644  0.2430 0.2760 0.2882    0.40  0.2234
+         750-1000         154       868  0.2264 0.2446 0.2593    0.53  0.2285
+        1000-1334         129      1160  0.1855 0.2100 0.2207    0.38  0.2282
+        1334-1778         126      1552  0.1804 0.1877 0.1955    0.47  0.2389
+        1778-2371         139      2064  0.1581 0.1640 0.1716    0.44  0.2433
+        2371-3162         183      2780  0.1379 0.1439 0.1498    0.52  0.2460
+        3162-4217         187      3676  0.1198 0.1245 0.1295    0.43  0.2499
+        4217-5623         241      4904  0.1062 0.1100 0.1141    0.51  0.2542
+        5623-7499         284      6466  0.0917 0.0955 0.0997    0.47  0.2566
+        7499-10000        320      8774  0.0794 0.0826 0.0859    0.52  0.2588
+       10000-13335        328     11694  0.0688 0.0712 0.0738    0.50  0.2605
+       13335-17783        395     15336  0.0595 0.0622 0.0645    0.53  0.2620
+       17783-23714        279     20144  0.0512 0.0538 0.0557    0.52  0.2626
+       23714-31623        245     27192  0.0443 0.0461 0.0482    0.51  0.2635
+       31623-42170        270     37150  0.0381 0.0393 0.0414    0.49  0.2642
+       42170-56234        175     45816  0.0348 0.0355 0.0362    0.52  0.2642
+       56234-74989         26     70676  0.0279 0.0283 0.0287    0.53  0.2646
+       74989-100000        33     93480  0.0241 0.0244 0.0258    0.54  0.2648
+      100000-133352        31    105944  0.0215 0.0229 0.0232    0.51  0.2649
+      133352-177828         7    163868  0.0181 0.0183 0.0184    0.53  0.2657
+      177828-237137        33    202720  0.0158 0.0163 0.0168    0.52  0.2656
+      237137-316228        37    272072  0.0138 0.0140 0.0142    0.53  0.2658
+      316228-421697        25    360792  0.0113 0.0121 0.0125    0.52  0.2659
+      421697-562341        17    519144  0.0099 0.0100 0.0109    0.52  0.2659
+      749894-1000000        5    788120  0.0080 0.0080 0.0080     nan  0.2660
+    STACK BREAK: A_LO = 1000 m^2; cells from there to A_STOP: 3296; one line: theta 0.48, RMS 0.063 (log10 slope); two joined lines: A* = 1778 m^2, theta 0.14 for A < A*, 0.49 for A > A*, RMS 0.061
+    STACK BREAK: A_LO = 500 m^2; cells from there to A_STOP: 3631; one line: theta 0.46, RMS 0.075 (log10 slope); two joined lines: A* = 2233 m^2, theta 0.34 for A < A*, 0.49 for A > A*, RMS 0.074
+    STACK BREAK: A_LO = 2000 m^2; cells from there to A_STOP: 2991; one line: theta 0.49, RMS 0.055 (log10 slope); two joined lines: A* = 5024 m^2, theta 0.45 for A < A*, 0.50 for A > A*, RMS 0.055
+
+--- set proposed, MIN_SEG = 10 m ---
+  proposed, z against chi: 657 of 835 profiles have a reach long enough for two lines
+    split below the head [m] (10th 25th median 75th 90th): 10 10.8 10.8 12.5 14.1; as a share of the reach: 0.0499 0.0648 0.104 0.203 0.367
+    D8 area at the split [m^2]: 1.57e+03 6.51e+03 1.29e+04 2.02e+04 3.41e+04
+    RATIO upper / lower slope: 0.231 0.312 0.443 0.64 0.921; share of profiles with RATIO > 1: 0.02; > 1.5: 0.00; > 2: 0.00; < 1/1.5: 0.77; < 1/2: 0.59
+    GAIN: 0.805 0.928 0.963 0.98 0.996
+    RMS misfit [m], one line: 0.0305 0.0922 0.158 0.244 0.328; two lines: 0.00755 0.0151 0.0261 0.0369 0.0524; one line over the drop: 0.00216 0.00964 0.0215 0.0486 0.0981
+    EXCESS at the head over the drop (657 profiles): -0.805 -0.387 -0.182 -0.0827 -0.0173; share > 0: 0.02; > 0.1: 0.00; < -0.1: 0.71
+  proposed, z against chi_D: 657 of 835 profiles have a reach long enough for two lines
+    split below the head [m] (10th 25th median 75th 90th): 10 10.8 10.8 12.5 14.1; as a share of the reach: 0.0503 0.0644 0.101 0.188 0.348
+    D8 area at the split [m^2]: 1.28e+03 5.62e+03 1.23e+04 1.96e+04 3.39e+04
+    RATIO upper / lower slope: 0.256 0.368 0.559 1.08 1.32; share of profiles with RATIO > 1: 0.29; > 1.5: 0.01; > 2: 0.00; < 1/1.5: 0.58; < 1/2: 0.43
+    GAIN: 0.845 0.911 0.948 0.969 0.983
+    RMS misfit [m], one line: 0.0283 0.0688 0.119 0.176 0.245; two lines: 0.00736 0.0172 0.0267 0.0361 0.0486; one line over the drop: 0.0031 0.00685 0.0133 0.0352 0.0786
+    EXCESS at the head over the drop (657 profiles): -0.551 -0.241 -0.0983 0.0181 0.0621; share > 0: 0.30; > 0.1: 0.02; < -0.1: 0.49
+
+--- set proposed, MIN_SEG = 40 m ---
+  proposed, z against chi: 415 of 835 profiles have a reach long enough for two lines
+    split below the head [m] (10th 25th median 75th 90th): 41.7 42.5 45 46.6 48.3; as a share of the reach: 0.176 0.219 0.286 0.38 0.455
+    D8 area at the split [m^2]: 6.07e+03 1.06e+04 1.59e+04 2.44e+04 3.32e+04
+    RATIO upper / lower slope: 0.599 0.758 0.844 0.919 0.991; share of profiles with RATIO > 1: 0.02; > 1.5: 0.00; > 2: 0.00; < 1/1.5: 0.14; < 1/2: 0.05
+    GAIN: 0.239 0.331 0.416 0.598 0.86
+    RMS misfit [m], one line: 0.0194 0.0736 0.13 0.204 0.375; two lines: 0.0173 0.0554 0.0951 0.133 0.171; one line over the drop: 0.00114 0.00614 0.0145 0.0263 0.0402
+    EXCESS at the head over the drop (415 profiles): -0.381 -0.213 -0.128 -0.0627 -0.0107; share > 0: 0.02; > 0.1: 0.00; < -0.1: 0.62
+  proposed, z against chi_D: 415 of 835 profiles have a reach long enough for two lines
+    split below the head [m] (10th 25th median 75th 90th): 40.8 42.5 45 46.6 48.3; as a share of the reach: 0.175 0.214 0.281 0.373 0.444
+    D8 area at the split [m^2]: 5.83e+03 1.03e+04 1.58e+04 2.42e+04 3.31e+04
+    RATIO upper / lower slope: 0.77 0.858 0.932 1.06 1.11; share of profiles with RATIO > 1: 0.39; > 1.5: 0.00; > 2: 0.00; < 1/1.5: 0.05; < 1/2: 0.03
+    GAIN: 0.251 0.311 0.4 0.582 0.71
+    RMS misfit [m], one line: 0.026 0.0626 0.105 0.146 0.193; two lines: 0.0176 0.0463 0.074 0.106 0.143; one line over the drop: 0.00239 0.00518 0.00892 0.0156 0.0278
+    EXCESS at the head over the drop (415 profiles): -0.218 -0.129 -0.054 0.0301 0.0635; share > 0: 0.39; > 0.1: 0.01; < -0.1: 0.34
+
+--- set proposed, LOW_FRAC = 0.25 --- EXCESS over the drop, chi: -0.535 -0.315 -0.159 -0.0761 -0.0143; chi_D: -0.356 -0.191 -0.0761 0.0252 0.0635; share > 0 in chi_D: 0.34
+
+--- set proposed, LOW_FRAC = 1 --- EXCESS over the drop, chi: -0.287 -0.194 -0.119 -0.0618 -0.0117; chi_D: -0.251 -0.148 -0.0647 0.0145 0.0439; share > 0 in chi_D: 0.32
+
+--- set proposed, W = 5 m ---
+  proposed: reach cells, each once: 5328; with a slope_w5 (the path goes on 5 m): 5328; of those with slope <= 0: 0
+    columns: bin of D8 area [m^2]; cells; median area [m^2]; slope 25th, median, 75th; theta to the next bin; median k_sn
+           3-6             13         4  0.0913 0.1194 0.1437   -0.19  0.0066
+           6-10             5         8  0.1230 0.1361 0.1510    0.89  0.0108
+          10-18             8        12  0.0811 0.0950 0.1033   -0.07  0.0093
+          18-32            17        24  0.0848 0.0998 0.1179   -0.39  0.0147
+          32-56            66        48  0.1112 0.1309 0.1487   -0.33  0.0264
+          56-100          151        72  0.1290 0.1494 0.1750   -0.32  0.0376
+         100-178          276       156  0.1461 0.1909 0.3332   -0.83  0.0700
+         178-316          909       228  0.2001 0.2620 0.3071   -0.22  0.1201
+         316-562          241       416  0.2193 0.2989 0.3484    0.05  0.1865
+         562-1000         280       768  0.2691 0.2900 0.3102    0.52  0.2561
+        1000-1778         244      1330  0.2032 0.2179 0.2363    0.48  0.2589
+        1778-3162         291      2484  0.1508 0.1613 0.1752    0.52  0.2610
+        3162-5623         384      4386  0.1122 0.1201 0.1302    0.51  0.2629
+        5623-10000        581      7688  0.0839 0.0900 0.0978    0.51  0.2641
+       10000-17783        723     13624  0.0627 0.0671 0.0720    0.53  0.2650
+       17783-31623        524     23310  0.0468 0.0506 0.0549    0.52  0.2654
+       31623-56234        444     40202  0.0360 0.0381 0.0404    0.52  0.2656
+       56234-100000        47     78652  0.0244 0.0269 0.0284    0.52  0.2656
+      100000-177828        29    108880  0.0210 0.0227 0.0232    0.52  0.2658
+      177828-316228        58    238588  0.0140 0.0150 0.0163    0.53  0.2660
+      316228-562341        34    412156  0.0109 0.0113 0.0124    0.52  0.2660
+      562341-1000000        3    787976  0.0080 0.0080 0.0081     nan  0.2660
+    STACK BREAK: A_LO = 1000 m^2; cells from there to A_STOP: 3187; one line: theta 0.51, RMS 0.026 (log10 slope); two joined lines: A* = 1778 m^2, theta 0.43 for A < A*, 0.52 for A > A*, RMS 0.026
+    STACK BREAK: A_LO = 500 m^2; cells from there to A_STOP: 3517; one line: theta 0.50, RMS 0.034 (log10 slope); two joined lines: A* = 889 m^2, theta 0.28 for A < A*, 0.51 for A > A*, RMS 0.033
+    STACK BREAK: A_LO = 2000 m^2; cells from there to A_STOP: 2896; one line: theta 0.52, RMS 0.023 (log10 slope); two joined lines: A* = 5024 m^2, theta 0.50 for A < A*, 0.52 for A > A*, RMS 0.023
+  per profile theta, one line: 0.208 0.256 0.344 0.412 0.504; above the split: 0.133 0.157 0.198 0.331 0.484; below: 0.502 0.508 0.523 0.53 0.536
+  slope_w stays below 0.20: 835 profiles; at the head already: 456; distance below the head [m]: 0 0 0 6 15.7; D8 area [m^2]: 52 80 192 1.51e+03 4.73e+03
+  slope_w stays below 0.10: 835 profiles; at the head already: 46; distance below the head [m]: 2 2 2 12.5 37.2; D8 area [m^2]: 5.97e+03 6.54e+03 1.38e+04 3.1e+04 1.24e+05
+  slope_w stays below 0.05: 835 profiles; at the head already: 0; distance below the head [m]: 2 7.66 39 87.8 127; D8 area [m^2]: 1.57e+04 2.03e+04 2.42e+04 4.47e+04 2.15e+05
+  slope_w stays below 0.03: 677 profiles; at the head already: 0; distance below the head [m]: 6 19.7 75.3 142 201; D8 area [m^2]: 4.79e+04 8.39e+04 1.59e+05 3e+05 3.98e+05
+
+--- set proposed, W = 20 m ---
+  proposed: reach cells, each once: 5328; with a slope_w20 (the path goes on 20 m): 5328; of those with slope <= 0: 0
+    columns: bin of D8 area [m^2]; cells; median area [m^2]; slope 25th, median, 75th; theta to the next bin; median k_sn
+           3-6             13         4  0.0470 0.0631 0.0834   -0.13  0.0035
+           6-10             5         8  0.0622 0.0689 0.0741    1.05  0.0055
+          10-18             8        12  0.0378 0.0449 0.0581   -0.41  0.0044
+          18-32            17        24  0.0466 0.0598 0.0711   -0.28  0.0084
+          32-56            66        48  0.0562 0.0724 0.0880   -0.33  0.0148
+          56-100          151        72  0.0706 0.0828 0.0981   -0.21  0.0209
+         100-178          276       156  0.0686 0.0973 0.1546   -0.86  0.0359
+         178-316          909       228  0.0863 0.1349 0.1952   -0.11  0.0626
+         316-562          241       416  0.0814 0.1444 0.2369   -0.61  0.0877
+         562-1000         280       768  0.1792 0.2100 0.2323    0.39  0.1863
+        1000-1778         244      1330  0.1490 0.1696 0.1847    0.36  0.2007
+        1778-3162         291      2484  0.1260 0.1357 0.1467    0.43  0.2222
+        3162-5623         384      4386  0.0995 0.1066 0.1144    0.44  0.2351
+        5623-10000        581      7688  0.0773 0.0833 0.0904    0.47  0.2473
+       10000-17783        723     13624  0.0589 0.0637 0.0689    0.52  0.2547
+       17783-31623        524     23310  0.0443 0.0482 0.0521    0.48  0.2591
+       31623-56234        444     40202  0.0352 0.0370 0.0393    0.49  0.2615
+       56234-100000        47     78652  0.0242 0.0266 0.0282    0.67  0.2633
+      100000-177828        29    108880  0.0201 0.0214 0.0229    0.45  0.2643
+      177828-316228        58    238588  0.0140 0.0150 0.0162    0.53  0.2652
+      316228-562341        34    412156  0.0105 0.0112 0.0123    0.52  0.2656
+      562341-1000000        3    787976  0.0080 0.0080 0.0080     nan  0.2659
+    STACK BREAK: A_LO = 1000 m^2; cells from there to A_STOP: 3187; one line: theta 0.44, RMS 0.088 (log10 slope); two joined lines: A* = 1778 m^2, theta 0.01 for A < A*, 0.46 for A > A*, RMS 0.087
+    STACK BREAK: A_LO = 500 m^2; cells from there to A_STOP: 3517; one line: theta 0.41, RMS 0.104 (log10 slope); two joined lines: A* = 2233 m^2, theta 0.23 for A < A*, 0.46 for A > A*, RMS 0.101
+    STACK BREAK: A_LO = 2000 m^2; cells from there to A_STOP: 2896; one line: theta 0.46, RMS 0.081 (log10 slope); two joined lines: A* = 5024 m^2, theta 0.39 for A < A*, 0.47 for A > A*, RMS 0.081
+  per profile theta, one line: 0.112 0.171 0.257 0.356 0.444; above the split: 0.0433 0.057 0.101 0.213 0.383; below: 0.305 0.32 0.339 0.497 0.569
+  slope_w stays below 0.20: 835 profiles; at the head already: 692; distance below the head [m]: 0 0 0 0 6.83; D8 area [m^2]: 49.6 80 168 256 464
+  slope_w stays below 0.10: 835 profiles; at the head already: 464; distance below the head [m]: 0 0 0 6 29.7; D8 area [m^2]: 53.6 96 208 2.65e+03 5.75e+03
+  slope_w stays below 0.05: 835 profiles; at the head already: 73; distance below the head [m]: 2 4 31.3 77.1 117; D8 area [m^2]: 222 1.02e+04 2e+04 2.37e+04 4.09e+04
+  slope_w stays below 0.03: 722 profiles; at the head already: 3; distance below the head [m]: 4.08 18 75.4 142 199; D8 area [m^2]: 1.36e+04 2.02e+04 4.62e+04 6.42e+04 1.91e+05
+
+--- set proposed, BINS = 2 per decade ---
+  proposed: reach cells, each once: 5328; with a slope_w10 (the path goes on 10 m): 5328; of those with slope <= 0: 0
+    columns: bin of D8 area [m^2]; cells; median area [m^2]; slope 25th, median, 75th; theta to the next bin; median k_sn
+           3-10            18         4  0.0588 0.0812 0.0993    0.10  0.0054
+          10-32            25        24  0.0542 0.0680 0.0809   -0.32  0.0088
+          32-100          217        68  0.0826 0.0953 0.1141   -0.55  0.0233
+         100-316         1185       212  0.1123 0.1786 0.2618   -0.32  0.0822
+         316-1000         521       588  0.1823 0.2463 0.2816    0.35  0.2068
+        1000-3162         535      1880  0.1460 0.1649 0.1920    0.45  0.2406
+        3162-10000        965      6272  0.0847 0.0958 0.1107    0.50  0.2562
+       10000-31623       1247     16408  0.0504 0.0592 0.0671    0.50  0.2622
+       31623-100000       491     41140  0.0352 0.0373 0.0397    0.52  0.2643
+      100000-316228        87    204588  0.0142 0.0163 0.0206    0.53  0.2656
+      316228-1000000       37    415196  0.0100 0.0112 0.0122     nan  0.2659
+    STACK BREAK: A_LO = 1000 m^2; cells from there to A_STOP: 3187; one line: theta 0.48, RMS 0.060 (log10 slope); two joined lines: A* = 1778 m^2, theta 0.19 for A < A*, 0.49 for A > A*, RMS 0.060
+    STACK BREAK: A_LO = 500 m^2; cells from there to A_STOP: 3517; one line: theta 0.46, RMS 0.074 (log10 slope); two joined lines: A* = 1991 m^2, theta 0.32 for A < A*, 0.49 for A > A*, RMS 0.072
+    STACK BREAK: A_LO = 2000 m^2; cells from there to A_STOP: 2896; one line: theta 0.49, RMS 0.054 (log10 slope); two joined lines: A* = 5024 m^2, theta 0.45 for A < A*, 0.50 for A > A*, RMS 0.054
+
+--- set proposed, BINS = 8 per decade ---
+  proposed: reach cells, each once: 5328; with a slope_w10 (the path goes on 10 m): 5328; of those with slope <= 0: 0
+    columns: bin of D8 area [m^2]; cells; median area [m^2]; slope 25th, median, 75th; theta to the next bin; median k_sn
+           3-4             13         4  0.0585 0.0754 0.0995   -0.17  0.0042
+           7-10             5         8  0.0778 0.0847 0.0956    1.04  0.0067
+          10-13             7        12  0.0456 0.0556 0.0629   -1.14  0.0055
+          13-18             1        16  0.0771 0.0771 0.0771   -0.13  0.0088
+          18-24             1        20  0.0794 0.0794 0.0794    0.63  0.0102
+          24-32            16        24  0.0567 0.0708 0.0863   -0.18  0.0104
+          32-42            18        36  0.0647 0.0763 0.0939   -0.39  0.0140
+          42-56            48        52  0.0792 0.0882 0.1031   -0.41  0.0190
+          56-75            80        68  0.0845 0.0983 0.1123   -0.13  0.0235
+          75-100           71        88  0.0861 0.1016 0.1190    0.06  0.0283
+         100-133           70       120  0.0811 0.0998 0.1228   -1.56  0.0332
+         133-178          206       164  0.0931 0.1624 0.2786   -1.11  0.0632
+         178-237          537       208  0.1280 0.2114 0.2800    0.81  0.0928
+         237-316          372       264  0.1329 0.1744 0.2366    0.10  0.0857
+         316-422          126       352  0.1059 0.1696 0.2385   -1.51  0.0995
+         422-562          115       492  0.1696 0.2810 0.3129    0.07  0.1960
+         562-750          128       644  0.2447 0.2760 0.2882    0.40  0.2234
+         750-1000         152       868  0.2272 0.2448 0.2595    0.53  0.2287
+        1000-1334         124      1160  0.1881 0.2100 0.2218    0.39  0.2283
+        1334-1778         120      1548  0.1802 0.1874 0.1954    0.46  0.2380
+        1778-2371         128      2060  0.1580 0.1642 0.1715    0.45  0.2431
+        2371-3162         163      2780  0.1372 0.1434 0.1498    0.50  0.2459
+        3162-4217         166      3692  0.1197 0.1244 0.1295    0.44  0.2498
+        4217-5623         218      4904  0.1058 0.1098 0.1137    0.50  0.2535
+        5623-7499         268      6506  0.0918 0.0954 0.0995    0.48  0.2566
+        7499-10000        313      8784  0.0794 0.0826 0.0859    0.52  0.2588
+       10000-13335        328     11694  0.0688 0.0712 0.0738    0.50  0.2605
+       13335-17783        395     15336  0.0595 0.0622 0.0645    0.53  0.2620
+       17783-23714        279     20144  0.0512 0.0538 0.0557    0.52  0.2626
+       23714-31623        245     27192  0.0443 0.0461 0.0482    0.51  0.2635
+       31623-42170        270     37150  0.0381 0.0393 0.0414    0.49  0.2642
+       42170-56234        174     45814  0.0348 0.0355 0.0362    0.53  0.2642
+       56234-74989         19     69840  0.0282 0.0285 0.0290    0.52  0.2646
+       74989-100000        28     93690  0.0241 0.0244 0.0259    0.55  0.2649
+      100000-133352        23    105944  0.0214 0.0229 0.0232    0.51  0.2649
+      133352-177828         6    164292  0.0180 0.0182 0.0183    0.53  0.2657
+      177828-237137        29    204588  0.0158 0.0163 0.0168    0.52  0.2656
+      237137-316228        29    272072  0.0139 0.0140 0.0142    0.53  0.2658
+      316228-421697        21    360792  0.0113 0.0121 0.0125    0.52  0.2659
+      421697-562341        13    519144  0.0099 0.0100 0.0109    0.52  0.2659
+      749894-1000000        3    787976  0.0080 0.0080 0.0081     nan  0.2660
+    STACK BREAK: A_LO = 1000 m^2; cells from there to A_STOP: 3187; one line: theta 0.48, RMS 0.060 (log10 slope); two joined lines: A* = 1778 m^2, theta 0.19 for A < A*, 0.49 for A > A*, RMS 0.060
+    STACK BREAK: A_LO = 500 m^2; cells from there to A_STOP: 3517; one line: theta 0.46, RMS 0.074 (log10 slope); two joined lines: A* = 1991 m^2, theta 0.32 for A < A*, 0.49 for A > A*, RMS 0.072
+    STACK BREAK: A_LO = 2000 m^2; cells from there to A_STOP: 2896; one line: theta 0.49, RMS 0.054 (log10 slope); two joined lines: A* = 5024 m^2, theta 0.45 for A < A*, 0.50 for A > A*, RMS 0.054
