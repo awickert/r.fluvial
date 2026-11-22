@@ -35,7 +35,10 @@ smallest squared misfit of one line in chi_D-z. Then:
   how far the cross-over moves as the path is cut at each A_end in A_ENDS.
 
 a is A_D8 / cell (so a (A/A_0)^m rises steadily down a path and the cross-over
-is one cell) and, as a second run where RASTERS holds a_line, from the traced
+is one cell) and, as a second run where RASTERS holds a_len (the length of traced line per cell
+of flowline_convergence.py; until 23 November 2026 this was a_line, the count
+of lines, which is too large by the width a cell presents to oblique lines:
+dev/synthetic_landlab/a_line_width_test.py), from the traced
 lines. main() returns the one l_c for the landscape of each run. m = M_OVER_N and A_0
 are dreich's defaults. Inputs and the other choices are those of
 hillslope_channel_split.py; LC_GRID is this script's.
@@ -94,10 +97,10 @@ def main(rasters, dem_path, heads_path, snap=hp.SNAP_DISTS[0]):
     area = fi['ncontrib'] * dx * dx
     z_n = filled[row_of, col_of].astype(float)
     a_spec = {'D8': area / dx}
-    if 'a_line' in r:
-        a_spec['lines'] = np.maximum(r['a_line'][row_of, col_of].astype(float), dx * dx) / dx
+    if 'a_len' in r:
+        a_spec['lines'] = np.maximum(r['a_len'][row_of, col_of].astype(float), dx * dx) / dx
     else:
-        print('\nRASTERS has no a_line: a from D8 only.')
+        print('\nRASTERS has no a_len: a from D8 only.')
     landscape = {}
     zs = gaussian_filter(filled.astype(float), hs.SIGMA / dx)
     g0, g1 = np.gradient(zs, dx)

@@ -4,7 +4,7 @@ hillslope-chi integral, and the full channel-hillslope chi integral for it.")
 
 Along one flow path, from its lower end (x = 0) upstream to the crest, with
 A the D8 drainage area, a the specific catchment area from the traced lines
-(a_line / cell, floored at one cell), A_0 and m those of
+(a_len / cell, the length of traced line per cell, floored at one cell), A_0 and m those of
 hillslope_channel_split.py, and l_c the one value for the landscape
 (argument LC, from chi_diffusion_smoothed.txt):
 
@@ -69,7 +69,7 @@ def main(rasters, dem_path, heads_path, lc, out, snap=hp.SNAP_DISTS[0], ks_known
     row_of, col_of, fd = fi['row_of'], fi['col_of'], fi['fd']
     area = fi['ncontrib'] * dx * dx
     z_n = filled[row_of, col_of].astype(float)
-    a = np.maximum(r['a_line'][row_of, col_of].astype(float), dx * dx) / dx
+    a = np.maximum(r['a_len'][row_of, col_of].astype(float), dx * dx) / dx
     x = gt[0] + (col_of + 0.5) * dx
     y = gt[3] - (row_of + 0.5) * dx
     step = np.where(fi['flc'] == 2, np.sqrt(2.0) * dx, dx)
@@ -133,7 +133,7 @@ def main(rasters, dem_path, heads_path, lc, out, snap=hp.SNAP_DISTS[0], ks_known
                 np.polyfit(c[m_], z_n[p][m_], 1))) for nm, c in (('chi', chi), ('chi_h', chi_h), ('chi_D', chi_D))))
 
     tab = np.column_stack((s, z_n[p], area[p], a[p], ic, ih, iD, chi, chi_h, chi_D))
-    hdr = 'x_up_m,z_m,A_d8_m2,a_line_m,integrand_chi,integrand_chi_h,integrand_chi_D,chi_m,chi_h_m,chi_D_m'
+    hdr = 'x_up_m,z_m,A_d8_m2,a_len_m,integrand_chi,integrand_chi_h,integrand_chi_D,chi_m,chi_h_m,chi_D_m'
     np.savetxt(out + '.csv', tab, delimiter=',', header=hdr, comments='', fmt='%.6g')
     print('\nEvery %g m (x upstream of the lower end [m]; z [m]; A [m^2]; a [m]; the three '
           'integrands [-]; chi, chi_h, chi_D [m]); H = head, X = cross-over:' % EVERY)

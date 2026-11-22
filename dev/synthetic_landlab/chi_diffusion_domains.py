@@ -8,7 +8,7 @@ that chi_diffusion.py printed for `a from lines`.
 chi_D's integrand has two terms, (A/A_0)^m for stream power and l_c / a for
 diffusion. At every cell the share that is stream power's is
     F = v / (v + LC),   v = a (A / A_0)^m
-(a = a_line / cell, floored at one cell; A the D8 area; A_0 and m
+(a = a_len / cell, floored at one cell; A the D8 area; A_0 and m
 chi_diffusion.py's). F = 1/2 is the cross-over, a (A/A_0)^m = l_c. It uses
 the DEM and LC only.
 The known share is I = K A^m S / E, S the drop to the D8 receiver over the
@@ -60,7 +60,7 @@ def main(run, lines, lc, out):
     area = fi['ncontrib'] * dx * dx
     z = filled[row_of, col_of].astype(float)
     step = np.where(fi['flc'] == 2, np.sqrt(2.0) * dx, dx)
-    a = np.maximum(r['a_line'][row_of, col_of].astype(float), dx * dx) / dx
+    a = np.maximum(r['a_len'][row_of, col_of].astype(float), dx * dx) / dx
     v = a * (area / hs.A_0) ** hs.M_OVER_N
     F = np.zeros((nr, nc))
     F[row_of, col_of] = v / (v + lc)

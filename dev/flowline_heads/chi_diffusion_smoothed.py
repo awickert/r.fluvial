@@ -7,7 +7,7 @@ directory of the DEM itself (SIGMA 0).
 
 For each SIGMA in zero_curvature_heads.SIGMAS: the rasters of the smoothed
 DEM are SMOOTHED/sigma<SIGMA>m/rasters.npz. If flowline_convergence.py has
-been run into that directory (filled, a_d8, a_line, a_lost .npy) they are
+been run into that directory (filled, a_d8, a_len, a_line, a_lost .npy; a is from a_len) they are
 packed from it and chi_diffusion.py runs with a from D8 and from the traced
 lines; if not, the smoothed DEM is pit-filled here (rivernetworkx.dreich.fill,
 as flowline_convergence.py) and it runs with a from D8 only. chi_diffusion.py's
@@ -69,9 +69,9 @@ def main(smoothed, heads_path, rasters0):
         gt = gdal.Open(dem).GetGeoTransform()
         dx = gt[1]
         if sigma > 0:
-            if os.path.exists(os.path.join(d, 'a_line.npy')):
+            if os.path.exists(os.path.join(d, 'a_len.npy')):
                 np.savez(os.path.join(d, 'rasters.npz'), **{k: np.load(os.path.join(d, k + '.npy'))
-                                                            for k in ('a_line', 'a_lost', 'a_d8', 'filled')})
+                                                            for k in ('a_len', 'a_line', 'a_lost', 'a_d8', 'filled')})
             else:
                 z = gdal.Open(dem).ReadAsArray()
                 np.savez(os.path.join(d, 'rasters.npz'),
@@ -90,7 +90,7 @@ def main(smoothed, heads_path, rasters0):
         dreich.contributing_area(fi)
         row_of, col_of = fi['row_of'], fi['col_of']
         area = fi['ncontrib'] * dx * dx
-        a = (np.maximum(r['a_line'][row_of, col_of].astype(float), dx * dx) / dx
+        a = (np.maximum(r['a_len'][row_of, col_of].astype(float), dx * dx) / dx
              if which == 'lines' else area / dx)
         v = a * (area / hs.A_0) ** hs.M_OVER_N
         lc = lcs[which]

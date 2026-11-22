@@ -8,7 +8,7 @@ landscape that chi_diffusion.py printed for `a from lines`.
 A chi_D head is a cell where a (A / A_0)^m >= LC whose donor of largest D8
 area is below LC (or that has no donor), not on the DEM's edge: the first
 cell down a main stem past the cross-over, the rule of the known tips with
-chi_diffusion.py's cross-over in place of I >= 1/2. a is a_line / cell
+chi_diffusion.py's cross-over in place of I >= 1/2. a is a_len / cell
 (floored at one cell), A the D8 area, A_0 and m chi_diffusion.py's.
 Printed: the counts, and the distance from each kind of point to the nearest
 of the other. Figure: hillshade (light from the northwest, 45 degrees), the
@@ -48,7 +48,7 @@ def main(run, lines, lc, out):
     dreich.contributing_area(fi)
     row_of, col_of, recv, N = fi['row_of'], fi['col_of'], fi['recv'], fi['N']
     area = fi['ncontrib'] * dx * dx
-    a = np.maximum(r['a_line'][row_of, col_of].astype(float), dx * dx) / dx
+    a = np.maximum(r['a_len'][row_of, col_of].astype(float), dx * dx) / dx
     v = a * (area / hs.A_0) ** hs.M_OVER_N
     node = np.arange(N)
     has = recv != node

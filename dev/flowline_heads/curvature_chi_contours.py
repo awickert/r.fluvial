@@ -78,7 +78,7 @@ def main(dem_path, smoothed, heads_path, rasters0):
         dreich.contributing_area(fi)
         row_of, col_of = fi['row_of'], fi['col_of']
         area = fi['ncontrib'] * dx * dx
-        a = (np.maximum(r['a_line'][row_of, col_of].astype(float), dx * dx) / dx
+        a = (np.maximum(r['a_len'][row_of, col_of].astype(float), dx * dx) / dx
              if which == 'lines' else area / dx)
         v = a * (area / hs.A_0) ** hs.M_OVER_N
         F = np.zeros((nr, nc))

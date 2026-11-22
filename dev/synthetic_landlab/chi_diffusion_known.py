@@ -5,7 +5,7 @@ Inputs: RUN, a run directory of run_lem.py after export_dem.py and
 verify_dem.py (dem_2m.tif, crossover_cells.tif, params.json), and LINES, the
 output directory of
     python3 dev/flowline_heads/flowline_convergence.py RUN/dem_2m.tif LINES
-(a_line, a_lost, a_d8, filled; packed here into LINES/rasters.npz).
+(a_len, a_line, a_lost, a_d8, filled; packed here into LINES/rasters.npz).
 
 The "field heads" handed to chi_diffusion.py are KNOWN TIPS, from the run's
 own terms: with S the drop to the D8 receiver over the step and
@@ -63,7 +63,7 @@ def main(run, lines):
               '%.6f; U / D = %.6f 1/m'
               % (Kv, Dv, ((fields['K'] == Kv) & (fields['D'] == Dv)).sum(),
                  Dv / (Kv * hs.A_0**m), U / (Kv * hs.A_0**m), U / Dv))
-    r = {k: np.load(os.path.join(lines, k + '.npy')) for k in ('a_line', 'a_lost', 'a_d8', 'filled')}
+    r = {k: np.load(os.path.join(lines, k + '.npy')) for k in ('a_len', 'a_line', 'a_lost', 'a_d8', 'filled')}
     np.savez(os.path.join(lines, 'rasters.npz'), **r)
     fi = dreich.build_flowinfo(r['filled'], cellsize=dx)
     dreich.contributing_area(fi)
