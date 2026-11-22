@@ -122,3 +122,4 @@ dev/synthetic_landlab/runs/*.npy
 dev/synthetic_landlab/runs/*.log
 dev/synthetic_landlab/runs/**/*.png
 !dev/synthetic_landlab/runs/**/hillshade.png
+dev/synthetic_landlab/runs/**/*.npz
