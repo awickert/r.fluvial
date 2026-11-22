@@ -128,3 +128,9 @@ dev/flowline_heads/*/zero_curvature/turnarounds_sigma0m.csv
 dev/flowline_heads/*/zero_curvature/turnarounds_sigma1m.csv
 dev/flowline_heads/*/zero_curvature/sigma*/*.npy
 dev/flowline_heads/*/zero_curvature/sigma*/*.npz
+dev/flowline_heads/*/colluvial_alluvial/**/*.npz
+dev/flowline_heads/*/colluvial_alluvial/**/*.npy
+dev/flowline_heads/*/colluvial_alluvial/*.npz
+dev/flowline_heads/*/colluvial_alluvial/*.npy
+dev/flowline_heads/*/colluvial_alluvial/transition.csv
+dev/flowline_heads/*/colluvial_alluvial/heads.csv
