@@ -20,8 +20,11 @@ TURN_MIN.
 
 Compared with, both by D8 routing on the same DEM:
   routed tips   concave cells (Laplacian >= 0) that no concave cell drains into;
-  model tops    cells with I = K A^m S / U >= I_TOP that no such cell drains
-                into (I_TOP is a cut of mine on the known answer).
+  model tops    cells with I = K A^m S / E >= I_TOP that no such cell drains
+                into (I_TOP is a cut of mine on the known answer; E = U, or
+                in a layered snapshot each cell's own K and E: known_share.py).
+In a layered snapshot the distance from each turnaround to the nearest layer
+contact is printed too, and the contacts are drawn in yellow.
 Printed for each W in WS: the local maxima by size of turn, the turnarounds,
 and the distances between the sets. Figure: for W = WS[0].
 
@@ -30,7 +33,6 @@ than it goes on), EPS, I_TOP.
 
     python3 dev/synthetic_landlab/zero_curvature_tips.py RUN LINES OUT.png
 """
-import json
 import os
 import sys
 
@@ -45,6 +47,8 @@ from scipy.spatial import cKDTree  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from rivernetworkx import dreich  # noqa: E402
+import known_share  # noqa: E402
+from osgeo import gdal  # noqa: E402
 
 DS = 0.5                    # m
 WS = (4.0, 8.0, 16.0)       # m
@@ -72,7 +76,7 @@ def turning(p, closed, k):
 
 
 def main(run, lines, out):
-    p = json.load(open(os.path.join(run, 'params.json')))
+    p, fields, layered = known_share.load(run)
     U, K, m, dx = p['U_m_per_yr'], p['K'], p['m'], p['dx_m']
     filled = np.load(os.path.join(lines, 'rasters.npz'))['filled']
     zf = filled.astype(float)
@@ -94,7 +98,22 @@ def main(run, lines, out):
     area = fi['ncontrib'] * dx * dx
     z = zf[row_of, col_of]
     step = np.where(fi['flc'] == 2, np.sqrt(2.0) * dx, dx)
-    inc = K * area**m * (z - z[recv]) / step / U
+    inc = np.nan_to_num(known_share.share(p, fields, row_of, col_of, area,
+                                          (z - z[recv]) / step))
+    contact = None
+    if layered:
+        layer = gdal.Open(os.path.join(run, 'layer_2m.tif')).ReadAsArray().astype(float)
+        edge = np.zeros(layer.shape, bool)
+        edge[:, :-1] |= layer[:, :-1] != layer[:, 1:]
+        edge[:-1, :] |= layer[:-1, :] != layer[1:, :]
+        ii, jj = np.nonzero(edge)
+        contact = cKDTree(np.column_stack((xs[jj], ys[ii])))
+        rng = np.random.default_rng(0)
+        rnd = np.column_stack((rng.uniform(0, nc * dx, 20000), rng.uniform(0, nr * dx, 20000)))
+        print('layer contacts: %d cells with a different layer to the east or north; '
+              'distance from 20000 random points (seed 0) to the nearest: quartiles '
+              '%.1f %.1f %.1f m' % ((len(ii),) + tuple(np.percentile(
+                  contact.query(rnd)[0], [25, 50, 75]))))
     conc = np.nan_to_num(lap, nan=-1.0)[row_of, col_of] >= 0
     has = recv != np.arange(N)
     cx, cy = xs[col_of], ys[row_of]
@@ -154,6 +173,12 @@ def main(run, lines, out):
             '%d-%d: %d' % (lo, lo + 15, ((turns >= lo) & (turns < lo + 15)).sum())
             for lo in range(0, 180, 15)))
         print('  turnarounds (turn >= %g): %d' % (TURN_MIN, sel.sum()))
+        if layered and sel.any():
+            d = contact.query(peaks[sel])[0]
+            print('    turnaround to the nearest layer contact [m]: quartiles %.1f %.1f %.1f; '
+                  'within 3, 5, 10 m: %.2f %.2f %.2f'
+                  % (tuple(np.percentile(d, [25, 50, 75]))
+                     + tuple(np.mean(d <= r_) for r_ in (3, 5, 10))))
         for name, r in ref.items():
             for a_name, a, b in (('turnaround to the nearest of the %s' % name, peaks[sel], r),
                                  ('%s to the nearest turnaround' % name[:-1], r, peaks[sel])):
@@ -170,6 +195,9 @@ def main(run, lines, out):
     t, r = found[WS[0]], ref['routed tips']
     for ax, win, s in ((axs[0], ext, 6), (axs[1], ZOOM, 40)):
         ax.imshow(shade, cmap='gray', extent=ext, vmin=0.1, vmax=1.0)
+        if layered:
+            ax.contour(xs, ys, layer, levels=np.arange(layer.min() + 0.5, layer.max()),
+                       colors='#ffd400', linewidths=0.4 if s < 10 else 0.9)
         ax.contour(xs, ys, lap, levels=[0.0], colors='#e6007e', linewidths=0.4 if s < 10 else 1.0)
         ax.scatter(r[:, 0], r[:, 1], s=s * 2.6, facecolors='none', edgecolors='#1f6fd0',
                    linewidths=0.6 if s < 10 else 1.3,
@@ -183,7 +211,8 @@ def main(run, lines, out):
         ax.set_ylabel('distance north [m]')
     x0, x1, y0, y1 = ZOOM
     axs[0].plot([x0, x1, x1, x0, x0], [y0, y0, y1, y1, y0], color='k', lw=1)
-    axs[0].set_title('zero-curvature line (magenta) and its turnarounds')
+    axs[0].set_title('zero-curvature line (magenta) and its turnarounds'
+                     + ('; layer contacts (yellow)' if layered else ''))
     axs[1].set_title('the outlined window')
     h, lab = axs[1].get_legend_handles_labels()
     fig.legend(h, lab, loc='lower center', ncols=2, frameon=False, fontsize=11)

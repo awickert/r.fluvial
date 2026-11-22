@@ -11,8 +11,11 @@ diffusion. At every cell the share that is stream power's is
 (a = a_line / cell, floored at one cell; A the D8 area; A_0 and m
 chi_diffusion.py's). F = 1/2 is the cross-over, a (A/A_0)^m = l_c. It uses
 the DEM and LC only.
-The known share is I = K A^m S / U, S the drop to the D8 receiver over the
-step, from the run's own K, U and m (clipped to 0-1 for the figure only).
+The known share is I = K A^m S / E, S the drop to the D8 receiver over the
+step, from the run's own K, U and m (E = U; in a layered snapshot each
+cell's own K and E: known_share.py; nan cells are left out of the counts)
+(clipped to 0-1 for the figure only). In a layered snapshot the layer
+contacts are drawn in yellow.
 The black line is the 1/2 contour of each, on cell values, no smoothing.
 The magenta line, the same on both rows, is where the ground's curvature is
 zero: the 0 contour of the five-point Laplacian of the DEM,
@@ -23,7 +26,6 @@ Cells on the DEM's edge are left out of the counts.
 
     python3 dev/synthetic_landlab/chi_diffusion_domains.py RUN LINES LC OUT.png
 """
-import json
 import os
 import sys
 
@@ -38,6 +40,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'flowline_heads'))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 import hillslope_channel_split as hs  # noqa: E402
 from rivernetworkx import dreich  # noqa: E402
+import known_share  # noqa: E402
+from osgeo import gdal  # noqa: E402
 
 ZOOM = (300.0, 700.0, 500.0, 900.0)   # m from the west and south edges: x0, x1, y0, y1
 ZOOM2 = (425.0, 525.0, 635.0, 735.0)  # one valley's upper end, inside ZOOM
@@ -45,7 +49,7 @@ ZOOM2 = (425.0, 525.0, 635.0, 735.0)  # one valley's upper end, inside ZOOM
 
 def main(run, lines, lc, out):
     lc = float(lc)
-    p = json.load(open(os.path.join(run, 'params.json')))
+    p, fields, layered = known_share.load(run)
     U, K, m, dx = p['U_m_per_yr'], p['K'], p['m'], p['dx_m']
     r = np.load(os.path.join(lines, 'rasters.npz'))
     filled = r['filled']
@@ -61,13 +65,19 @@ def main(run, lines, lc, out):
     F = np.zeros((nr, nc))
     F[row_of, col_of] = v / (v + lc)
     I = np.zeros((nr, nc))
-    I[row_of, col_of] = K * area**m * (z - z[recv]) / step / U
+    I[row_of, col_of] = known_share.share(p, fields, row_of, col_of, area,
+                                          (z - z[recv]) / step)
     inner = np.zeros((nr, nc), bool)
     inner[1:-1, 1:-1] = True
+    inner &= np.isfinite(I)
+    I = np.nan_to_num(I)
+    layer = (gdal.Open(os.path.join(run, 'layer_2m.tif')).ReadAsArray().astype(float)
+             if layered else None)
     f, k = F[inner] >= 0.5, I[inner] >= 0.5
     print('l_c = %g m; a from the traced lines; A_0 = %g m^2; m = %g; U %g, K %g'
           % (lc, hs.A_0, hs.M_OVER_N, U, K))
-    print('cells not on the edge: %d' % inner.sum())
+    print('cells not on the edge%s: %d' % (' and with E enough for I' if layered else '',
+                                           inner.sum()))
     print('  fluvial (>= 1/2) by chi_D: %d (%.4f); known: %d (%.4f)'
           % (f.sum(), f.mean(), k.sum(), k.mean()))
     print('  both fluvial %d; chi_D only %d; known only %d; both hillslope %d'
@@ -89,7 +99,7 @@ def main(run, lines, lc, out):
              + tuple(np.percentile(F[inner][c], [25, 50, 75]))))
     print('  convex cells (Laplacian < 0) with known I >= 1/2: %d; with F >= 1/2: %d'
           % ((~c & k).sum(), (~c & f).sum()))
-    print('  Laplacian [1/m] by known I (U/D = %g): ' % (U / p['D_m2_per_yr']) + '; '.join(
+    print('  Laplacian [1/m] by known I (base U/D = %g): ' % (U / p['D_m2_per_yr']) + '; '.join(
         'I %.1f-%.1f: median %.5f' % (lo, hi, np.median(
             lap[inner][(I[inner] >= lo) & (I[inner] < hi)]))
         for lo, hi in ((0, 0.1), (0.4, 0.6), (0.6, 0.9))))
@@ -113,6 +123,11 @@ def main(run, lines, lc, out):
             ax.contour(np.linspace(dx / 2, nc * dx - dx / 2, nc),
                        np.linspace(nr * dx - dx / 2, dx / 2, nr), lap, levels=[0.0],
                        colors='#e6007e', linewidths=(0.3, 0.8, 1.8)[j])
+            if layered:
+                ax.contour(np.linspace(dx / 2, nc * dx - dx / 2, nc),
+                           np.linspace(nr * dx - dx / 2, dx / 2, nr), layer,
+                           levels=np.arange(layer.min() + 0.5, layer.max()),
+                           colors='#ffd400', linewidths=(0.4, 0.8, 1.4)[j])
             ax.set_xlim(win[0], win[1])
             ax.set_ylim(win[2], win[3])
             ax.set_xlabel('distance east [m]')
@@ -126,7 +141,8 @@ def main(run, lines, lc, out):
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     cb = fig.colorbar(im, cax=fig.add_axes([0.25, 0.05, 0.5, 0.012]), orientation='horizontal')
     cb.set_label('share of the work done by stream power (0 hillslope, 1 fluvial); '
-                 'black line: share 1/2; magenta line: zero curvature of the ground')
+                 'black line: share 1/2; magenta line: zero curvature of the ground'
+                 + ('; yellow: layer contacts' if layered else ''))
     fig.savefig(out, dpi=120)
     print('figure: %s' % out)
 

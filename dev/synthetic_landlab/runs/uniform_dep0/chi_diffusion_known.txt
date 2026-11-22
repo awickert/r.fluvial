@@ -1,8 +1,9 @@
 RUN dev/synthetic_landlab/runs/uniform_dep0: U 0.0001 m/yr, K 1e-05, D 0.02 m^2/yr, m 0.525, n 1; cells of 2 m
-KNOWN (from the parameters, with chi_diffusion.py's A_0 = 1000 m^2): l_c = D / (K A_0^m) = 53.2145 m; k_s = U / (K A_0^m) = 0.266073; U / D = 0.005000 1/m; cross-over where a (A/A_0)^m = l_c: with a = A / dx, at A = 230.15 m^2
-I = K A^m S / U over 360000 cells: 11772 with I >= 1/2. Known tips (not on the DEM's edge): 1531, written to dev/synthetic_landlab/runs/uniform_dep0/flowline/known_tips.csv
+KNOWN (with chi_diffusion.py's A_0 = 1000 m^2), for each pair of K and D on the DEM:
+  K 1e-05, D 0.02 (360000 cells): l_c = D / (K A_0^m) = 53.2145 m; k_s = U / (K A_0^m) = 0.266073; U / D = 0.005000 1/m
+I = K A^m S / E over 360000 cells: 11772 with I >= 1/2. Known tips (not on the DEM's edge): 1531, written to dev/synthetic_landlab/runs/uniform_dep0/flowline/known_tips.csv
   at the known tips: I quartiles 0.507 0.514 0.540; D8 area [m^2] 164 192 232; D8 area of the largest donor [m^2] 148 176 212
-  for comparison, the 904 cells of crossover_cells.tif: I quartiles 0.310 0.424 0.554; D8 area [m^2] 232 232 244; share that are known tips 0.17
+  for comparison, the 904 cells of crossover_cells.tif (with E enough for I): I quartiles 0.310 0.424 0.554; D8 area [m^2] 232 232 244; share that are known tips 0.17
 
 ---- chi_diffusion.py ----
 One chi for the whole path: stream power and hillslope diffusion together,
