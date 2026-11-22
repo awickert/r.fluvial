@@ -13,7 +13,11 @@ chi_diffusion.py's). F = 1/2 is the cross-over, a (A/A_0)^m = l_c. It uses
 the DEM and LC only.
 The known share is I = K A^m S / U, S the drop to the D8 receiver over the
 step, from the run's own K, U and m (clipped to 0-1 for the figure only).
-The line drawn is the 1/2 contour of each, on cell values, no smoothing.
+The black line is the 1/2 contour of each, on cell values, no smoothing.
+The magenta line, the same on both rows, is where the ground's curvature is
+zero: the 0 contour of the five-point Laplacian of the DEM,
+(sum of the four edge neighbors - 4 z) / dx^2, no smoothing. Printed for
+it: the cells with Laplacian >= 0 and the two shares there and just outside.
 Printed: cells on each side of 1/2 by both, and the rank correlation.
 Cells on the DEM's edge are left out of the counts.
 
@@ -36,6 +40,7 @@ import hillslope_channel_split as hs  # noqa: E402
 from rivernetworkx import dreich  # noqa: E402
 
 ZOOM = (300.0, 700.0, 500.0, 900.0)   # m from the west and south edges: x0, x1, y0, y1
+ZOOM2 = (425.0, 525.0, 635.0, 735.0)  # one valley's upper end, inside ZOOM
 
 
 def main(run, lines, lc, out):
@@ -71,6 +76,23 @@ def main(run, lines, lc, out):
           'known fluvial: %.3f' % ((f & k).sum() / k.sum(), (f & k).sum() / f.sum()))
     print('  rank correlation of F with I over those cells: %.3f'
           % spearmanr(F[inner], I[inner])[0])
+    zf = filled.astype(float)
+    lap = np.zeros((nr, nc))
+    lap[1:-1, 1:-1] = (zf[:-2, 1:-1] + zf[2:, 1:-1] + zf[1:-1, :-2] + zf[1:-1, 2:]
+                       - 4 * zf[1:-1, 1:-1]) / dx**2
+    c = lap[inner] >= 0
+    print('  Laplacian >= 0 (concave or flat): %d cells (%.4f); of them known '
+          'fluvial (I >= 1/2) %.3f, fluvial by chi_D %.3f'
+          % (c.sum(), c.mean(), (c & k).sum() / c.sum(), (c & f).sum() / c.sum()))
+    print('    known I there: quartiles %.3f %.3f %.3f; F there: %.3f %.3f %.3f'
+          % (tuple(np.percentile(I[inner][c], [25, 50, 75]))
+             + tuple(np.percentile(F[inner][c], [25, 50, 75]))))
+    print('  convex cells (Laplacian < 0) with known I >= 1/2: %d; with F >= 1/2: %d'
+          % ((~c & k).sum(), (~c & f).sum()))
+    print('  Laplacian [1/m] by known I (U/D = %g): ' % (U / p['D_m2_per_yr']) + '; '.join(
+        'I %.1f-%.1f: median %.5f' % (lo, hi, np.median(
+            lap[inner][(I[inner] >= lo) & (I[inner] < hi)]))
+        for lo, hi in ((0, 0.1), (0.4, 0.6), (0.6, 0.9))))
     for lo, hi in ((0, 0.1), (0.1, 0.3), (0.3, 0.5), (0.5, 0.7), (0.7, 0.9), (0.9, 9)):
         s = (I[inner] >= lo) & (I[inner] < hi)
         print('  known I in [%.1f, %s): %7d cells; F quartiles %.3f %.3f %.3f'
@@ -78,27 +100,33 @@ def main(run, lines, lc, out):
                  + tuple(np.percentile(F[inner][s], [25, 50, 75]))))
 
     ext = (0, nc * dx, 0, nr * dx)
-    fig, axs = plt.subplots(2, 2, figsize=(14, 14.6))
+    fig, axs = plt.subplots(2, 3, figsize=(21, 14.6))
     rows = ((F, r'from $\chi$ with diffusion ($\ell_c$ = %g m; DEM only)' % lc),
             (np.clip(I, 0, 1), r'known: $K A^m S / U$'))
     for i, (g, name) in enumerate(rows):
-        for j, win in enumerate((ext, ZOOM)):
+        for j, win in enumerate((ext, ZOOM, ZOOM2)):
             ax = axs[i, j]
             im = ax.imshow(g, cmap='BrBG', vmin=0, vmax=1, extent=ext, interpolation='nearest')
             ax.contour(np.linspace(dx / 2, nc * dx - dx / 2, nc),
                        np.linspace(nr * dx - dx / 2, dx / 2, nr), g, levels=[0.5],
-                       colors='k', linewidths=0.5 if j == 0 else 1.1)
+                       colors='k', linewidths=(0.5, 1.1, 2.0)[j])
+            ax.contour(np.linspace(dx / 2, nc * dx - dx / 2, nc),
+                       np.linspace(nr * dx - dx / 2, dx / 2, nr), lap, levels=[0.0],
+                       colors='#e6007e', linewidths=(0.3, 0.8, 1.8)[j])
             ax.set_xlim(win[0], win[1])
             ax.set_ylim(win[2], win[3])
             ax.set_xlabel('distance east [m]')
             ax.set_ylabel('distance north [m]')
-            ax.set_title(name + ('' if j == 0 else ': the outlined window'), fontsize=11)
+            ax.set_title(name + ('', ': the outlined window', ': one valley\'s upper end')[j],
+                         fontsize=11)
         x0, x1, y0, y1 = ZOOM
         axs[i, 0].plot([x0, x1, x1, x0, x0], [y0, y0, y1, y1, y0], color='0.3', lw=1)
+        x0, x1, y0, y1 = ZOOM2
+        axs[i, 1].plot([x0, x1, x1, x0, x0], [y0, y0, y1, y1, y0], color='0.3', lw=1)
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     cb = fig.colorbar(im, cax=fig.add_axes([0.25, 0.05, 0.5, 0.012]), orientation='horizontal')
     cb.set_label('share of the work done by stream power (0 hillslope, 1 fluvial); '
-                 'black line: 1/2')
+                 'black line: share 1/2; magenta line: zero curvature of the ground')
     fig.savefig(out, dpi=120)
     print('figure: %s' % out)
 
