@@ -1,0 +1,22 @@
+
+RASTERS has no a_line: a from D8 only.
+
+Field heads, a from D8: 53 paths, each with its own l_c.
+  l_c [m]: 25th 20, median 79.4, 75th 158; paths with l_c = 0 (ordinary chi fits best): 0
+  k_s, the slope of the one line: 25th 0.1106, median 0.2297, 75th 0.3573
+  RMS misfit of the one line, crest to end [m]: 25th 0.58, median 0.70, 75th 1.00; with ordinary chi: 3.38, 4.55, 6.14
+  cross-over minus head [m]: 25th -26, median 6, 75th 38; within 10, 20, 30 m: 0.13 0.28 0.42; D8 area at the cross-over [m^2]: 77, 273, 3550
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (53 paths with both positive): ratio 25th 0.36, median 0.58, 75th 0.93; rank correlation 0.11
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 3, 75th 40; within 10 m: 0.60
+
+Same-area cells, a from D8: 264 paths, each with its own l_c.
+  l_c [m]: 25th 2.51, median 10, 75th 79.4; paths with l_c = 0 (ordinary chi fits best): 1
+  k_s, the slope of the one line: 25th 0.0641, median 0.0993, 75th 0.2677
+  RMS misfit of the one line, crest to end [m]: 25th 0.62, median 0.99, 75th 1.38; with ordinary chi: 2.16, 3.61, 5.93
+  cross-over minus head [m]: 25th -88, median -50, 75th 9; within 10, 20, 30 m: 0.10 0.17 0.27; D8 area at the cross-over [m^2]: 20, 49, 557
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (261 paths with both positive): ratio 25th 0.75, median 1.66, 75th 3.77; rank correlation 0.37
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 14; within 10 m: 0.72
+
+One l_c for the landscape, a from D8: least total misfit over the 264 same-area paths at l_c = 79.4 m (over the field-head paths it would be 100 m). Applied unchanged:
+  Field heads (53): cross-over minus head [m]: 25th 7, median 43, 75th 71; within 10, 20, 30 m: 0.09 0.19 0.30; D8 area there [m^2]: 202, 252, 2903
+  Same-area cells (264): cross-over minus head [m]: 25th 4, median 24, 75th 57; within 10, 20, 30 m: 0.15 0.30 0.41; D8 area there [m^2]: 213, 272, 2685
