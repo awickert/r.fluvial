@@ -1,0 +1,123 @@
+Valley heads on a real DEM as the turnarounds of the zero-curvature line.
+(Andy, 22 November 2026; the method of dev/synthetic_landlab/zero_curvature_tips.py.)
+
+Inputs (none is written to): DEM, a bare-earth GeoTIFF in meters (used as it
+is: NOT pit-filled, since filling makes flats); HEADS, easting,northing of
+field heads, one header line; RASTERS, the directory of rasters.npz
+(flowline_convergence.py; only `a_d8`, for the comparison cells).
+
+For each SIGMA in SIGMAS:
+  the DEM after a Gaussian of standard deviation SIGMA [m] (edges: nearest
+  value; SIGMA 0 is the DEM itself) is WRITTEN to OUT/dem_sigma<SIGMA>m.tif
+  (float32, the DEM's georeference), for other tests on the same surfaces;
+  its five-point Laplacian, (sum of the four edge neighbors - 4 z) / dx^2;
+  the Laplacian's 0 contour, traced with matplotlib's contouring and
+  resampled every DS along its length (pieces of fewer than 2 W / DS + 1
+  points cannot hold a chord and are counted but give no turnaround);
+  the turn [degrees] at each point between chords W = max(W_OVER_SIGMA *
+  SIGMA, W_MIN) long, positive TOWARDS the concave side (read EPS to the
+  line's left); TURNAROUNDS are its local maxima within W either way of at
+  least TURN_MIN. They are written to OUT/turnarounds_sigma<SIGMA>m.csv
+  (easting, northing, turn).
+
+Scoring, as geonet_compare.py: turnarounds inside the field survey (the
+convex hull of the field heads grown by BUFFER); recall at r (field heads
+with a turnaround within r) and precision at r (in-survey turnarounds with
+a field head within r), r in RADII. Beside the recall, the same for
+COMPARISON CELLS: N_DRAW per head, drawn at random (seed 0) from cells whose
+a_d8 is within AREA_TOL of the cell at the head and at least EDGE from the
+DEM's edge (head_profiles' rule). Also the elevation of the nearest
+turnaround minus the field head's, on the DEM itself.
+
+Figure OUT/map.png: for each SIGMA in FIG_SIGMAS, the hillshade of the DEM
+around the field heads (PAD beyond them), the zero-curvature line, the
+turnarounds and the field heads.
+
+Choices (Claude's, none fitted): FIG_SIGMAS, PAD, SIGMAS (Andy's 1 to 32 m, and 0), DS,
+W_OVER_SIGMA (from the synthetic sweep, where turnarounds first appeared at
+chords of about 4 SIGMA), W_MIN, TURN_MIN, EPS; BUFFER and RADII are
+geonet_compare's.
+
+    python3 dev/flowline_heads/zero_curvature_heads.py DEM HEADS RASTERS OUT
+
+DEM mbr_dem_1m_clip.tif: 2458 x 1799 cells of 1 m (not pit-filled). Field heads: 53. Comparison cells: 1060 (20 per head, a_d8 within a factor 1.1, >= 50 m from the edge, seed 0).
+Chord W = max(4 SIGMA, 4 m); turnaround: local maximum of the turn towards the concave side >= 90 degrees.
+
+SIGMA = 0 m; W = 4 m
+  concave cells (Laplacian >= 0): 0.481 of the DEM. Zero-curvature line: 137652 pieces (38620 long enough for a chord), 2264 km
+  local maxima of the turn, by size [degrees]: 0-15: 14573; 15-30: 15046; 30-45: 12753; 45-60: 11307; 60-75: 10351; 75-90: 9919; 90-105: 9929; 105-120: 10722; 120-135: 13888; 135-150: 21093; 150-165: 25295; 165-180: 11759
+  turnarounds: 92686; inside the field survey (hull + 50 m): 20142
+  radius [m]:                          10    30    50
+  recall (field heads):              0.92  1.00  1.00
+  the same for comparison cells:     0.99  1.00  1.00
+  precision (in-survey turnarounds):  0.01   0.12   0.28
+  distance from a field head to the nearest turnaround [m]: 25th 3.1, median 4.4, 75th 5.9; comparison cells: 2.2, 3.5, 5.1
+  elevation of that turnaround minus the field head's [m]: 25th -0.1, median 0.3, 75th 1.1; turnaround higher: 37 of 53
+
+SIGMA = 1 m (smoothed DEM written to dev/flowline_heads/mbr/zero_curvature/dem_sigma1m.tif); W = 4 m
+  concave cells (Laplacian >= 0): 0.442 of the DEM. Zero-curvature line: 34731 pieces (18397 long enough for a chord), 1114 km
+  local maxima of the turn, by size [degrees]: 0-15: 11229; 15-30: 11030; 30-45: 8437; 45-60: 6712; 60-75: 5441; 75-90: 4882; 90-105: 5054; 105-120: 6540; 120-135: 9127; 135-150: 10341; 150-165: 6215; 165-180: 2135
+  turnarounds: 39412; inside the field survey (hull + 50 m): 8629
+  radius [m]:                          10    30    50
+  recall (field heads):              0.74  1.00  1.00
+  the same for comparison cells:     0.87  1.00  1.00
+  precision (in-survey turnarounds):  0.01   0.12   0.28
+  distance from a field head to the nearest turnaround [m]: 25th 4.7, median 7.6, 75th 10.1; comparison cells: 3.3, 5.7, 8.1
+  elevation of that turnaround minus the field head's [m]: 25th 0.1, median 1.2, 75th 2.0; turnaround higher: 41 of 53
+
+SIGMA = 2 m (smoothed DEM written to dev/flowline_heads/mbr/zero_curvature/dem_sigma2m.tif); W = 8 m
+  concave cells (Laplacian >= 0): 0.420 of the DEM. Zero-curvature line: 8620 pieces (4216 long enough for a chord), 563 km
+  local maxima of the turn, by size [degrees]: 0-15: 3546; 15-30: 3346; 30-45: 2275; 45-60: 1578; 60-75: 1143; 75-90: 1022; 90-105: 980; 105-120: 1232; 120-135: 1663; 135-150: 2343; 150-165: 1995; 165-180: 645
+  turnarounds: 8858; inside the field survey (hull + 50 m): 1947
+  radius [m]:                          10    30    50
+  recall (field heads):              0.25  1.00  1.00
+  the same for comparison cells:     0.44  0.99  1.00
+  precision (in-survey turnarounds):  0.01   0.13   0.29
+  distance from a field head to the nearest turnaround [m]: 25th 10.1, median 13.5, 75th 17.4; comparison cells: 7.1, 11.2, 16.9
+  elevation of that turnaround minus the field head's [m]: 25th -0.2, median 1.8, 75th 2.9; turnaround higher: 39 of 53
+
+SIGMA = 4 m (smoothed DEM written to dev/flowline_heads/mbr/zero_curvature/dem_sigma4m.tif); W = 16 m
+  concave cells (Laplacian >= 0): 0.430 of the DEM. Zero-curvature line: 1748 pieces (946 long enough for a chord), 272 km
+  local maxima of the turn, by size [degrees]: 0-15: 971; 15-30: 905; 30-45: 608; 45-60: 358; 60-75: 261; 75-90: 190; 90-105: 229; 105-120: 267; 120-135: 391; 135-150: 435; 150-165: 357; 165-180: 113
+  turnarounds: 1792; inside the field survey (hull + 50 m): 372
+  radius [m]:                          10    30    50
+  recall (field heads):              0.04  0.68  0.91
+  the same for comparison cells:     0.10  0.61  0.92
+  precision (in-survey turnarounds):  0.01   0.16   0.35
+  distance from a field head to the nearest turnaround [m]: 25th 15.4, median 21.1, 75th 32.9; comparison cells: 16.1, 25.7, 37.4
+  elevation of that turnaround minus the field head's [m]: 25th 2.1, median 3.2, 75th 5.4; turnaround higher: 48 of 53
+
+SIGMA = 8 m (smoothed DEM written to dev/flowline_heads/mbr/zero_curvature/dem_sigma8m.tif); W = 32 m
+  concave cells (Laplacian >= 0): 0.468 of the DEM. Zero-curvature line: 446 pieces (257 long enough for a chord), 144 km
+  local maxima of the turn, by size [degrees]: 0-15: 247; 15-30: 222; 30-45: 141; 45-60: 87; 60-75: 68; 75-90: 50; 90-105: 61; 105-120: 52; 120-135: 83; 135-150: 134; 150-165: 86; 165-180: 20
+  turnarounds: 436; inside the field survey (hull + 50 m): 97
+  radius [m]:                          10    30    50
+  recall (field heads):              0.08  0.26  0.49
+  the same for comparison cells:     0.02  0.19  0.48
+  precision (in-survey turnarounds):  0.04   0.15   0.35
+  distance from a field head to the nearest turnaround [m]: 25th 29.9, median 50.7, 75th 61.2; comparison cells: 33.7, 51.7, 74.0
+  elevation of that turnaround minus the field head's [m]: 25th 1.1, median 3.8, 75th 11.3; turnaround higher: 43 of 53
+
+SIGMA = 16 m (smoothed DEM written to dev/flowline_heads/mbr/zero_curvature/dem_sigma16m.tif); W = 64 m
+  concave cells (Laplacian >= 0): 0.501 of the DEM. Zero-curvature line: 116 pieces (56 long enough for a chord), 74 km
+  local maxima of the turn, by size [degrees]: 0-15: 34; 15-30: 44; 30-45: 29; 45-60: 16; 60-75: 10; 75-90: 15; 90-105: 33; 105-120: 37; 120-135: 36; 135-150: 27; 150-165: 16; 165-180: 16
+  turnarounds: 165; inside the field survey (hull + 50 m): 50
+  radius [m]:                          10    30    50
+  recall (field heads):              0.04  0.11  0.43
+  the same for comparison cells:     0.01  0.10  0.27
+  precision (in-survey turnarounds):  0.04   0.10   0.44
+  distance from a field head to the nearest turnaround [m]: 25th 43.1, median 51.3, 75th 67.5; comparison cells: 47.8, 79.8, 128.6
+  elevation of that turnaround minus the field head's [m]: 25th 6.4, median 9.4, 75th 12.0; turnaround higher: 48 of 53
+
+SIGMA = 32 m (smoothed DEM written to dev/flowline_heads/mbr/zero_curvature/dem_sigma32m.tif); W = 128 m
+  concave cells (Laplacian >= 0): 0.503 of the DEM. Zero-curvature line: 24 pieces (16 long enough for a chord), 42 km
+  local maxima of the turn, by size [degrees]: 0-15: 13; 15-30: 10; 30-45: 5; 45-60: 2; 60-75: 4; 75-90: 6; 90-105: 6; 105-120: 17; 120-135: 15; 135-150: 14; 150-165: 4; 165-180: 0
+  turnarounds: 56; inside the field survey (hull + 50 m): 19
+  radius [m]:                          10    30    50
+  recall (field heads):              0.02  0.17  0.36
+  the same for comparison cells:     0.00  0.05  0.13
+  precision (in-survey turnarounds):  0.05   0.42   0.74
+  distance from a field head to the nearest turnaround [m]: 25th 38.5, median 69.9, 75th 111.1; comparison cells: 79.4, 145.0, 231.2
+  elevation of that turnaround minus the field head's [m]: 25th 2.9, median 7.1, 75th 10.1; turnaround higher: 47 of 53
+
+figure: dev/flowline_heads/mbr/zero_curvature/map.png
