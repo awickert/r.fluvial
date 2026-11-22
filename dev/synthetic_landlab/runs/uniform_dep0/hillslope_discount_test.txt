@@ -1,0 +1,27 @@
+known k_s 0.2661; l_c 53.215; head index 27 of 157
+f predicted vs 1-Ibar known along path (every 4th hillslope cell):
+[[4.00e+00 8.00e+00 1.00e+00 9.96e-01 4.00e-03]
+ [1.60e+01 8.00e+00 9.93e-01 9.90e-01 1.80e-02]
+ [2.80e+01 1.60e+01 9.82e-01 9.81e-01 3.90e-02]
+ [4.00e+01 2.40e+01 9.67e-01 9.69e-01 6.70e-02]
+ [5.20e+01 4.80e+01 9.49e-01 9.55e-01 1.05e-01]
+ [6.40e+01 3.20e+01 9.30e-01 9.38e-01 1.51e-01]
+ [7.60e+01 5.60e+01 9.09e-01 9.19e-01 2.02e-01]
+ [8.80e+01 5.60e+01 8.87e-01 8.98e-01 2.52e-01]
+ [2.68e+02 8.80e+01 8.72e-01 8.79e-01 5.26e-01]
+ [5.20e+02 8.80e+01 8.45e-01 8.60e-01 9.62e-01]]
+chi_h = a/lc               slope / RMS: whole 0.0004 / 4.89; crest-head 0.2055 / 0.12; head-end 0.0002 / 1.72
+chi_D blend                slope / RMS: whole 0.2777 / 0.25; crest-head 0.2580 / 0.19; head-end 0.2677 / 0.07
+a f/lc, f predicted        slope / RMS: whole 0.0058 / 2.71; crest-head 0.2237 / 0.10; head-end 0.0043 / 0.33
+a (1-Ibar)/lc, known I     slope / RMS: whole 0.0004 / 4.89; crest-head 0.2218 / 0.10; head-end 0.0003 / 1.72
+A_eff/dx/lc (all D8)       slope / RMS: whole 0.0060 / 2.68; crest-head 0.2557 / 0.53; head-end 0.0044 / 0.32
+
+hillslope cells of the path: |grad z| / path slope: quartiles [0.947 0.971 1.017]
+|grad z| / [(U/D) a_line f]: quartiles [0.728 0.802 0.986]
+|grad z| / [(U/D) A_eff/dx]: quartiles [0.926 1.01  1.158]
+straight-line crest-head distance 69.7 m; D8 path length 72.2 m
+all convex cells with I<1/2, A>=40 m^2 (184366): |grad z| / [(U/D) a_line f]: quartiles [0.747 0.891 1.113]
+all convex cells with I<1/2, A>=40 m^2 (184366): |grad z| / [(U/D) a_line (no discount)]: quartiles [0.662 0.788 0.98 ]
+all convex cells with I<1/2, A>=40 m^2 (184366): |grad z| / [(U/D) A_eff/dx]: quartiles [0.737 0.974 1.288]
+all convex cells with I<1/2, A>=40 m^2 (184366): |grad z| / [(U/D) A/dx (no discount)]: quartiles [0.627 0.873 1.188]
+steady-state check on those cells: (K A^m |grad z| - D lap)/U quartiles [0.997 1.001 1.011]
