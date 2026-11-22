@@ -1,0 +1,39 @@
+The zero-curvature line and the 50/50 line of chi with diffusion on one
+map, at each smoothing length. (Andy, 22 November 2026.)
+
+Inputs (none is written to): DEM, the bare-earth GeoTIFF (SIGMA 0, and the
+hillshade); SMOOTHED, the output directory of zero_curvature_heads.py and
+chi_diffusion_smoothed.py (dem_sigma<SIGMA>m.tif, sigma<SIGMA>m/rasters.npz,
+chi_diffusion_smoothed.txt); HEADS, the field heads; RASTERS0, the rasters
+directory of the DEM itself.
+
+Per SIGMA in zero_curvature_heads.SIGMAS, both lines are of the SAME smoothed
+surface:
+  zero curvature   the 0 contour of the five-point Laplacian of the smoothed
+                   DEM (not pit-filled), as zero_curvature_heads.py;
+  50/50            the 1/2 contour of F = v / (v + l_c), v = a (A / A_0)^m,
+                   as chi_diffusion_smoothed.py: a, A from that surface's
+                   rasters.npz, and l_c and the kind of `a` READ from the
+                   line 'SIGMA <SIGMA> m: one l_c for the landscape ...' of
+                   chi_diffusion_smoothed.txt (nothing is fitted here).
+Printed per SIGMA: l_c and `a` as read; the share of the DEM that is concave
+(Laplacian >= 0), that is fluvial (F >= 1/2), and that is both; and of the
+fluvial cells, the share that are concave.
+Figure SMOOTHED/curvature_chi_contours.png: hillshade of DEM (light from the
+northwest at 45 degrees), PAD around the field heads.
+
+    python3 dev/flowline_heads/curvature_chi_contours.py DEM SMOOTHED HEADS RASTERS0
+
+Columns: SIGMA [m]; l_c [m] and `a`, as read; share of the DEM concave (Laplacian >= 0); fluvial (F >= 1/2); both; of the fluvial cells, share concave; of the concave cells, share fluvial.
+    0     100 lines  0.482  0.034  0.029  0.858  0.060
+    1     100 lines  0.443  0.030  0.026  0.868  0.058
+    2     100 lines  0.421  0.027  0.023  0.876  0.056
+    4  79.4328 lines  0.431  0.033  0.029  0.887  0.067
+    8  63.0957 lines  0.469  0.052  0.048  0.918  0.102
+   16  63.0957 lines  0.503  0.073  0.071  0.979  0.142
+   32  63.0957 lines  0.505  0.118  0.117  0.993  0.232
+   48  50.1187 lines  0.504  0.224  0.220  0.982  0.437
+   64  63.0957 lines  0.502  0.237  0.230  0.971  0.458
+   96  79.4328 lines  0.505  0.312  0.290  0.930  0.574
+  128  79.4328 lines  0.486  0.443  0.366  0.824  0.752
+figure: dev/flowline_heads/mbr/zero_curvature/curvature_chi_contours.png
