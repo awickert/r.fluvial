@@ -35,7 +35,8 @@ smallest squared misfit of one line in chi_D-z. Then:
   how far the cross-over moves as the path is cut at each A_end in A_ENDS.
 
 a is A_D8 / cell (so a (A/A_0)^m rises steadily down a path and the cross-over
-is one cell) and, as a second run, from the traced lines. m = M_OVER_N and A_0
+is one cell) and, as a second run where RASTERS holds a_line, from the traced
+lines. main() returns the one l_c for the landscape of each run. m = M_OVER_N and A_0
 are dreich's defaults. Inputs and the other choices are those of
 hillslope_channel_split.py; LC_GRID is this script's.
 
@@ -92,8 +93,12 @@ def main(rasters, dem_path, heads_path, snap=hp.SNAP_DISTS[0]):
     row_of, col_of, fd = fi['row_of'], fi['col_of'], fi['fd']
     area = fi['ncontrib'] * dx * dx
     z_n = filled[row_of, col_of].astype(float)
-    a_spec = {'D8': area / dx,
-              'lines': np.maximum(r['a_line'][row_of, col_of].astype(float), dx * dx) / dx}
+    a_spec = {'D8': area / dx}
+    if 'a_line' in r:
+        a_spec['lines'] = np.maximum(r['a_line'][row_of, col_of].astype(float), dx * dx) / dx
+    else:
+        print('\nRASTERS has no a_line: a from D8 only.')
+    landscape = {}
     zs = gaussian_filter(filled.astype(float), hs.SIGMA / dx)
     g0, g1 = np.gradient(zs, dx)
     lap = (np.gradient(g0, dx, axis=0) + np.gradient(g1, dx, axis=1))[row_of, col_of]
@@ -137,7 +142,7 @@ def main(rasters, dem_path, heads_path, snap=hp.SNAP_DISTS[0]):
             out.append((path, k0))
         return out
 
-    for which in ('D8', 'lines'):
+    for which in a_spec:
         a = a_spec[which]
         sets = {'Field heads': collect(heads, a), 'Same-area cells': collect(pick, a)}
         sse_all = {}
@@ -184,6 +189,7 @@ def main(rasters, dem_path, heads_path, snap=hp.SNAP_DISTS[0]):
         # one l_c for the landscape, from the comparison paths only
         j = int(np.argmin(sse_all['Same-area cells']))
         lc = LC_GRID[j]
+        landscape[which] = lc
         jf = int(np.argmin(sse_all['Field heads']))
         print('\nOne l_c for the landscape, a from %s: least total misfit over the %d '
               'same-area paths at l_c = %.3g m (over the field-head paths it would be '
@@ -201,6 +207,7 @@ def main(rasters, dem_path, heads_path, snap=hp.SNAP_DISTS[0]):
                   '%.0f, %.0f' % ((name, dpos.size) + q(dpos)
                                  + tuple(np.mean(np.abs(dpos) <= w_) for w_ in (10, 20, 30))
                                  + q(np.array(ar))))
+    return landscape
 
 
 if __name__ == '__main__':
