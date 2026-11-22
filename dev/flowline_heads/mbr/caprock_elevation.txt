@@ -1,0 +1,81 @@
+Is the constant-gradient reach of the slope-area plot at Mid Bailey Run set
+by rock (a fixed height against the Ames limestone) or by drainage area?
+(Andy, 22 November 2026: "The slope break at/above the valley heads indicates
+a cap rock that is less erodible." "Do the cap rock test against elevation.")
+
+Inputs: RASTERS (rasters.npz of the DEM smoothed with a Gaussian of 2 m and
+then pit-filled, from chi_diffusion_smoothed.py; `filled` and `a_d8` are
+used), DEM (georeference only), AMES (GeoJSON of the mapped line of the Ames
+limestone, as in mbr_geology.py), HEADS (field heads, easting,northing), OUT
+(figure).
+
+Gradient is the magnitude of np.gradient of `filled`. Height h of a cell is
+its elevation minus that of a PLANE fitted by least squares to the Ames line
+(points every STEP along it, elevations from `filled`): the mapped line is
+taken as the trace of one planar bed. The plane, its dip, and the misfit of
+the line's points about it are printed.
+
+Cells used: A_LO <= a_d8 < A_HI and at least EDGE from the DEM's edge.
+Printed:
+ 1. Per area bin (AREA_PER_DECADE bins per decade): cells, median gradient,
+    h at the 10th, 25th, 50th, 75th, 90th percentile.
+ 2. The table of median gradient, area bin by height band of BAND; a cell of
+    the table with fewer than N_MIN cells is left blank. Below it, per height
+    band, theta: minus the least-squares slope of log10 (median gradient)
+    against log10 (bin-center area) over the bins printed in that band, for
+    A < A_BREAK and for A >= A_BREAK.
+ 3. How much of the rank of the gradient each grouping accounts for: 1 minus
+    (sum of squares of rank about the group means) / (sum of squares about the
+    one mean), for area bins alone, height bands alone, and the two together.
+    No cell is left out and nothing is fitted.
+ 4. h of the field heads.
+
+Choices (Claude's, none fitted; each a proposal): A_LO 316 m^2, A_HI 1e5 m^2,
+4 area bins per decade, BAND 8 m, N_MIN 30, A_BREAK 1e4 m^2 (the break of the
+stacked slope-area plot, colluvial_alluvial/REPORT.md), STEP 5 m, EDGE 50 m
+(head_profiles' rule).
+
+    python3 dev/flowline_heads/caprock_elevation.py RASTERS DEM AMES HEADS OUT
+
+RASTERS dev/flowline_heads/mbr/zero_curvature/sigma2m: 2458 x 1799 cells of 1 m; elevation 207.3 to 306.3 m
+
+Ames line: 3284 points every 5 m inside the DEM; elevation 25th, median, 75th: 273.6, 277.1, 280.6 m.
+Plane through them: 277.0 m at the centroid; gradient -0.00617 east, +0.00055 north (dip 6.19 m per km towards azimuth 95); misfit of the points about it: RMS 2.8 m, 10th to 90th percentile -4.1 to +3.5 m (about the one mean: RMS 4.5 m).
+Plane elevation over the DEM: 270.4 to 282.9 m.
+
+Cells used: 316.228 <= a_d8 < 100000 m^2 and >= 50 m from the edge: 89530 (0.0202 of the DEM). Gradient exactly 0 (pit-filled flats): 0 of them.
+
+1. Per area bin. Columns: a_d8 [m^2]; cells; median gradient; h [m] at the 10th, 25th, 50th, 75th, 90th percentile.
+    316-562      27218  0.225   -54.2  -45.5  -23.1   -9.3   +0.2
+    562-1000     18775  0.229   -54.0  -46.5  -21.9   -9.7   -0.9
+   1000-1778     12552  0.232   -54.5  -46.9  -24.2  -11.5   -3.5
+   1778-3162      8422  0.245   -55.7  -47.7  -25.0  -12.4   -5.4
+   3162-5623      5239  0.211   -56.6  -50.9  -28.8  -14.9   -7.8
+   5623-10000     4905  0.218   -55.9  -42.9  -29.9  -20.6  -12.0
+  10000-17783     4396  0.170   -53.6  -45.1  -34.0  -25.0  -18.2
+  17783-31623     3367  0.120   -54.0  -50.4  -41.5  -32.7  -23.9
+  31623-56234     2232  0.084   -56.3  -47.1  -39.9  -31.2  -27.6
+  56234-100000    2424  0.060   -51.3  -47.4  -41.7  -35.0  -30.1
+
+2. Median gradient, height band (rows, h [m]) by area bin (columns, lower edge [m^2]); blank where fewer than 30 cells. Last columns: cells in the band; theta for A < 10000 and for A >= 10000 m^2.
+   h [m]      316    562   1000   1778   3162   5623  10000  17783  31623  56234    cells  theta< theta>=
+ -64 -56   0.034  0.026  0.023  0.023  0.027  0.018  0.019  0.016  0.014  0.064     6530    0.15  -0.61
+ -56 -48   0.093  0.087  0.063  0.042  0.045  0.029  0.056  0.077  0.093  0.051    13943    0.40   0.01
+ -48 -40   0.176  0.167  0.145  0.167  0.163  0.188  0.157  0.121  0.088  0.059    11407   -0.02   0.56
+ -40 -32   0.265  0.258  0.277  0.303  0.276  0.245  0.184  0.137  0.085  0.065     9018    0.01   0.62
+ -32 -24   0.378  0.392  0.380  0.388  0.344  0.258  0.202  0.156  0.091  0.062     9240    0.11   0.71
+ -24 -16   0.411  0.398  0.397  0.386  0.325  0.295  0.201  0.166  0.081           10314    0.11   0.78
+ -16  -8   0.233  0.239  0.237  0.259  0.221  0.208  0.179  0.086                  14907    0.04       
+  -8  +0   0.286  0.289  0.294  0.305  0.234  0.221                                 8880    0.09       
+  +0  +8   0.197  0.203  0.207  0.236  0.339                                        4676   -0.21       
+  +8 +16   0.223  0.216  0.201                                                       562    0.09       
+ +16 +24   0.221                                                                      53               
+   (theta needs at least 3 printed bins on its side.)
+
+3. Share of the sum of squares of the rank of the gradient (89530 cells) accounted for by: area bin alone 0.102; height band alone 0.415; the two together (each cell of the table its own group) 0.527.
+   A < 10000 m^2 (77111 cells): area bin 0.003; height band 0.447; together 0.464
+   A >= 10000 m^2 (12419 cells): area bin 0.279; height band 0.261; together 0.538
+
+4. Field heads (53): h [m] min, 10th, 25th, median, 75th, 90th, max: -23.3, -18.6, -10.9, -4.3, -0.1, +1.4, +3.4
+
+Figure: dev/flowline_heads/mbr/caprock_elevation.png
