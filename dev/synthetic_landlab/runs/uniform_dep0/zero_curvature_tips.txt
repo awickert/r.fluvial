@@ -1,0 +1,30 @@
+DEM 600 x 600 cells of 2 m. Concave cells (Laplacian >= 0): 5781; cells with I >= 0.9: 5839
+  routed tips: 130
+  model tops: 147
+zero-curvature line: 3 pieces (0 closed), 26188 m in all, resampled every 0.5 m
+
+W = 4 m: local maxima of the turn towards the concave side: 2449
+  by size [degrees]: 0-15: 1055; 15-30: 287; 30-45: 940; 45-60: 36; 60-75: 7; 75-90: 3; 90-105: 12; 105-120: 70; 120-135: 39; 135-150: 0; 150-165: 0; 165-180: 0
+  turnarounds (turn >= 90): 121
+    turnaround to the nearest of the routed tips [m]: median 1.8, 90th 1.9; within 3, 5, 10 m: 1.00 1.00 1.00
+    routed tip to the nearest turnaround [m]: median 1.8, 90th 2.0; within 3, 5, 10 m: 0.94 0.94 0.95
+    turnaround to the nearest of the model tops [m]: median 1.6, 90th 1.9; within 3, 5, 10 m: 1.00 1.00 1.00
+    model top to the nearest turnaround [m]: median 1.8, 90th 19.2; within 3, 5, 10 m: 0.84 0.84 0.86
+
+W = 8 m: local maxima of the turn towards the concave side: 1237
+  by size [degrees]: 0-15: 577; 15-30: 351; 30-45: 148; 45-60: 30; 60-75: 17; 75-90: 9; 90-105: 8; 105-120: 0; 120-135: 2; 135-150: 73; 150-165: 22; 165-180: 0
+  turnarounds (turn >= 90): 105
+    turnaround to the nearest of the routed tips [m]: median 1.8, 90th 1.9; within 3, 5, 10 m: 1.00 1.00 1.00
+    routed tip to the nearest turnaround [m]: median 1.8, 90th 25.4; within 3, 5, 10 m: 0.82 0.82 0.84
+    turnaround to the nearest of the model tops [m]: median 1.7, 90th 1.9; within 3, 5, 10 m: 1.00 1.00 1.00
+    model top to the nearest turnaround [m]: median 1.8, 90th 62.4; within 3, 5, 10 m: 0.73 0.73 0.76
+
+W = 16 m: local maxima of the turn towards the concave side: 561
+  by size [degrees]: 0-15: 268; 15-30: 102; 30-45: 59; 45-60: 21; 60-75: 14; 75-90: 2; 90-105: 4; 105-120: 7; 120-135: 4; 135-150: 5; 150-165: 31; 165-180: 44
+  turnarounds (turn >= 90): 95
+    turnaround to the nearest of the routed tips [m]: median 1.6, 90th 2.0; within 3, 5, 10 m: 0.97 1.00 1.00
+    routed tip to the nearest turnaround [m]: median 1.8, 90th 52.7; within 3, 5, 10 m: 0.72 0.75 0.78
+    turnaround to the nearest of the model tops [m]: median 1.6, 90th 2.2; within 3, 5, 10 m: 0.93 0.98 1.00
+    model top to the nearest turnaround [m]: median 1.8, 90th 72.1; within 3, 5, 10 m: 0.61 0.66 0.70
+
+figure: dev/synthetic_landlab/runs/uniform_dep0/zero_curvature_tips.png
