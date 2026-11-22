@@ -19,8 +19,10 @@ power's, F = v / (v + l_c), v = a (A / A_0)^m, with the one l_c for the
 landscape that chi_diffusion.py returned, for `a` = WHICH ('lines' where the
 traced lines exist, else 'D8'). With a from D8, a = A / dx, so F >= 1/2 is
 the same as A >= (l_c dx A_0^m)^(1/(1+m)): a drainage-area threshold, which
-is printed. Figure SMOOTHED/chi_diffusion_map.png: F, its 1/2 line, the
-field heads.
+is printed. Figures: SMOOTHED/chi_diffusion_map.png (F, its 1/2 line, the
+field heads) and SMOOTHED/chi_diffusion_contours.png (the 1/2 line alone and
+the field heads, over the hillshade of RASTERS0's pit-filled DEM, light from
+the northwest at 45 degrees).
 
     python3 dev/flowline_heads/chi_diffusion_smoothed.py SMOOTHED HEADS RASTERS0
 """
@@ -34,6 +36,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+from matplotlib.colors import LightSource  # noqa: E402
 from osgeo import gdal  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -54,7 +57,12 @@ def main(smoothed, heads_path, rasters0):
     for ax in axs.ravel()[len(shown):]:
         ax.axis('off')
     rows = []
-    for sigma, ax in zip(shown, axs.ravel()):
+    fig2, axs2 = plt.subplots(3, 4, figsize=(30, 26))
+    for ax in axs2.ravel()[len(shown):]:
+        ax.axis('off')
+    shade = LightSource(315, 45).hillshade(
+        np.load(os.path.join(rasters0, 'rasters.npz'))['filled'].astype(float), vert_exag=2)
+    for sigma, ax, ax2 in zip(shown, axs.ravel(), axs2.ravel()):
         d = rasters0 if sigma == 0 else os.path.join(smoothed, 'sigma%gm' % sigma)
         os.makedirs(d, exist_ok=True)
         dem = os.path.join(smoothed, 'dem_sigma%gm.tif' % (sigma or 1))  # georeference only at 0
@@ -104,6 +112,15 @@ def main(smoothed, heads_path, rasters0):
         ax.set_xlim(field[:, 0].min() - PAD, field[:, 0].max() + PAD)
         ax.set_ylim(field[:, 1].min() - PAD, field[:, 1].max() + PAD)
         ax.set_title('smoothing %g m; $\\ell_c$ = %g m (a from %s)' % (sigma, lc, which))
+        ax2.imshow(shade, cmap='gray', vmin=0.1, vmax=1.0,
+                   extent=(gt[0], gt[0] + nc * dx, gt[3] - nr * dx, gt[3]))
+        ax2.contour(x, y, F, levels=[0.5], colors='#e6007e', linewidths=0.6)
+        ax2.scatter(field[:, 0], field[:, 1], s=60, facecolors='none', edgecolors='#1f6fd0',
+                    linewidths=1.5)
+        ax2.set_xlim(field[:, 0].min() - PAD, field[:, 0].max() + PAD)
+        ax2.set_ylim(field[:, 1].min() - PAD, field[:, 1].max() + PAD)
+        ax2.set_title('smoothing %g m; $\\ell_c$ = %g m (a from %s); magenta: 50/50 line; '
+                      'blue rings: field heads' % (sigma, lc, which), fontsize=10)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     cb = fig.colorbar(im, cax=fig.add_axes([0.3, 0.02, 0.4, 0.008]), orientation='horizontal')
     cb.set_label('share of chi_D\'s integrand that is stream power\'s (0 hillslope, 1 fluvial); '
@@ -111,6 +128,10 @@ def main(smoothed, heads_path, rasters0):
     out = os.path.join(smoothed, 'chi_diffusion_map.png')
     fig.savefig(out, dpi=80)
     print('figure: %s' % out)
+    fig2.tight_layout()
+    out2 = os.path.join(smoothed, 'chi_diffusion_contours.png')
+    fig2.savefig(out2, dpi=80)
+    print('figure: %s' % out2)
 
     print('\nRead back from each chi_diffusion.txt. Per `a`: one l_c for the landscape [m] '
           '(from the same-area paths); for the field-head paths with that l_c, cross-over '
