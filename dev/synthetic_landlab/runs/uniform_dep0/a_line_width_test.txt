@@ -1,0 +1,21 @@
+W = cos + sin - STEP sin cos. Columns: angle bin; median G/[(U/D) a f] with a = a_line/dx; with a = a_line/(dx W); 1/W at bin center
+ 0- 5  0.959  0.981  0.980
+ 5-10  0.924  0.978  0.946
+10-15  0.896  0.972  0.920
+15-20  0.903  1.002  0.900
+20-25  0.857  0.969  0.885
+25-30  0.856  0.979  0.874
+30-35  0.874  1.009  0.866
+35-40  0.856  0.993  0.862
+40-45  0.865  1.006  0.859
+all 184366 cells: median 0.891 -> 0.989; quartiles [0.747 1.113] -> [0.83  1.231]
+A 40-70: 65058 cells; median 0.851 -> 0.954; median a_line/dx 40.0 m, A_d8/dx 26.0 m
+A 70-100: 42202 cells; median 0.873 -> 0.971; median a_line/dx 48.0 m, A_d8/dx 42.0 m
+A 100-150: 49970 cells; median 0.909 -> 1.004; median a_line/dx 56.0 m, A_d8/dx 60.0 m
+A 150-200: 18152 cells; median 0.964 -> 1.056; median a_line/dx 56.0 m, A_d8/dx 84.0 m
+A 200-400: 8865 cells; median 1.122 -> 1.223; median a_line/dx 48.0 m, A_d8/dx 114.0 m
+a_line/dx 8-16 m: 4646 cells; median 2.956 -> 3.214
+a_line/dx 16-32 m: 23670 cells; median 1.353 -> 1.483
+a_line/dx 32-64 m: 95037 cells; median 0.921 -> 1.019
+a_line/dx 64-128 m: 58430 cells; median 0.769 -> 0.858
+a_line/dx 128-1e+09 m: 454 cells; median 0.554 -> 0.583
