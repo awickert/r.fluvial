@@ -18,7 +18,8 @@ other two: 1 / (1/i_c + 1/i_h), so it follows whichever is SMALLER.
 
 The path is crest to the first cell of A >= A_end (the last of
 hillslope_channel_split.A_ENDS), through a field head snapped as in
-chi_diffusion.py (SNAP = head_profiles.SNAP_DISTS[0]). The drainage is the
+chi_diffusion.py (SNAP = head_profiles.SNAP_DISTS[0]; SNAP 0, from
+chi_three_integrals_known.py, takes the cell at the coordinate). The drainage is the
 field head whose D8 area at the snapped cell is nearest the median over all
 field heads with a full path (Claude's choice of "characteristic"; a
 proposal). Rasters are those of the smoothed, pit-filled DEM in RASTERS.
@@ -31,10 +32,10 @@ All cells go to OUT.csv; the figure to OUT.png.
     python3 dev/flowline_heads/chi_three_integrals.py RASTERS DEM HEADS LC OUT
 
 RASTERS dev/flowline_heads/mbr/zero_curvature/sigma2m; l_c = 100 m; A_0 = 1000 m^2; m = 0.525
-Field heads with a full path: 53 of 53; D8 area at the snapped head, 25th, median, 75th: 684, 1579, 2138 m^2.
-Chosen: field head 3 (row of HEADS, from 0) at 401371.0, 4365342.0; snapped cell A = 1579 m^2.
-Path: 163 cells, 191 m from crest to lower end; crest 276.6 m, field head 255.8 m, lower end 231.0 m (A = 135084 m^2).
-Field head 124 m and cross-over (first cell from the crest with a (A/A_0)^m >= l_c) 137 m upstream of the lower end; A at the cross-over 1012 m^2.
+Heads with a full path: 53 of 53; D8 area at the snapped head, 25th, median, 75th: 684, 1579, 2138 m^2.
+Chosen: head 3 (row of HEADS, from 0) at 401371.0, 4365342.0; snapped cell A = 1579 m^2.
+Path: 163 cells, 191 m from crest to lower end; crest 276.6 m, head 255.8 m, lower end 231.0 m (A = 135084 m^2).
+Head 124 m and cross-over (first cell from the crest with a (A/A_0)^m >= l_c) 137 m upstream of the lower end; A at the cross-over 1012 m^2.
 
 Totals at the crest: chi = 306.3 m; chi_h = 7241.9 m; chi_D = 72.1 m. Share of chi_D accumulated above the cross-over: 0.21; of the relief: 0.36.
 One line z ~ chi over the whole path (least squares, unweighted):
@@ -44,7 +45,7 @@ One line z ~ chi over the whole path (least squares, unweighted):
   above the cross-over alone: chi slope 0.0815, RMS 2.04 m; chi_h slope 0.6952, RMS 1.98 m; chi_D slope 0.9536, RMS 1.70 m
   below the cross-over alone: chi slope 0.5119, RMS 0.48 m; chi_h slope 0.003489, RMS 2.55 m; chi_D slope 0.5301, RMS 0.30 m
 
-Every 10 m (x upstream of the lower end [m]; z [m]; A [m^2]; a [m]; the three integrands [-]; chi, chi_h, chi_D [m]); H = field head, X = cross-over:
+Every 10 m (x upstream of the lower end [m]; z [m]; A [m^2]; a [m]; the three integrands [-]; chi, chi_h, chi_D [m]); H = head, X = cross-over:
  191.4  276.59        1      1.0    37.5837    0.0100    0.0100    306.32   7241.87    72.05 
  181.0  274.06       47     16.0     4.9791    0.1600    0.1550    152.09   7241.29    71.48 
  170.6  268.98      165     28.0     2.5753    0.2800    0.2525    114.43   7239.31    69.61 

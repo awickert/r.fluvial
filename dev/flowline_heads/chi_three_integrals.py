@@ -18,7 +18,8 @@ other two: 1 / (1/i_c + 1/i_h), so it follows whichever is SMALLER.
 
 The path is crest to the first cell of A >= A_end (the last of
 hillslope_channel_split.A_ENDS), through a field head snapped as in
-chi_diffusion.py (SNAP = head_profiles.SNAP_DISTS[0]). The drainage is the
+chi_diffusion.py (SNAP = head_profiles.SNAP_DISTS[0]; SNAP 0, from
+chi_three_integrals_known.py, takes the cell at the coordinate). The drainage is the
 field head whose D8 area at the snapped cell is nearest the median over all
 field heads with a full path (Claude's choice of "characteristic"; a
 proposal). Rasters are those of the smoothed, pit-filled DEM in RASTERS.
@@ -50,7 +51,8 @@ gdal.UseExceptions()
 EVERY = 10.0   # m, spacing of the printed table
 
 
-def main(rasters, dem_path, heads_path, lc, out):
+def main(rasters, dem_path, heads_path, lc, out, snap=hp.SNAP_DISTS[0], ks_known=None,
+         site='Mid Bailey Run'):
     lc = float(lc)
     gt = gdal.Open(dem_path).GetGeoTransform()
     dx = gt[1]
@@ -71,9 +73,12 @@ def main(rasters, dem_path, heads_path, lc, out):
     a_stop = int(hp.A_STOP / dx**2)
     cands = []
     for k, (fx, fy) in enumerate(field):
-        near = np.array(tree.query_ball_point((fx, fy), hp.SNAP_DISTS[0]))
-        path, _ = hp.main_stem(fi, near[np.argmax(area[near])], a_stop)
-        h = path[np.argmin(np.hypot(x[path] - fx, y[path] - fy))]
+        if snap == 0:           # the head is the cell at the coordinate
+            h = int(tree.query((fx, fy))[1])
+        else:
+            near = np.array(tree.query_ball_point((fx, fy), snap))
+            path, _ = hp.main_stem(fi, near[np.argmax(area[near])], a_stop)
+            h = path[np.argmin(np.hypot(x[path] - fx, y[path] - fy))]
         path, k0 = hp.main_stem(fi, h, a_stop)
         if area[path].max() >= hs.A_ENDS[-1]:
             cands.append((k, path, k0))
@@ -83,10 +88,10 @@ def main(rasters, dem_path, heads_path, lc, out):
     e = int(np.argmax(area[path] >= hs.A_ENDS[-1])) + 1
     p = path[:e]
     print('RASTERS %s; l_c = %g m; A_0 = %g m^2; m = %g' % (rasters, lc, hs.A_0, hs.M_OVER_N))
-    print('Field heads with a full path: %d of %d; D8 area at the snapped head, 25th, '
+    print('Heads with a full path: %d of %d; D8 area at the snapped head, 25th, '
           'median, 75th: %.0f, %.0f, %.0f m^2.' % ((len(cands), len(field))
                                                     + tuple(np.percentile(ah, [25, 50, 75]))))
-    print('Chosen: field head %d (row of HEADS, from 0) at %.1f, %.1f; snapped cell A = '
+    print('Chosen: head %d (row of HEADS, from 0) at %.1f, %.1f; snapped cell A = '
           '%.0f m^2.' % (k, field[k, 0], field[k, 1], ah[pick]))
 
     s = fd[p] - fd[p[-1]]                      # distance upstream of the lower end
@@ -101,17 +106,19 @@ def main(rasters, dem_path, heads_path, lc, out):
     chi, chi_h, chi_D = integrate(ic), integrate(ih), integrate(iD)
     v = a[p] * (area[p] / hs.A_0) ** hs.M_OVER_N
     cross = int(np.flatnonzero(v >= lc)[0]) if (v >= lc).any() else e - 1
-    print('Path: %d cells, %.0f m from crest to lower end; crest %.1f m, field head '
+    print('Path: %d cells, %.0f m from crest to lower end; crest %.1f m, head '
           '%.1f m, lower end %.1f m (A = %.0f m^2).'
           % (e, s[0], z_n[p[0]], z_n[p[k0]], z_n[p[-1]], area[p[-1]]))
-    print('Field head %.0f m and cross-over (first cell from the crest with a (A/A_0)^m '
+    print('Head %.0f m and cross-over (first cell from the crest with a (A/A_0)^m '
           '>= l_c) %.0f m upstream of the lower end; A at the cross-over %.0f m^2.'
           % (s[k0], s[cross], area[p[cross]]))
     print('\nTotals at the crest: chi = %.1f m; chi_h = %.1f m; chi_D = %.1f m. Share of '
           'chi_D accumulated above the cross-over: %.2f; of the relief: %.2f.'
           % (chi[0], chi_h[0], chi_D[0], 1 - chi_D[cross] / chi_D[0],
              (z_n[p[0]] - z_n[p[cross]]) / (z_n[p[0]] - z_n[p[-1]])))
-    print('One line z ~ chi over the whole path (least squares, unweighted):')
+    print('One line z ~ chi over the whole path (least squares, unweighted)%s:'
+          % ('' if ks_known is None else '; the known k_s = U / (K A_0^m) is %.4g and the '
+             'known slope against chi_h is k_s = U l_c / D too' % ks_known))
     for name, c in (('chi  ', chi), ('chi_h', chi_h), ('chi_D', chi_D)):
         k1, k0_ = np.polyfit(c, z_n[p], 1)
         print('  %s: slope %.4g, RMS misfit %.2f m' % (name, k1, (z_n[p] - k1 * c - k0_).std()))
@@ -124,7 +131,7 @@ def main(rasters, dem_path, heads_path, lc, out):
     hdr = 'x_up_m,z_m,A_d8_m2,a_line_m,integrand_chi,integrand_chi_h,integrand_chi_D,chi_m,chi_h_m,chi_D_m'
     np.savetxt(out + '.csv', tab, delimiter=',', header=hdr, comments='', fmt='%.6g')
     print('\nEvery %g m (x upstream of the lower end [m]; z [m]; A [m^2]; a [m]; the three '
-          'integrands [-]; chi, chi_h, chi_D [m]); H = field head, X = cross-over:' % EVERY)
+          'integrands [-]; chi, chi_h, chi_D [m]); H = head, X = cross-over:' % EVERY)
     keep = sorted(set(np.searchsorted(-s, -np.arange(s[0], -1, -EVERY)).clip(0, e - 1).tolist()
                       + [0, k0, cross, e - 1]))
     for i in keep:
@@ -143,7 +150,7 @@ def main(rasters, dem_path, heads_path, lc, out):
     ax[0, 0].set(xlabel='Distance upstream of the lower end [m]', ylabel='Elevation [m]',
                  title='Long profile')
     marks(ax[0, 0], s)
-    ax[0, 0].text(s[k0], z_n[p].min(), ' field head', rotation=90, va='bottom', fontsize=8)
+    ax[0, 0].text(s[k0], z_n[p].min(), ' head', rotation=90, va='bottom', fontsize=8)
     ax[0, 0].text(s[cross], z_n[p].min(), ' cross-over', rotation=90, va='bottom', fontsize=8)
     ax[0, 1].plot(s, area[p], color='#1f6fb4', label=r'$A$ (D8) [m$^2$]')
     ax[0, 1].plot(s, a[p], color='#c2571a', label=r'$a$ (traced lines) [m]')
@@ -161,14 +168,14 @@ def main(rasters, dem_path, heads_path, lc, out):
         q = np.polyfit(c, z_n[p], 1)
         ax[1, j].plot(c, np.polyval(q, c), color='0.6', lw=0.8)
         ax[1, j].plot(c[[k0, cross]], z_n[p][[k0, cross]], 'o', mfc='w', mec='k', ms=6)
-        ax[1, j].annotate('field head', (c[k0], z_n[p[k0]]), fontsize=8,
+        ax[1, j].annotate('head', (c[k0], z_n[p[k0]]), fontsize=8,
                           xytext=(6, -10), textcoords='offset points')
         ax[1, j].annotate('cross-over', (c[cross], z_n[p[cross]]), fontsize=8,
                           xytext=(6, 4), textcoords='offset points')
         ax[1, j].set(xlabel=lab[nm] + ' [m]', ylabel='Elevation [m]',
                      title='RMS about one line: %.2f m' % (z_n[p] - np.polyval(q, c)).std())
-    fig.suptitle('One drainage at Mid Bailey Run: field head %d, $l_c$ = %g m, rasters %s'
-                 % (k, lc, os.path.basename(os.path.normpath(rasters))), fontsize=10)
+    fig.suptitle('One drainage at %s: head %d, $l_c$ = %g m, rasters %s'
+                 % (site, k, lc, os.path.basename(os.path.normpath(rasters))), fontsize=10)
     fig.tight_layout()
     fig.savefig(out + '.png', dpi=150)
     print('\nAll cells: %s.csv; figure: %s.png' % (out, out))
