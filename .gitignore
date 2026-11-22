@@ -123,3 +123,6 @@ dev/synthetic_landlab/runs/*.log
 dev/synthetic_landlab/runs/**/*.png
 !dev/synthetic_landlab/runs/**/hillshade.png
 dev/synthetic_landlab/runs/**/*.npz
+dev/flowline_heads/*/zero_curvature/*.tif
+dev/flowline_heads/*/zero_curvature/turnarounds_sigma0m.csv
+dev/flowline_heads/*/zero_curvature/turnarounds_sigma1m.csv
