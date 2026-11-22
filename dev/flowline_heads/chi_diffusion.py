@@ -24,7 +24,7 @@ not a threshold: l_c is the one free shape parameter.
 What is done. For each path (crest to the first cell of drainage area >=
 A_end, as in hillslope_channel_split.py) l_c is searched over LC_GRID for the
 smallest squared misfit of one line in chi_D-z. Then:
-  per path: the fitted l_c, the RMS misfit [m] (beside that of ordinary chi,
+  per path: the fitted l_c and k_s, the RMS misfit [m] (beside that of ordinary chi,
       l_c = 0), the cross-over cell (the first from the crest with
       a (A/A_0)^m >= l_c) and its distance from the head;
   one l_c for the landscape: the l_c with the least total misfit over the
@@ -39,7 +39,11 @@ is one cell) and, as a second run, from the traced lines. m = M_OVER_N and A_0
 are dreich's defaults. Inputs and the other choices are those of
 hillslope_channel_split.py; LC_GRID is this script's.
 
-    python3 dev/flowline_heads/chi_diffusion.py RASTERS DEM HEADS
+A head is snapped as in head_profiles.py (the path of the largest drainage
+area within SNAP, default its SNAP_DISTS[0]; the nearest cell of that path);
+SNAP 0 takes the cell at the head's coordinate, for heads known to the cell.
+
+    python3 dev/flowline_heads/chi_diffusion.py RASTERS DEM HEADS [SNAP]
 """
 import os
 import sys
@@ -76,7 +80,7 @@ def fit(z, d, area, a, lc_grid=LC_GRID):
     return (zc * zc).sum() - ks * vxy, ks
 
 
-def main(rasters, dem_path, heads_path):
+def main(rasters, dem_path, heads_path, snap=hp.SNAP_DISTS[0]):
     gt = gdal.Open(dem_path).GetGeoTransform()
     dx = gt[1]
     r = np.load(os.path.join(rasters, 'rasters.npz'))
@@ -101,7 +105,10 @@ def main(rasters, dem_path, heads_path):
     a_stop = int(hp.A_STOP / dx**2)
     heads = []
     for fx, fy in field:
-        near = np.array(tree.query_ball_point((fx, fy), hp.SNAP_DISTS[0]))
+        if snap == 0:           # the head is the cell at the coordinate
+            heads.append(int(tree.query((fx, fy))[1]))
+            continue
+        near = np.array(tree.query_ball_point((fx, fy), snap))
         path, _ = hp.main_stem(fi, near[np.argmax(area[near])], a_stop)
         heads.append(path[np.argmin(np.hypot(x[path] - fx, y[path] - fy))])
     heads = np.array(heads)
@@ -149,13 +156,15 @@ def main(rasters, dem_path, heads_path):
                         tot += sse
                         rows.append((LC_GRID[j], np.sqrt(sse[j] / e), np.sqrt(sse[0] / e),
                                      pos[-1], ks[j] / LC_GRID[j] if LC_GRID[j] > 0 else np.nan,
-                                     -lap[p[0]], area[p[cross(p, a, LC_GRID[j])]]))
+                                     -lap[p[0]], area[p[cross(p, a, LC_GRID[j])]], ks[j]))
                 moves.append(max(pos) - min(pos))
             sse_all[name] = tot
             t, mv = np.array(rows), np.array(moves)
             print('\n%s, a from %s: %d paths, each with its own l_c.' % (name, which, len(t)))
             print('  l_c [m]: 25th %.3g, median %.3g, 75th %.3g; paths with l_c = 0 (ordinary '
                   'chi fits best): %d' % (q(t[:, 0]) + ((t[:, 0] == 0).sum(),)))
+            print('  k_s, the slope of the one line: 25th %.4f, median %.4f, 75th %.4f'
+                  % q(t[:, 7]))
             print('  RMS misfit of the one line, crest to end [m]: 25th %.2f, median %.2f, '
                   '75th %.2f; with ordinary chi: %.2f, %.2f, %.2f'
                   % (q(t[:, 1]) + q(t[:, 2])))
@@ -196,4 +205,4 @@ def main(rasters, dem_path, heads_path):
 
 if __name__ == '__main__':
     print(__doc__)
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:4], *[float(v) for v in sys.argv[4:5]])

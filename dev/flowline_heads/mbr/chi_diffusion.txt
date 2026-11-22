@@ -24,7 +24,7 @@ not a threshold: l_c is the one free shape parameter.
 What is done. For each path (crest to the first cell of drainage area >=
 A_end, as in hillslope_channel_split.py) l_c is searched over LC_GRID for the
 smallest squared misfit of one line in chi_D-z. Then:
-  per path: the fitted l_c, the RMS misfit [m] (beside that of ordinary chi,
+  per path: the fitted l_c and k_s, the RMS misfit [m] (beside that of ordinary chi,
       l_c = 0), the cross-over cell (the first from the crest with
       a (A/A_0)^m >= l_c) and its distance from the head;
   one l_c for the landscape: the l_c with the least total misfit over the
@@ -39,11 +39,16 @@ is one cell) and, as a second run, from the traced lines. m = M_OVER_N and A_0
 are dreich's defaults. Inputs and the other choices are those of
 hillslope_channel_split.py; LC_GRID is this script's.
 
-    python3 dev/flowline_heads/chi_diffusion.py RASTERS DEM HEADS
+A head is snapped as in head_profiles.py (the path of the largest drainage
+area within SNAP, default its SNAP_DISTS[0]; the nearest cell of that path);
+SNAP 0 takes the cell at the head's coordinate, for heads known to the cell.
+
+    python3 dev/flowline_heads/chi_diffusion.py RASTERS DEM HEADS [SNAP]
 
 
 Field heads, a from D8: 53 paths, each with its own l_c.
   l_c [m]: 25th 316, median 631, 75th 794; paths with l_c = 0 (ordinary chi fits best): 0
+  k_s, the slope of the one line: 25th 0.4757, median 0.6188, 75th 0.7025
   RMS misfit of the one line, crest to end [m]: 25th 0.99, median 1.26, 75th 1.78; with ordinary chi: 7.34, 8.31, 8.94
   cross-over minus head [m]: 25th -33, median -21, 75th 1; within 10, 20, 30 m: 0.26 0.43 0.72; D8 area at the cross-over [m^2]: 563, 864, 1132
   U / D = k_s / l_c [1/m] against minus the crest Laplacian (53 paths with both positive): ratio 25th 0.03, median 0.07, 75th 0.13; rank correlation 0.08
@@ -51,6 +56,7 @@ Field heads, a from D8: 53 paths, each with its own l_c.
 
 Same-area cells, a from D8: 248 paths, each with its own l_c.
   l_c [m]: 25th 10, median 200, 75th 794; paths with l_c = 0 (ordinary chi fits best): 1
+  k_s, the slope of the one line: 25th 0.2064, median 0.4477, 75th 0.6144
   RMS misfit of the one line, crest to end [m]: 25th 0.98, median 1.38, 75th 1.83; with ordinary chi: 4.27, 7.16, 9.05
   cross-over minus head [m]: 25th -86, median -44, 75th -13; within 10, 20, 30 m: 0.12 0.25 0.33; D8 area at the cross-over [m^2]: 63, 416, 1018
   U / D = k_s / l_c [1/m] against minus the crest Laplacian (239 paths with both positive): ratio 25th 0.05, median 0.16, 75th 0.87; rank correlation 0.30
@@ -62,6 +68,7 @@ One l_c for the landscape, a from D8: least total misfit over the 248 same-area 
 
 Field heads, a from lines: 53 paths, each with its own l_c.
   l_c [m]: 25th 100, median 200, 75th 398; paths with l_c = 0 (ordinary chi fits best): 0
+  k_s, the slope of the one line: 25th 0.4815, median 0.6165, 75th 0.6894
   RMS misfit of the one line, crest to end [m]: 25th 1.07, median 1.41, 75th 1.65; with ordinary chi: 7.34, 8.31, 8.94
   cross-over minus head [m]: 25th -37, median -23, 75th -3; within 10, 20, 30 m: 0.19 0.43 0.66; D8 area at the cross-over [m^2]: 394, 565, 730
   U / D = k_s / l_c [1/m] against minus the crest Laplacian (53 paths with both positive): ratio 25th 0.09, median 0.18, 75th 0.32; rank correlation 0.12
@@ -69,6 +76,7 @@ Field heads, a from lines: 53 paths, each with its own l_c.
 
 Same-area cells, a from lines: 248 paths, each with its own l_c.
   l_c [m]: 25th 7.94, median 79.4, 75th 398; paths with l_c = 0 (ordinary chi fits best): 1
+  k_s, the slope of the one line: 25th 0.2372, median 0.4795, 75th 0.7023
   RMS misfit of the one line, crest to end [m]: 25th 0.99, median 1.48, 75th 2.25; with ordinary chi: 4.27, 7.16, 9.05
   cross-over minus head [m]: 25th -90, median -46, 75th -18; within 10, 20, 30 m: 0.10 0.24 0.31; D8 area at the cross-over [m^2]: 57, 308, 738
   U / D = k_s / l_c [1/m] against minus the crest Laplacian (239 paths with both positive): ratio 25th 0.12, median 0.43, 75th 1.47; rank correlation 0.28
