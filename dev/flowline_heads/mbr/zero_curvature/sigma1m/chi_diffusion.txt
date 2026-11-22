@@ -1,6 +1,4 @@
 
-RASTERS has no a_line: a from D8 only.
-
 Field heads, a from D8: 53 paths, each with its own l_c.
   l_c [m]: 25th 251, median 501, 75th 794; paths with l_c = 0 (ordinary chi fits best): 0
   k_s, the slope of the one line: 25th 0.4764, median 0.5815, 75th 0.6838
@@ -20,3 +18,23 @@ Same-area cells, a from D8: 244 paths, each with its own l_c.
 One l_c for the landscape, a from D8: least total misfit over the 244 same-area paths at l_c = 251 m (over the field-head paths it would be 501 m). Applied unchanged:
   Field heads (53): cross-over minus head [m]: 25th -48, median -24, 75th -9; within 10, 20, 30 m: 0.25 0.38 0.53; D8 area there [m^2]: 418, 441, 471
   Same-area cells (244): cross-over minus head [m]: 25th -57, median -36, 75th -12; within 10, 20, 30 m: 0.16 0.32 0.42; D8 area there [m^2]: 420, 446, 509
+
+Field heads, a from lines: 53 paths, each with its own l_c.
+  l_c [m]: 25th 126, median 158, 75th 251; paths with l_c = 0 (ordinary chi fits best): 0
+  k_s, the slope of the one line: 25th 0.5027, median 0.5947, 75th 0.6859
+  RMS misfit of the one line, crest to end [m]: 25th 0.95, median 1.32, 75th 1.54; with ordinary chi: 7.21, 8.09, 9.13
+  cross-over minus head [m]: 25th -34, median -20, 75th -2; within 10, 20, 30 m: 0.32 0.55 0.68; D8 area at the cross-over [m^2]: 446, 611, 820
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (52 paths with both positive): ratio 25th 0.12, median 0.21, 75th 0.50; rank correlation 0.12
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 2, median 6, 75th 21; within 10 m: 0.57
+
+Same-area cells, a from lines: 244 paths, each with its own l_c.
+  l_c [m]: 25th 10, median 113, 75th 251; paths with l_c = 0 (ordinary chi fits best): 0
+  k_s, the slope of the one line: 25th 0.1927, median 0.5266, 75th 0.7147
+  RMS misfit of the one line, crest to end [m]: 25th 1.01, median 1.47, 75th 2.07; with ordinary chi: 4.18, 7.66, 9.92
+  cross-over minus head [m]: 25th -80, median -41, 75th -15; within 10, 20, 30 m: 0.13 0.27 0.37; D8 area at the cross-over [m^2]: 63, 431, 823
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (235 paths with both positive): ratio 25th 0.17, median 0.41, 75th 1.24; rank correlation 0.37
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 3, 75th 19; within 10 m: 0.64
+
+One l_c for the landscape, a from lines: least total misfit over the 244 same-area paths at l_c = 100 m (over the field-head paths it would be 158 m). Applied unchanged:
+  Field heads (53): cross-over minus head [m]: 25th -43, median -25, 75th -10; within 10, 20, 30 m: 0.23 0.45 0.60; D8 area there [m^2]: 348, 446, 592
+  Same-area cells (244): cross-over minus head [m]: 25th -58, median -34, 75th -13; within 10, 20, 30 m: 0.16 0.31 0.43; D8 area there [m^2]: 279, 424, 592
