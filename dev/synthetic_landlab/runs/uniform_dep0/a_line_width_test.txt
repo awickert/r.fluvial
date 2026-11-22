@@ -19,3 +19,25 @@ a_line/dx 16-32 m: 23670 cells; median 1.353 -> 1.483
 a_line/dx 32-64 m: 95037 cells; median 0.921 -> 1.019
 a_line/dx 64-128 m: 58430 cells; median 0.769 -> 0.858
 a_line/dx 128-1e+09 m: 454 cells; median 0.554 -> 0.583
+
+Median of G / [(U/D) a f] by angle of the gradient from the nearest grid axis: a = a_line/cell; a_line/(cell W); a_len/cell
+ 0- 5  0.959  0.981  0.993
+ 5-10  0.924  0.978  0.993
+10-15  0.896  0.972  0.993
+15-20  0.903  1.002  1.016
+20-25  0.857  0.969  1.018
+25-30  0.856  0.979  1.021
+30-35  0.874  1.009  1.010
+35-40  0.856  0.993  1.012
+40-45  0.865  1.006  0.998
+all 184366 cells, median (quartiles): a_line/cell 0.891 (0.747 to 1.113); a_line/(cell W) 0.989 (0.830 to 1.231); a_len/cell 1.003 (0.829 to 1.272)
+spread, 75th over 25th percentile: 1.489, 1.484, 1.536
+a_len/cell 8-16 m: 7643 cells; median 2.493
+a_len/cell 16-32 m: 35695 cells; median 1.348
+a_len/cell 32-64 m: 101670 cells; median 0.988
+a_len/cell 64-128 m: 35832 cells; median 0.814
+a_len/cell 128-1e+09 m: 260 cells; median 0.527
+model top 14, crest to head, z ~ sum of (a_line/cell) ds / l_c: slope 0.2055 (known k_s 0.2661), RMS 0.12 m
+model top 14, crest to head, z ~ sum of (a_line f) ds / l_c: slope 0.2237 (known k_s 0.2661), RMS 0.10 m
+model top 14, crest to head, z ~ sum of (a_len/cell) ds / l_c: slope 0.2386 (known k_s 0.2661), RMS 0.15 m
+model top 14, crest to head, z ~ sum of (a_len f) ds / l_c: slope 0.2600 (known k_s 0.2661), RMS 0.12 m

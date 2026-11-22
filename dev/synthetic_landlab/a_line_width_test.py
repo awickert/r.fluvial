@@ -14,7 +14,9 @@ fluvial share, from D8). Cells: convex, known fluvial share < 1/2,
 A >= 40 m^2, >= 50 m from the edge (cuts of Claude's; proposals). Printed:
 the median of G / [(U/D) a f] by the angle of the gradient from the nearest
 grid axis, with a = a_line / cell and with a = a_line / (cell W); then by
-drainage area and by a itself. a_line comes in whole lines of
+drainage area and by a itself. Last, the same with a = a_len / cell, the
+length of line per cell that flowline_convergence.py now also writes, and
+the hillslope chi_h of model top 14 with each a. a_line comes in whole lines of
 (SEED_SPACING cell)^2 = 16 m^2, so a comes in steps of 8 m here.
 
     python3 dev/synthetic_landlab/a_line_width_test.py
@@ -65,3 +67,24 @@ for lo,hi in ((40,70),(70,100),(100,150),(150,200),(200,400)):
 # by a itself
 for lo,hi in ((8,16),(16,32),(32,64),(64,128),(128,1e9)):
     k=m&(a>=lo)&(a<hi); print('a_line/dx %g-%g m: %d cells; median %.3f -> %.3f'%(lo,hi,k.sum(),np.median(ratio[k]),np.median(rw[k])))
+
+# the fix: length of line per cell (a_len of flowline_convergence.py)
+print()
+al=np.maximum(np.load(lines+'/a_len.npy')[row,col].astype(float),dx*dx)/dx
+rl=G/(U/D*al*f)
+print('Median of G / [(U/D) a f] by angle of the gradient from the nearest grid axis: a = a_line/cell; a_line/(cell W); a_len/cell')
+for lo in range(0,45,5):
+    k=m&(th>=lo)&(th<lo+5); print('%2d-%2d  %.3f  %.3f  %.3f'%(lo,lo+5,np.median(ratio[k]),np.median(rw[k]),np.median(rl[k])))
+q=lambda v:'%.3f (%.3f to %.3f)'%tuple(np.percentile(v,[50,25,75]))
+print('all %d cells, median (quartiles): a_line/cell %s; a_line/(cell W) %s; a_len/cell %s'%(m.sum(),q(ratio[m]),q(rw[m]),q(rl[m])))
+print('spread, 75th over 25th percentile: %.3f, %.3f, %.3f'%tuple(np.percentile(v[m],75)/np.percentile(v[m],25) for v in (ratio,rw,rl)))
+for lo,hi in ((8,16),(16,32),(32,64),(64,128),(128,1e9)):
+    k=m&(al>=lo)&(al<hi); print('a_len/cell %g-%g m: %d cells; median %.3f'%(lo,hi,k.sum(),np.median(rl[k])))
+# the path of model top 14
+x=gt[0]+(col+.5)*dx; y=gt[3]-(row+.5)*dx
+tops=np.loadtxt(lines+'/model_tops.csv',delimiter=',',skiprows=1)
+tree=cKDTree(np.c_[x,y]); h=int(tree.query(tops[14])[1])
+path,k0=hp.main_stem(fi,h,int(hp.A_STOP/dx**2)); P=path[:k0+1]
+for nm,i in (('a_line/cell',a[P]/lc),('a_line f',a[P]*f[P]/lc),('a_len/cell',al[P]/lc),('a_len f',al[P]*f[P]/lc)):
+    w=(step[P]*i)[:-1]; c=np.r_[np.cumsum(w[::-1])[::-1],0.]; qq=np.polyfit(c,z[P],1)
+    print('model top 14, crest to head, z ~ sum of (%s) ds / l_c: slope %.4f (known k_s %.4f), RMS %.2f m'%(nm,qq[0],ks,(z[P]-np.polyval(qq,c)).std()))

@@ -11,6 +11,14 @@ of its points). It writes, as rasters on the DEM's grid (.npy, row 0 north):
 
   a_line   count * (SEED_SPACING * cell)^2 [m^2]: the area whose lines pass
            through the cell.
+  a_len    [m^2] (length of line inside the cell) * (SEED_SPACING * cell)^2
+           / cell. A cell crossed at an angle t from the grid axis catches
+           lines over a width cos t + sin t - STEP sin t cos t cells, so
+           a_line / cell is too large by that factor as a specific catchment
+           area (dev/synthetic_landlab/a_line_width_test.py); length of line
+           per cell area is lines per unit width whatever the direction, so
+           a_len / cell is the specific catchment area without that bias.
+           Each point of a line carries half the steps on either side of it.
   a_lost   [m^2] the same for lines that STALLED upstream: each stalled
            line's last cell, carried down the D8 path from there. A line that
            stalls (nearly all on pit-filled ground) is missing from a_line
@@ -31,13 +39,14 @@ set to a_d8 less a_lost; it has to lie well below the heads of interest).
 
     python3 dev/flowline_heads/flowline_convergence.py DEM OUTDIR
 
-DEM dev/synthetic_landlab/runs/uniform_dep0/dem_2m.tif: 600 x 600 cells of 2 m; no-data cells 0; elevation 0.0 to 63.3 m
+DEM runs/uniform_dep0/dem_2m.tif: 600 x 600 cells of 2 m; no-data cells 0; elevation 0.0 to 63.3 m
 roughness (standard deviation of z minus z smoothed with a 2 m Gaussian): 0.045 m
 filled: 180190 cells raised, by a median of 0.000 m and at most 0.00 m
 stop network: D8 cells of A_D8 >= 50000 m^2: 1930
 seeds: 89477 (every 2 cells each way, off the stop network); step 1 m
-   20000 of 89477 lines, 8 s
+   20000 of 89477 lines, 16 s
 lines: arrived 83518, stalled 0, left 5959, unfinished 0
 their lengths [m]: 10th percentile 16, median 99, 90th 262, max 419
 off the stop network, sum of a_line / sum of a_d8: 1.191; with a_lost: 1.191
-time: 29 s
+off the stop network, sum of a_len / sum of a_d8: 1.149
+time: 57 s
