@@ -1,17 +1,17 @@
 l_c = 50.1 m; a from the traced lines; A_0 = 1000 m^2; m = 0.525; U 0.0001, K 1e-05
 cells not on the edge: 357604
-  fluvial (>= 1/2) by chi_D: 9974 (0.0279); known: 11760 (0.0329)
-  both fluvial 7502; chi_D only 2472; known only 4258; both hillslope 343372
-  of the known fluvial cells, chi_D calls fluvial: 0.638; of chi_D's, known fluvial: 0.752
-  rank correlation of F with I over those cells: 0.917
+  fluvial (>= 1/2) by chi_D: 9248 (0.0259); known: 11760 (0.0329)
+  both fluvial 7152; chi_D only 2096; known only 4608; both hillslope 343748
+  of the known fluvial cells, chi_D calls fluvial: 0.608; of chi_D's, known fluvial: 0.773
+  rank correlation of F with I over those cells: 0.915
   Laplacian >= 0 (concave or flat): 5781 cells (0.0162); of them known fluvial (I >= 1/2) 1.000, fluvial by chi_D 0.999
     known I there: quartiles 1.000 1.000 1.000; F there: 0.992 0.999 1.000
-  convex cells (Laplacian < 0) with known I >= 1/2: 5979; with F >= 1/2: 4196
+  convex cells (Laplacian < 0) with known I >= 1/2: 5979; with F >= 1/2: 3471
   Laplacian [1/m] by known I (base U/D = 0.005): I 0.0-0.1: median -0.00473; I 0.4-0.6: median -0.00274; I 0.6-0.9: median -0.00174
-  known I in [0.0, 0.1):  123746 cells; F quartiles 0.035 0.060 0.092
-  known I in [0.1, 0.3):  174767 cells; F quartiles 0.145 0.191 0.244
-  known I in [0.3, 0.5):   47331 cells; F quartiles 0.296 0.339 0.385
-  known I in [0.5, 0.7):    5536 cells; F quartiles 0.398 0.452 0.502
-  known I in [0.7, 0.9):     385 cells; F quartiles 0.479 0.525 0.571
-  known I in [0.9, inf):    5839 cells; F quartiles 0.991 0.999 1.000
-figure: dev/synthetic_landlab/runs/uniform_dep0/chi_diffusion_domains.png
+  known I in [0.0, 0.1):  123746 cells; F quartiles 0.030 0.053 0.081
+  known I in [0.1, 0.3):  174767 cells; F quartiles 0.128 0.173 0.225
+  known I in [0.3, 0.5):   47331 cells; F quartiles 0.274 0.319 0.365
+  known I in [0.5, 0.7):    5536 cells; F quartiles 0.380 0.432 0.486
+  known I in [0.7, 0.9):     385 cells; F quartiles 0.460 0.502 0.556
+  known I in [0.9, inf):    5839 cells; F quartiles 0.992 0.999 1.000
+figure: runs/uniform_dep0/chi_diffusion_domains.png
