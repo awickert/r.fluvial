@@ -1,0 +1,72 @@
+The three chi integrals written out along one drainage. (Andy, 22 November
+2026: "Pick a characteristic drainage. Give me the chi integral, the
+hillslope-chi integral, and the full channel-hillslope chi integral for it.")
+
+Along one flow path, from its lower end (x = 0) upstream to the crest, with
+A the D8 drainage area, a the specific catchment area from the traced lines
+(a_line / cell, floored at one cell), A_0 and m those of
+hillslope_channel_split.py, and l_c the one value for the landscape
+(argument LC, from chi_diffusion_smoothed.txt):
+
+    channel:           chi   = sum dx / (A / A_0)^m                   [m]
+    hillslope:         chi_h = sum dx / (l_c / a) = (sum a dx) / l_c  [m]
+    channel-hillslope: chi_D = sum dx / [ (A / A_0)^m + l_c / a ]     [m]
+
+Each step dx (cell or diagonal) takes A and a of its upstream cell, as in
+chi_diffusion.fit. The integrand of chi_D is the harmonic combination of the
+other two: 1 / (1/i_c + 1/i_h), so it follows whichever is SMALLER.
+
+The path is crest to the first cell of A >= A_end (the last of
+hillslope_channel_split.A_ENDS), through a field head snapped as in
+chi_diffusion.py (SNAP = head_profiles.SNAP_DISTS[0]). The drainage is the
+field head whose D8 area at the snapped cell is nearest the median over all
+field heads with a full path (Claude's choice of "characteristic"; a
+proposal). Rasters are those of the smoothed, pit-filled DEM in RASTERS.
+
+Printed: the path; one line z ~ each chi over the whole path (slope and RMS
+misfit; nothing else is fitted, and l_c is not fitted to this path); the
+cross-over cell a (A/A_0)^m >= l_c; a table every EVERY m along the path.
+All cells go to OUT.csv; the figure to OUT.png.
+
+    python3 dev/flowline_heads/chi_three_integrals.py RASTERS DEM HEADS LC OUT
+
+RASTERS dev/flowline_heads/mbr/zero_curvature/sigma2m; l_c = 100 m; A_0 = 1000 m^2; m = 0.525
+Field heads with a full path: 53 of 53; D8 area at the snapped head, 25th, median, 75th: 684, 1579, 2138 m^2.
+Chosen: field head 3 (row of HEADS, from 0) at 401371.0, 4365342.0; snapped cell A = 1579 m^2.
+Path: 163 cells, 191 m from crest to lower end; crest 276.6 m, field head 255.8 m, lower end 231.0 m (A = 135084 m^2).
+Field head 124 m and cross-over (first cell from the crest with a (A/A_0)^m >= l_c) 137 m upstream of the lower end; A at the cross-over 1012 m^2.
+
+Totals at the crest: chi = 306.3 m; chi_h = 7241.9 m; chi_D = 72.1 m. Share of chi_D accumulated above the cross-over: 0.21; of the relief: 0.36.
+One line z ~ chi over the whole path (least squares, unweighted):
+  chi  : slope 0.2243, RMS misfit 6.35 m
+  chi_h: slope 0.005177, RMS misfit 6.92 m
+  chi_D: slope 0.5732, RMS misfit 1.55 m
+  above the cross-over alone: chi slope 0.0815, RMS 2.04 m; chi_h slope 0.6952, RMS 1.98 m; chi_D slope 0.9536, RMS 1.70 m
+  below the cross-over alone: chi slope 0.5119, RMS 0.48 m; chi_h slope 0.003489, RMS 2.55 m; chi_D slope 0.5301, RMS 0.30 m
+
+Every 10 m (x upstream of the lower end [m]; z [m]; A [m^2]; a [m]; the three integrands [-]; chi, chi_h, chi_D [m]); H = field head, X = cross-over:
+ 191.4  276.59        1      1.0    37.5837    0.0100    0.0100    306.32   7241.87    72.05 
+ 181.0  274.06       47     16.0     4.9791    0.1600    0.1550    152.09   7241.29    71.48 
+ 170.6  268.98      165     28.0     2.5753    0.2800    0.2525    114.43   7239.31    69.61 
+ 160.3  266.45      263     52.0     2.0162    0.5200    0.4134     91.90   7236.00    66.74 
+ 151.1  264.56      552     76.0     1.3661    0.7600    0.4883     76.76   7230.52    62.76 
+ 140.7  261.30      895     84.0     1.0600    0.8400    0.4686     64.21   7223.47    58.25 
+ 137.3  260.01     1012    128.0     0.9938    1.2800    0.5594     60.67   7220.37    56.60 X
+ 130.4  257.75     1279    536.0     0.8788    5.3600    0.7550     54.23   7202.42    52.08 
+ 124.0  255.83     1579    648.0     0.7868    6.4800    0.7016     48.82   7146.64    47.22 H
+ 121.0  254.93     1677    296.0     0.7623    2.9600    0.6062     46.49   7133.92    45.28 
+ 110.6  251.58     3270   3328.0     0.5369   33.2800    0.5283     39.05   6934.00    38.38 
+ 100.1  248.27     3494   3584.0     0.5185   35.8400    0.5111     33.55   6566.28    32.96 
+  91.1  246.25     6458   6688.0     0.3756   66.8800    0.3735     29.69   6100.73    29.14 
+  80.6  244.31     6922   7240.0     0.3621   72.4000    0.3603     25.81   5453.52    25.28 
+  71.1  242.30     7274   5544.0     0.3528   55.4400    0.3506     22.42   4848.84    21.92 
+  60.0  239.90     7709   8080.0     0.3422   80.8000    0.3408     18.57   4204.12    18.14 
+  50.4  238.21     8114   8500.0     0.3332   85.0000    0.3319     15.30   3540.36    14.92 
+  40.7  236.68     8737   7924.0     0.3205   79.2400    0.3192     12.14   2689.04    11.76 
+  30.8  235.30     9442    164.0     0.3077    1.6400    0.2591      9.01   2339.39     8.67 
+  20.1  233.56    10309   3388.0     0.2938   33.8800    0.2913      5.81   1402.30     5.53 
+  11.1  232.15    10700   6728.0     0.2881   67.2800    0.2869      3.18    847.60     2.97 
+   1.0  231.01    11002     48.0     0.2839    0.4800    0.1784      0.28      0.48     0.18 
+   0.0  230.97   135084 135084.0     0.0761 1350.8400    0.0761      0.00      0.00     0.00 
+
+All cells: dev/flowline_heads/mbr/chi_three_integrals.csv; figure: dev/flowline_heads/mbr/chi_three_integrals.png
