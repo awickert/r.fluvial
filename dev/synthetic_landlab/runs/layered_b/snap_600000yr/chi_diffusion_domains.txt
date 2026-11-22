@@ -1,0 +1,17 @@
+l_c = 79.4 m; a from the traced lines; A_0 = 1000 m^2; m = 0.525; U 0.0001, K 1e-05
+cells not on the edge and with E enough for I: 357604
+  fluvial (>= 1/2) by chi_D: 8312 (0.0232); known: 12914 (0.0361)
+  both fluvial 6216; chi_D only 2096; known only 6698; both hillslope 342594
+  of the known fluvial cells, chi_D calls fluvial: 0.481; of chi_D's, known fluvial: 0.748
+  rank correlation of F with I over those cells: 0.878
+  Laplacian >= 0 (concave or flat): 6642 cells (0.0186); of them known fluvial (I >= 1/2) 0.703, fluvial by chi_D 0.674
+    known I there: quartiles 0.203 0.999 1.000; F there: 0.297 0.992 1.000
+  convex cells (Laplacian < 0) with known I >= 1/2: 8243; with F >= 1/2: 3836
+  Laplacian [1/m] by known I (base U/D = 0.005): I 0.0-0.1: median -0.00161; I 0.4-0.6: median -0.00242; I 0.6-0.9: median -0.00147
+  known I in [0.0, 0.1):  151933 cells; F quartiles 0.038 0.072 0.110
+  known I in [0.1, 0.3):  162993 cells; F quartiles 0.158 0.212 0.273
+  known I in [0.3, 0.5):   29764 cells; F quartiles 0.291 0.349 0.406
+  known I in [0.5, 0.7):    6166 cells; F quartiles 0.357 0.427 0.488
+  known I in [0.7, 0.9):    1155 cells; F quartiles 0.377 0.470 0.550
+  known I in [0.9, inf):    5593 cells; F quartiles 0.746 0.998 1.000
+figure: dev/synthetic_landlab/runs/layered_b/snap_600000yr/chi_diffusion_domains.png

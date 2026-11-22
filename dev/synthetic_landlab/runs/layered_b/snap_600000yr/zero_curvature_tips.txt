@@ -1,0 +1,34 @@
+layer contacts: 6068 cells with a different layer to the east or north; distance from 20000 random points (seed 0) to the nearest: quartiles 16.3 33.7 54.9 m
+DEM 600 x 600 cells of 2 m. Concave cells (Laplacian >= 0): 6642; cells with I >= 0.9: 5594
+  routed tips: 1977
+  model tops: 1312
+zero-curvature line: 146 pieces (134 closed), 27578 m in all, resampled every 0.5 m
+
+W = 4 m: local maxima of the turn towards the concave side: 2611
+  by size [degrees]: 0-15: 1029; 15-30: 529; 30-45: 867; 45-60: 57; 60-75: 13; 75-90: 8; 90-105: 9; 105-120: 34; 120-135: 48; 135-150: 12; 150-165: 3; 165-180: 2
+  turnarounds (turn >= 90): 108
+    turnaround to the nearest layer contact [m]: quartiles 3.8 16.7 29.1; within 3, 5, 10 m: 0.20 0.31 0.40
+    turnaround to the nearest of the routed tips [m]: median 1.4, 90th 2.1; within 3, 5, 10 m: 0.94 0.96 0.99
+    routed tip to the nearest turnaround [m]: median 64.7, 90th 106.2; within 3, 5, 10 m: 0.05 0.06 0.08
+    turnaround to the nearest of the model tops [m]: median 1.6, 90th 3.2; within 3, 5, 10 m: 0.88 0.99 0.99
+    model top to the nearest turnaround [m]: median 29.2, 90th 111.6; within 3, 5, 10 m: 0.09 0.13 0.21
+
+W = 8 m: local maxima of the turn towards the concave side: 1299
+  by size [degrees]: 0-15: 617; 15-30: 404; 30-45: 136; 45-60: 35; 60-75: 16; 75-90: 9; 90-105: 4; 105-120: 4; 120-135: 2; 135-150: 37; 150-165: 35; 165-180: 0
+  turnarounds (turn >= 90): 82
+    turnaround to the nearest layer contact [m]: quartiles 5.9 18.6 29.9; within 3, 5, 10 m: 0.16 0.21 0.33
+    turnaround to the nearest of the routed tips [m]: median 1.6, 90th 2.0; within 3, 5, 10 m: 0.95 0.96 0.99
+    routed tip to the nearest turnaround [m]: median 68.1, 90th 118.9; within 3, 5, 10 m: 0.04 0.04 0.06
+    turnaround to the nearest of the model tops [m]: median 1.7, 90th 3.1; within 3, 5, 10 m: 0.89 0.99 0.99
+    model top to the nearest turnaround [m]: median 42.4, 90th 115.6; within 3, 5, 10 m: 0.06 0.09 0.15
+
+W = 16 m: local maxima of the turn towards the concave side: 558
+  by size [degrees]: 0-15: 266; 15-30: 126; 30-45: 57; 45-60: 19; 60-75: 9; 75-90: 7; 90-105: 4; 105-120: 5; 120-135: 4; 135-150: 4; 150-165: 18; 165-180: 39
+  turnarounds (turn >= 90): 74
+    turnaround to the nearest layer contact [m]: quartiles 6.3 19.5 30.2; within 3, 5, 10 m: 0.18 0.20 0.31
+    turnaround to the nearest of the routed tips [m]: median 1.6, 90th 2.9; within 3, 5, 10 m: 0.93 0.96 0.99
+    routed tip to the nearest turnaround [m]: median 69.0, 90th 129.6; within 3, 5, 10 m: 0.04 0.04 0.06
+    turnaround to the nearest of the model tops [m]: median 1.7, 90th 3.4; within 3, 5, 10 m: 0.86 0.99 1.00
+    model top to the nearest turnaround [m]: median 45.0, 90th 119.8; within 3, 5, 10 m: 0.06 0.08 0.13
+
+figure: dev/synthetic_landlab/runs/layered_b/snap_600000yr/zero_curvature_tips.png
