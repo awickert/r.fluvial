@@ -1,0 +1,39 @@
+Laplacian of the DEM after a Gaussian of 32 m
+DEM 600 x 600 cells of 2 m. Concave cells (Laplacian >= 0): 174457; cells with I >= 0.9: 5839
+  routed tips: 14600
+  model tops: 147
+zero-curvature line: 9 pieces (1 closed), 16270 m in all, resampled every 0.5 m
+
+W = 4 m: local maxima of the turn towards the concave side: 217
+  by size [degrees]: 0-15: 216; 15-30: 1; 30-45: 0; 45-60: 0; 60-75: 0; 75-90: 0; 90-105: 0; 105-120: 0; 120-135: 0; 135-150: 0; 150-165: 0; 165-180: 0
+  turnarounds (turn >= 90): 0
+
+W = 8 m: local maxima of the turn towards the concave side: 84
+  by size [degrees]: 0-15: 53; 15-30: 30; 30-45: 1; 45-60: 0; 60-75: 0; 75-90: 0; 90-105: 0; 105-120: 0; 120-135: 0; 135-150: 0; 150-165: 0; 165-180: 0
+  turnarounds (turn >= 90): 0
+
+W = 16 m: local maxima of the turn towards the concave side: 76
+  by size [degrees]: 0-15: 34; 15-30: 13; 30-45: 27; 45-60: 2; 60-75: 0; 75-90: 0; 90-105: 0; 105-120: 0; 120-135: 0; 135-150: 0; 150-165: 0; 165-180: 0
+  turnarounds (turn >= 90): 0
+
+W = 32 m: local maxima of the turn towards the concave side: 71
+  by size [degrees]: 0-15: 19; 15-30: 12; 30-45: 6; 45-60: 9; 60-75: 21; 75-90: 4; 90-105: 0; 105-120: 0; 120-135: 0; 135-150: 0; 150-165: 0; 165-180: 0
+  turnarounds (turn >= 90): 0
+
+W = 64 m: local maxima of the turn towards the concave side: 61
+  by size [degrees]: 0-15: 13; 15-30: 5; 30-45: 7; 45-60: 3; 60-75: 7; 75-90: 6; 90-105: 5; 105-120: 15; 120-135: 0; 135-150: 0; 150-165: 0; 165-180: 0
+  turnarounds (turn >= 90): 20
+    turnaround to the nearest of the routed tips [m]: median 0.9, 90th 1.8; within 3, 5, 10 m: 1.00 1.00 1.00
+    routed tip to the nearest turnaround [m]: median 150.5, 90th 261.7; within 3, 5, 10 m: 0.00 0.01 0.02
+    turnaround to the nearest of the model tops [m]: median 9.7, 90th 18.8; within 3, 5, 10 m: 0.05 0.25 0.50
+    model top to the nearest turnaround [m]: median 143.8, 90th 264.7; within 3, 5, 10 m: 0.01 0.03 0.09
+
+W = 128 m: local maxima of the turn towards the concave side: 39
+  by size [degrees]: 0-15: 5; 15-30: 3; 30-45: 3; 45-60: 3; 60-75: 2; 75-90: 4; 90-105: 2; 105-120: 2; 120-135: 7; 135-150: 8; 150-165: 0; 165-180: 0
+  turnarounds (turn >= 90): 19
+    turnaround to the nearest of the routed tips [m]: median 1.1, 90th 1.7; within 3, 5, 10 m: 1.00 1.00 1.00
+    routed tip to the nearest turnaround [m]: median 156.4, 90th 263.1; within 3, 5, 10 m: 0.00 0.01 0.02
+    turnaround to the nearest of the model tops [m]: median 16.4, 90th 36.8; within 3, 5, 10 m: 0.05 0.16 0.32
+    model top to the nearest turnaround [m]: median 151.3, 90th 266.8; within 3, 5, 10 m: 0.01 0.02 0.05
+
+figure: dev/synthetic_landlab/runs/uniform_dep0/sigma_sweep/zero_curvature_tips_s32.png

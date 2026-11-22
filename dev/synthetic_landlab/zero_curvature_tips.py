@@ -5,8 +5,9 @@ Inputs: RUN and LINES as chi_diffusion_known.py (LINES/rasters.npz for the
 pit-filled DEM; RUN/params.json for the known answer only).
 
 The line: the 0 contour of the five-point Laplacian of the DEM,
-(sum of the four edge neighbors - 4 z) / dx^2, no smoothing, traced with
-matplotlib's contouring and resampled every DS along its length. Cells on
+(sum of the four edge neighbors - 4 z) / dx^2, of the DEM as it is or, with
+SIGMA > 0, after a Gaussian of standard deviation SIGMA [m] (edges: nearest
+value); traced with matplotlib's contouring and resampled every DS along its length. Cells on
 the DEM's edge have no Laplacian.
 
 Its plan-view turning: at each point, the angle between the chord from W
@@ -26,12 +27,16 @@ Compared with, both by D8 routing on the same DEM:
 In a layered snapshot the distance from each turnaround to the nearest layer
 contact is printed too, and the contacts are drawn in yellow.
 Printed for each W in WS: the local maxima by size of turn, the turnarounds,
-and the distances between the sets. Figure: for W = WS[0].
+and the distances between the sets. Figure: for the shortest W in WS of at
+least FIG_W_OVER_SIGMA * SIGMA; the routed tips are drawn only with SIGMA 0.
 
 Choices (Claude's, none fitted): DS, WS, TURN_MIN (the line comes back more
 than it goes on), EPS, I_TOP.
 
-    python3 dev/synthetic_landlab/zero_curvature_tips.py RUN LINES OUT.png
+The routed tips use the same Laplacian as the line; the model tops are
+always those of the DEM as it is.
+
+    python3 dev/synthetic_landlab/zero_curvature_tips.py RUN LINES OUT.png [SIGMA]
 """
 import os
 import sys
@@ -41,7 +46,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.colors import LightSource  # noqa: E402
-from scipy.ndimage import map_coordinates  # noqa: E402
+from scipy.ndimage import gaussian_filter, map_coordinates  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -51,10 +56,11 @@ import known_share  # noqa: E402
 from osgeo import gdal  # noqa: E402
 
 DS = 0.5                    # m
-WS = (4.0, 8.0, 16.0)       # m
+WS = (4.0, 8.0, 16.0, 32.0, 64.0, 128.0)   # m
 TURN_MIN = 90.0             # degrees
 EPS = 0.5                   # m
 I_TOP = 0.9
+FIG_W_OVER_SIGMA = 4.0      # the figure's chord, in units of SIGMA
 ZOOM = (300.0, 700.0, 500.0, 900.0)   # m from the west and south edges: x0, x1, y0, y1
 
 
@@ -75,15 +81,19 @@ def turning(p, closed, k):
     return t
 
 
-def main(run, lines, out):
+def main(run, lines, out, sigma=0.0):
+    sigma = float(sigma)
     p, fields, layered = known_share.load(run)
     U, K, m, dx = p['U_m_per_yr'], p['K'], p['m'], p['dx_m']
     filled = np.load(os.path.join(lines, 'rasters.npz'))['filled']
     zf = filled.astype(float)
     nr, nc = zf.shape
+    zl = gaussian_filter(zf, sigma / dx, mode='nearest') if sigma > 0 else zf
     lap = np.full((nr, nc), np.nan)
-    lap[1:-1, 1:-1] = (zf[:-2, 1:-1] + zf[2:, 1:-1] + zf[1:-1, :-2] + zf[1:-1, 2:]
-                       - 4 * zf[1:-1, 1:-1]) / dx**2
+    lap[1:-1, 1:-1] = (zl[:-2, 1:-1] + zl[2:, 1:-1] + zl[1:-1, :-2] + zl[1:-1, 2:]
+                       - 4 * zl[1:-1, 1:-1]) / dx**2
+    print('Laplacian of the DEM %s' % ('after a Gaussian of %g m' % sigma if sigma > 0
+                                       else 'as it is (no smoothing)'))
     xs = (np.arange(nc) + 0.5) * dx                 # m from the west edge
     ys = (nr - np.arange(nr) - 0.5) * dx            # m from the south edge
 
@@ -192,26 +202,30 @@ def main(run, lines, out):
     shade = LightSource(315, 45).hillshade(zf, vert_exag=2, dx=dx, dy=dx)
     ext = (0, nc * dx, 0, nr * dx)
     fig, axs = plt.subplots(1, 2, figsize=(15, 8))
-    t, r = found[WS[0]], ref['routed tips']
+    wf = min([w for w in WS if w >= FIG_W_OVER_SIGMA * sigma] or [WS[-1]])
+    t, r = found[wf], ref['routed tips']
     for ax, win, s in ((axs[0], ext, 6), (axs[1], ZOOM, 40)):
         ax.imshow(shade, cmap='gray', extent=ext, vmin=0.1, vmax=1.0)
         if layered:
             ax.contour(xs, ys, layer, levels=np.arange(layer.min() + 0.5, layer.max()),
                        colors='#ffd400', linewidths=0.4 if s < 10 else 0.9)
         ax.contour(xs, ys, lap, levels=[0.0], colors='#e6007e', linewidths=0.4 if s < 10 else 1.0)
-        ax.scatter(r[:, 0], r[:, 1], s=s * 2.6, facecolors='none', edgecolors='#1f6fd0',
-                   linewidths=0.6 if s < 10 else 1.3,
-                   label='routed tip: concave cell with no concave cell draining in (%d)' % len(r))
+        if sigma == 0:
+            ax.scatter(r[:, 0], r[:, 1], s=s * 2.6, facecolors='none', edgecolors='#1f6fd0',
+                       linewidths=0.6 if s < 10 else 1.3,
+                       label='routed tip: concave cell with no concave cell draining in (%d)'
+                       % len(r))
         ax.scatter(t[:, 0], t[:, 1], s=s, c='#e8590c', linewidths=0,
                    label='turnaround of the line: turn >= %g deg. over %g m chords (%d)'
-                   % (TURN_MIN, WS[0], len(t)))
+                   % (TURN_MIN, wf, len(t)))
         ax.set_xlim(win[0], win[1])
         ax.set_ylim(win[2], win[3])
         ax.set_xlabel('distance east [m]')
         ax.set_ylabel('distance north [m]')
     x0, x1, y0, y1 = ZOOM
     axs[0].plot([x0, x1, x1, x0, x0], [y0, y0, y1, y1, y0], color='k', lw=1)
-    axs[0].set_title('zero-curvature line (magenta) and its turnarounds'
+    axs[0].set_title('zero-curvature line (magenta)%s and its turnarounds'
+                     % (', DEM smoothed at %g m,' % sigma if sigma > 0 else '')
                      + ('; layer contacts (yellow)' if layered else ''))
     axs[1].set_title('the outlined window')
     h, lab = axs[1].get_legend_handles_labels()
@@ -222,4 +236,4 @@ def main(run, lines, out):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
