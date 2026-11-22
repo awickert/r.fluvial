@@ -69,4 +69,7 @@ Every 10 m (x upstream of the lower end [m]; z [m]; A [m^2]; a [m]; the three in
    6.0   19.32    37356  19400.0     0.1495  364.5623    0.1494      0.89   2686.19     0.89 
    0.0   19.08    86984  43492.0     0.0959  817.2960    0.0959      0.00      0.00     0.00 
 
-All cells: runs/uniform_dep0/chi_three_integrals.csv; figure: runs/uniform_dep0/chi_three_integrals.png
+The channel alone, head to lower end (130 cells, 285 m along the path, A 520 to 86984 m^2): one line z ~ chi, chi measured from the lower cell of the part: slope 0.2661 (known k_s 0.2661), intercept 19.08 m (that cell 19.08 m), RMS misfit 0.00 m, R^2 1.0000.
+The hillslope alone, crest to head (28 cells, 72 m along the path, A 4 to 520 m^2): one line z ~ chi_h, chi_h measured from the lower cell of the part: slope 0.2055 (known k_s 0.2661), intercept 37.33 m (that cell 37.47 m), RMS misfit 0.12 m, R^2 0.9987.
+
+All cells: runs/uniform_dep0/chi_three_integrals.csv; figures: runs/uniform_dep0/chi_three_integrals.png, runs/uniform_dep0/chi_three_integrals_parts.png

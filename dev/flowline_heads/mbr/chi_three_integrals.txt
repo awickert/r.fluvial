@@ -27,7 +27,10 @@ proposal). Rasters are those of the smoothed, pit-filled DEM in RASTERS.
 Printed: the path; one line z ~ each chi over the whole path (slope and RMS
 misfit; nothing else is fitted, and l_c is not fitted to this path); the
 cross-over cell a (A/A_0)^m >= l_c; a table every EVERY m along the path.
-All cells go to OUT.csv; the figure to OUT.png.
+All cells go to OUT.csv; the figure to OUT.png. A second figure, OUT_parts.png, is
+each chi against elevation over its own part ALONE, with one least-squares
+line: the channel chi from the head to the lower end (after Perron and
+Royden, 2013), and the hillslope chi_h from the crest to the head.
 
     python3 dev/flowline_heads/chi_three_integrals.py RASTERS DEM HEADS LC OUT
 
@@ -70,4 +73,7 @@ Every 10 m (x upstream of the lower end [m]; z [m]; A [m^2]; a [m]; the three in
    1.0  231.01    11002     48.0     0.2839    0.4800    0.1784      0.28      0.48     0.18 
    0.0  230.97   135084 135084.0     0.0761 1350.8400    0.0761      0.00      0.00     0.00 
 
-All cells: dev/flowline_heads/mbr/chi_three_integrals.csv; figure: dev/flowline_heads/mbr/chi_three_integrals.png
+The channel alone, head to lower end (101 cells, 124 m along the path, A 1579 to 135084 m^2): one line z ~ chi, chi measured from the lower cell of the part: slope 0.5311, intercept 230.42 m (that cell 230.97 m), RMS misfit 0.23 m, R^2 0.9990.
+The hillslope alone, crest to head (63 cells, 67 m along the path, A 1 to 1579 m^2): one line z ~ chi_h, chi_h measured from the lower cell of the part: slope 0.2392, intercept 247.04 m (that cell 255.83 m), RMS misfit 3.77 m, R^2 0.6258.
+
+All cells: dev/flowline_heads/mbr/chi_three_integrals.csv; figures: dev/flowline_heads/mbr/chi_three_integrals.png, dev/flowline_heads/mbr/chi_three_integrals_parts.png

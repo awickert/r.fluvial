@@ -27,7 +27,10 @@ proposal). Rasters are those of the smoothed, pit-filled DEM in RASTERS.
 Printed: the path; one line z ~ each chi over the whole path (slope and RMS
 misfit; nothing else is fitted, and l_c is not fitted to this path); the
 cross-over cell a (A/A_0)^m >= l_c; a table every EVERY m along the path.
-All cells go to OUT.csv; the figure to OUT.png.
+All cells go to OUT.csv; the figure to OUT.png. A second figure, OUT_parts.png, is
+each chi against elevation over its own part ALONE, with one least-squares
+line: the channel chi from the head to the lower end (after Perron and
+Royden, 2013), and the hillslope chi_h from the crest to the head.
 
     python3 dev/flowline_heads/chi_three_integrals.py RASTERS DEM HEADS LC OUT
 """
@@ -178,7 +181,37 @@ def main(rasters, dem_path, heads_path, lc, out, snap=hp.SNAP_DISTS[0], ks_known
                  % (site, k, lc, os.path.basename(os.path.normpath(rasters))), fontsize=10)
     fig.tight_layout()
     fig.savefig(out + '.png', dpi=150)
-    print('\nAll cells: %s.csv; figure: %s.png' % (out, out))
+
+    # each chi against elevation over its own part alone: the channel (head to lower
+    # end; Perron and Royden, 2013) and the hillslope (crest to head)
+    fig, ax = plt.subplots(1, 2, figsize=(10.4, 4.4))
+    parts = (('channel', 'head to lower end', 'chi', chi, slice(k0, e), e - 1),
+             ('hillslope', 'crest to head', 'chi_h', chi_h, slice(0, k0 + 1), k0))
+    for axis, (part, span, nm, c, sl, base) in zip(ax, parts):
+        cz, cc = z_n[p][sl], c[sl] - c[base]
+        q = np.polyfit(cc, cz, 1)
+        rms = (cz - np.polyval(q, cc)).std()
+        print('%sThe %s alone, %s (%d cells, %.0f m along the path, A %.0f to %.0f m^2): '
+              'one line z ~ %s, %s measured from the lower cell of the part: slope %.4g%s, '
+              'intercept %.2f m (that cell %.2f m), RMS misfit %.2f m, R^2 %.4f.'
+              % ('\n' if part == 'channel' else '', part, span, cz.size, s[sl][0] - s[sl][-1],
+                 area[p][sl][0], area[p][sl][-1], nm, nm, q[0],
+                 '' if ks_known is None else ' (known k_s %.4g)' % ks_known,
+                 q[1], z_n[p[base]], rms, np.corrcoef(cc, cz)[0, 1]**2))
+        axis.plot(cc, cz, 'o', ms=3, color=col[nm], label='%s cells, %s' % (part, span))
+        axis.plot(cc, np.polyval(q, cc), color='k', lw=1,
+                  label='least squares: slope %.4g, RMS %.2f m' % (q[0], rms))
+        if ks_known is not None:
+            axis.plot(cc, z_n[p[base]] + ks_known * cc, color='0.5', lw=1, ls='--',
+                      label='known $k_s$ = %.4g, from the lower cell' % ks_known)
+        axis.set(xlabel=lab[nm] + ' above the lower cell of the part [m]',
+                 ylabel='Elevation [m]', title='The %s alone' % part)
+        axis.legend(fontsize=8)
+    fig.suptitle('%s: head %d; $A_0$ = %g m$^2$, $m/n$ = %g, $l_c$ = %g m'
+                 % (site, k, hs.A_0, hs.M_OVER_N, lc), fontsize=10)
+    fig.tight_layout()
+    fig.savefig(out + '_parts.png', dpi=150)
+    print('\nAll cells: %s.csv; figures: %s.png, %s_parts.png' % (out, out, out))
 
 
 if __name__ == '__main__':
