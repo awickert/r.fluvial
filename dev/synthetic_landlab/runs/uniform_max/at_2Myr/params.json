@@ -1,0 +1,48 @@
+{
+ "name": "uniform_max",
+ "equation": "dz/dt = U - max(K A^m S^n, -D del^2 z)",
+ "U_m_per_yr": 0.0001,
+ "K": 1e-05,
+ "K_units": "m^(1-2m)/yr",
+ "D_m2_per_yr": 0.02,
+ "m": 0.525,
+ "n": 1.0,
+ "dx_m": 2.0,
+ "nrows": 601,
+ "ncols": 602,
+ "seed": 0,
+ "deposit": false,
+ "schedule_tend_yr_dt_yr_finder": [
+  [
+   1900000.0,
+   25.0,
+   "lemdemo"
+  ],
+  [
+   2000000.0,
+   25.0,
+   "lemdemo"
+  ]
+ ],
+ "t_end_yr": 2000000.0,
+ "steps": 80000,
+ "diffuser_substep_yr": null,
+ "init": "flat",
+ "erosion": "max",
+ "steps_with_pits_this_process": 0,
+ "start_from": "runs/uniform_dep0/z.npy",
+ "boundaries": "south row open at z = 0; east, north, west closed",
+ "initial_surface": "numpy RandomState(seed).rand(n_nodes) / 1000 [m]",
+ "components": "FlowAccumulator(D8, DepressionFinderAndRouter); the two rates and the forward Euler step are run_lem.py's own",
+ "loop": "route; z[core] += (U - max(K A^m S^n, -D del^2 z)) dt, both rates from the routed surface",
+ "array_orientation": "z.npy row 0 is the south (open) row; node spacing dx",
+ "landlab": "2.11.0",
+ "numpy": "2.5.5",
+ "python": "3.12.3",
+ "dzdt_over_U_window_yr": [
+  1900000.0,
+  2000000.0
+ ],
+ "wall_s": 3223.35302901268,
+ "command": "run_lem.py --name uniform_max --nrows 601 --ncols 602 --dx 2 --U 1e-4 --K 1e-5 --m 0.525 --n 1 --seed 0 --start-from runs/uniform_dep0/z.npy --checkpoint-every 2000 --D 0.02 --deposit 0 --erosion max --schedule 1.9e6:25:lemdemo,2e6:25:lemdemo"
+}

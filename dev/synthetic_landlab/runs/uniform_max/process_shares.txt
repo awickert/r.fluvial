@@ -1,0 +1,42 @@
+
+RUN runs/uniform_dep0: dz/dt = U - K A^m S^n + min(D del^2 z, 0); erosion sum, deposit False
+  inputs z.npy, area.npy, receiver.npy (601 x 602 nodes of 2 m); U 0.0001 m/yr, K 1e-05, D 0.02 m^2/yr, m 0.525, n 1; t_end 8200000 yr
+  core cells 359400: mean z 24.2435 m, max z 63.3230 m
+  E / U over core cells (min 25th median 75th max):  0.7928  0.9999  1.0001  1.0004  1.0715
+  stream-power cells (E_sp >= E_h): 11815 (share 0.03287); hillslope cells: 347585 (share 0.96713)
+  E_h / U = minus the Laplacian over U / D (min 25th median 75th max):
+    on hillslope cells     0.4382  0.7625  0.8581  0.9293  1.0081
+    on stream-power cells  -98.4699  -47.6085  0.1567  0.4368  0.5136
+  E_sp / U (min 25th median 75th max):
+    on hillslope cells     0.0008  0.0710  0.1422  0.2377  0.5121
+    on stream-power cells  0.4379  0.5597  0.8075  1.0000  1.0715
+  hillslope cells with E_h / U within 0.99 to 1.01: share 0.0154; stream-power cells with E_sp / U within the same: share 0.4870
+  hillslope cells with E_h / U within 0.9 to 1.1: share 0.3596; stream-power cells with E_sp / U within the same: share 0.4942
+  hillslope cells with del^2 z > 0 (concave): 0; stream-power cells with del^2 z > 0: 5781 of 11815
+  tops (stream-power cells that no stream-power cell drains into): 1581; drainage area at them [m^2] (min 25th median 75th max): 84.0000  160.0000  188.0000  232.0000  732.0000
+  drainage density: 26259.4 m of stream-power cells over 1437600 m^2 = 0.018266 1/m (1 / that: 54.7 m)
+  dropped flux: sum of max(D del^2 z, 0) over core cells / (U * core cells) = 0.7678; the part of it on stream-power cells 0.7678
+  slope across the 1581 tops that have a donor (25th median 75th): donor of largest area 0.2840  0.3116  0.3367; the top 0.3034  0.3308  0.3628; its receiver 0.1616  0.3087  0.3477; top over donor 1.0176  1.0572  1.1324
+
+RUN runs/uniform_max: dz/dt = U - max(K A^m S^n, -D del^2 z); erosion max, deposit False
+  inputs z.npy, area.npy, receiver.npy (601 x 602 nodes of 2 m); U 0.0001 m/yr, K 1e-05, D 0.02 m^2/yr, m 0.525, n 1; t_end 4000000 yr
+  esp_over_U.npy (the model's own) against this script's, over core cells: largest difference 4.441e-16
+  ehill_over_U.npy (the model's own) against this script's, over core cells: largest difference 0.000e+00
+  core cells 359400: mean z 24.7824 m, max z 65.6463 m
+  E / U over core cells (min 25th median 75th max):  0.8533  0.9997  1.0000  1.0002  1.4539
+  stream-power cells (E_sp >= E_h): 6161 (share 0.01714); hillslope cells: 353239 (share 0.98286)
+  E_h / U = minus the Laplacian over U / D (min 25th median 75th max):
+    on hillslope cells     0.8958  0.9997  1.0000  1.0002  1.2552
+    on stream-power cells  -114.1458  -66.5129  -54.1343  -40.4491  0.4983
+  E_sp / U (min 25th median 75th max):
+    on hillslope cells     0.0009  0.0728  0.1474  0.2545  0.9988
+    on stream-power cells  0.8533  0.9997  1.0000  1.0003  1.4539
+  hillslope cells with E_h / U within 0.99 to 1.01: share 0.9777; stream-power cells with E_sp / U within the same: share 0.9722
+  hillslope cells with E_h / U within 0.9 to 1.1: share 0.9999; stream-power cells with E_sp / U within the same: share 0.9987
+  hillslope cells with del^2 z > 0 (concave): 0; stream-power cells with del^2 z > 0: 6158 of 6161
+  tops (stream-power cells that no stream-power cell drains into): 154; drainage area at them [m^2] (min 25th median 75th max): 196.0000  396.0000  480.0000  572.0000  804.0000
+  drainage density: 14034.4 m of stream-power cells over 1437600 m^2 = 0.009762 1/m (1 / that: 102.4 m)
+  dropped flux: sum of max(D del^2 z, 0) over core cells / (U * core cells) = 0.9229; the part of it on stream-power cells 0.9229
+  slope across the 154 tops that have a donor (25th median 75th): donor of largest area 0.3323  0.3822  0.4270; the top 0.3592  0.3913  0.4395; its receiver 0.3142  0.3384  0.3712; top over donor 0.9653  1.0341  1.1422
+
+figure: runs/uniform_max/hillshade_uniform_dep0_uniform_max.png

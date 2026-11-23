@@ -1,0 +1,99 @@
+RUN dev/synthetic_landlab/runs/uniform_max: U 0.0001 m/yr, K 1e-05, D 0.02 m^2/yr, m 0.525, n 1; cells of 2 m
+KNOWN (with chi_diffusion.py's A_0 = 1000 m^2), for each pair of K and D on the DEM:
+  K 1e-05, D 0.02 (360000 cells): l_c = D / (K A_0^m) = 53.2145 m; k_s = U / (K A_0^m) = 0.266073; U / D = 0.005000 1/m
+I = K A^m S / E over 360000 cells: 16929 with I >= 1/2. Known tips (not on the DEM's edge): 2491, written to dev/synthetic_landlab/runs/uniform_max/flowline/known_tips.csv
+  at the known tips: I quartiles 0.507 0.515 0.533; D8 area [m^2] 140 160 196; D8 area of the largest donor [m^2] 128 148 180
+  for comparison, the 722 cells of crossover_cells.tif (with E enough for I): I quartiles 0.332 0.489 0.676; D8 area [m^2] 232 232 252; share that are known tips 0.20
+
+---- chi_diffusion.py ----
+One chi for the whole path: stream power and hillslope diffusion together,
+and the cross-over between them. (Andy, 21 November 2026.)
+
+The model. At steady state with uplift U, stream-power incision K A^m S (n = 1)
+and linear diffusion D, the two limits along a flow path are
+    channel:    U = K A^m S                 S = U / (K A^m)
+    hillslope:  U a = D S                   S = U / (D / a)
+(a = A / w, the specific catchment area). This script uses the local blend
+    S = U / (K A^m + D / a)
+which is exact in both limits and an APPROXIMATION between them (it ignores
+that incision upslope lowers the flux diffusion has to carry). Then, with
+A_0 a reference area and k_s = U / (K A_0^m),
+
+    z - z_end = k_s * chi_D,
+    chi_D = sum of dx / [ (A / A_0)^m + l_c / a ],   upstream from the lower end,
+    l_c = D / (K A_0^m)   [m]
+
+so z against chi_D is ONE straight line from the crest to the channel. With
+l_c = 0, chi_D is the ordinary chi; where l_c / a dominates it is eta / l_c
+(hillslope_channel_split.py) and the slope is U / D. The CROSS-OVER is where
+the two terms are equal: a (A / A_0)^m = l_c. It is a property of the fit,
+not a threshold: l_c is the one free shape parameter.
+
+What is done. For each path (crest to the first cell of drainage area >=
+A_end, as in hillslope_channel_split.py) l_c is searched over LC_GRID for the
+smallest squared misfit of one line in chi_D-z. Then:
+  per path: the fitted l_c and k_s, the RMS misfit [m] (beside that of ordinary chi,
+      l_c = 0), the cross-over cell (the first from the crest with
+      a (A/A_0)^m >= l_c) and its distance from the head;
+  one l_c for the landscape: the l_c with the least total misfit over the
+      SAME-AREA COMPARISON paths only, which no field head enters, then
+      applied unchanged to the field-head paths: a prediction, not a fit;
+  the check nothing was fitted to: U / D = k_s / l_c against minus the crest
+      Laplacian;
+  how far the cross-over moves as the path is cut at each A_end in A_ENDS.
+
+a is A_D8 / cell (so a (A/A_0)^m rises steadily down a path and the cross-over
+is one cell) and, as a second run where RASTERS holds a_len (the length of traced line per cell
+of flowline_convergence.py; until 23 November 2026 this was a_line, the count
+of lines, which is too large by the width a cell presents to oblique lines:
+dev/synthetic_landlab/a_line_width_test.py), from the traced
+lines. main() returns the one l_c for the landscape of each run. m = M_OVER_N and A_0
+are dreich's defaults. Inputs and the other choices are those of
+hillslope_channel_split.py; LC_GRID is this script's.
+
+A head is snapped as in head_profiles.py (the path of the largest drainage
+area within SNAP, default its SNAP_DISTS[0]; the nearest cell of that path);
+SNAP 0 takes the cell at the head's coordinate, for heads known to the cell.
+
+    python3 dev/flowline_heads/chi_diffusion.py RASTERS DEM HEADS [SNAP]
+
+
+Field heads, a from D8: 2073 paths, each with its own l_c.
+  l_c [m]: 25th 31.6, median 50.1, 75th 79.4; paths with l_c = 0 (ordinary chi fits best): 0
+  k_s, the slope of the one line: 25th 0.2675, median 0.2852, 75th 0.3448
+  RMS misfit of the one line, crest to end [m]: 25th 0.18, median 0.27, 75th 0.36; with ordinary chi: 2.51, 3.06, 3.75
+  cross-over minus head [m]: 25th 2, median 4, 75th 10; within 10, 20, 30 m: 0.68 0.89 0.96; D8 area at the cross-over [m^2]: 284, 4172, 33240
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (2073 paths with both positive): ratio 25th 0.91, median 1.24, 75th 1.70; rank correlation -0.02
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 0; within 10 m: 0.91
+
+Same-area cells, a from D8: 12207 paths, each with its own l_c.
+  l_c [m]: 25th 31.6, median 50.1, 75th 100; paths with l_c = 0 (ordinary chi fits best): 0
+  k_s, the slope of the one line: 25th 0.1798, median 0.2682, 75th 0.3136
+  RMS misfit of the one line, crest to end [m]: 25th 0.16, median 0.25, 75th 0.35; with ordinary chi: 2.03, 2.65, 3.33
+  cross-over minus head [m]: 25th -2, median 10, 75th 26; within 10, 20, 30 m: 0.31 0.53 0.68; D8 area at the cross-over [m^2]: 176, 6244, 32400
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (12207 paths with both positive): ratio 25th 0.73, median 1.04, 75th 1.41; rank correlation 0.05
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 0; within 10 m: 0.84
+
+One l_c for the landscape, a from D8: least total misfit over the 12207 same-area paths at l_c = 50.1 m (over the field-head paths it would be 50.1 m). Applied unchanged:
+  Field heads (2073): cross-over minus head [m]: 25th 2, median 4, 75th 10; within 10, 20, 30 m: 0.72 0.90 0.95; D8 area there [m^2]: 320, 4772, 32928
+  Same-area cells (12207): cross-over minus head [m]: 25th 4, median 12, 75th 25; within 10, 20, 30 m: 0.36 0.61 0.77; D8 area there [m^2]: 224, 5888, 37212
+
+Field heads, a from lines: 2073 paths, each with its own l_c.
+  l_c [m]: 25th 39.8, median 50.1, 75th 100; paths with l_c = 0 (ordinary chi fits best): 3
+  k_s, the slope of the one line: 25th 0.2779, median 0.3086, 75th 0.5836
+  RMS misfit of the one line, crest to end [m]: 25th 0.22, median 0.33, 75th 0.50; with ordinary chi: 2.51, 3.06, 3.75
+  cross-over minus head [m]: 25th 2, median 5, 75th 10; within 10, 20, 30 m: 0.74 0.91 0.96; D8 area at the cross-over [m^2]: 460, 8924, 62296
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (2070 paths with both positive): ratio 25th 1.12, median 1.33, 75th 1.49; rank correlation 0.00
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 0; within 10 m: 0.96
+
+Same-area cells, a from lines: 12207 paths, each with its own l_c.
+  l_c [m]: 25th 39.8, median 50.1, 75th 158; paths with l_c = 0 (ordinary chi fits best): 101
+  k_s, the slope of the one line: 25th 0.2726, median 0.3225, 75th 0.7657
+  RMS misfit of the one line, crest to end [m]: 25th 0.25, median 0.38, 75th 0.58; with ordinary chi: 2.03, 2.65, 3.33
+  cross-over minus head [m]: 25th 5, median 14, 75th 30; within 10, 20, 30 m: 0.34 0.56 0.71; D8 area at the cross-over [m^2]: 300, 19684, 88040
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (12106 paths with both positive): ratio 25th 1.08, median 1.25, 75th 1.46; rank correlation 0.05
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 0; within 10 m: 0.95
+
+One l_c for the landscape, a from lines: least total misfit over the 12207 same-area paths at l_c = 39.8 m (over the field-head paths it would be 39.8 m). Applied unchanged:
+  Field heads (2073): cross-over minus head [m]: 25th 2, median 4, 75th 8; within 10, 20, 30 m: 0.81 0.96 0.99; D8 area there [m^2]: 248, 1776, 30872
+  Same-area cells (12207): cross-over minus head [m]: 25th 6, median 16, 75th 31; within 10, 20, 30 m: 0.35 0.58 0.73; D8 area there [m^2]: 272, 13860, 86290
