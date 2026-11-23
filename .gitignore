@@ -134,3 +134,4 @@ dev/flowline_heads/*/colluvial_alluvial/*.npz
 dev/flowline_heads/*/colluvial_alluvial/*.npy
 dev/flowline_heads/*/colluvial_alluvial/transition.csv
 dev/flowline_heads/*/colluvial_alluvial/heads.csv
+dev/synthetic_landlab/runs/**/process.csv
