@@ -11,6 +11,14 @@ of its points). It writes, as rasters on the DEM's grid (.npy, row 0 north):
 
   a_line   count * (SEED_SPACING * cell)^2 [m^2]: the area whose lines pass
            through the cell.
+  a_len    [m^2] (length of line inside the cell) * (SEED_SPACING * cell)^2
+           / cell. A cell crossed at an angle t from the grid axis catches
+           lines over a width cos t + sin t - STEP sin t cos t cells, so
+           a_line / cell is too large by that factor as a specific catchment
+           area (dev/synthetic_landlab/a_line_width_test.py); length of line
+           per cell area is lines per unit width whatever the direction, so
+           a_len / cell is the specific catchment area without that bias.
+           Each point of a line carries half the steps on either side of it.
   a_lost   [m^2] the same for lines that STALLED upstream: each stalled
            line's last cell, carried down the D8 path from there. A line that
            stalls (nearly all on pit-filled ground) is missing from a_line
@@ -36,13 +44,14 @@ roughness (standard deviation of z minus z smoothed with a 2 m Gaussian): 0.004 
 filled: 64831 cells raised, by a median of 0.732 m and at most 2.80 m
 stop network: D8 cells of A_D8 >= 50000 m^2: 5529
 seeds: 1103377 (every 2 cells each way, off the stop network); step 0.5 m
-   20000 of 1103377 lines, 38 s
-   220000 of 1103377 lines, 561 s
-   420000 of 1103377 lines, 1132 s
-   620000 of 1103377 lines, 1751 s
-   820000 of 1103377 lines, 2137 s
-   1020000 of 1103377 lines, 2409 s
+   20000 of 1103377 lines, 67 s
+   220000 of 1103377 lines, 745 s
+   420000 of 1103377 lines, 1443 s
+   620000 of 1103377 lines, 2432 s
+   820000 of 1103377 lines, 2909 s
+   1020000 of 1103377 lines, 3191 s
 lines: arrived 965165, stalled 0, left 138212, unfinished 0
 their lengths [m]: 10th percentile 62, median 250, 90th 478, max 1050
 off the stop network, sum of a_line / sum of a_d8: 1.474; with a_lost: 1.474
-time: 2562 s
+off the stop network, sum of a_len / sum of a_d8: 1.310
+time: 3376 s
