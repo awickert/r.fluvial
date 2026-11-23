@@ -2,6 +2,7 @@
 
     dz/dt = U - K A^m S^n + D del^2 z            (--deposit 1, the equation as written)
     dz/dt = U - K A^m S^n + min(D del^2 z, 0)    (--deposit 0, lemdemo's default)
+    dz/dt = U - max(K A^m S^n, -D del^2 z)       (--erosion max; see below)
 
 Follows ~/models/landscape-evolution-demo/src/lemdemo/model.py (class Landscape), the code behind
 the GeomorphOnline lem_panel app:
@@ -27,6 +28,23 @@ the GeomorphOnline lem_panel app:
   edges       south row open at z = 0, the other three closed (no flux)
 Nothing else acts: no incision threshold, no nonlinear diffusion, no sediment deposition by the
 streams. U, K, and D are uniform. The only choice between the two equations above is --deposit.
+
+--erosion max (Andy, 22 November 2026: "either stream power or hillslope processes cause erosion,
+depending on which is greater in any given cell. Compute both each time, take the greater one."):
+  each step routes the flow on the surface as it stands, computes on that one surface the
+  stream-power rate K A^m S^n (S the drop to the D8 receiver over the step, Landlab's
+  topographic__steepest_slope, never below 0) and the hillslope rate -D del^2 z (five-point, no
+  flux across the closed edges, as in LinearDiffuser), and then, over core nodes,
+      z += (U - max(K A^m S^n, -D del^2 z)) dt          (forward Euler; no splitting)
+  Where D del^2 z > 0 the max() is the stream-power rate (>= 0): nothing is deposited, as with
+  --deposit 0, which this option requires. FastscapeEroder and LinearDiffuser are not used.
+  Forward Euler needs dt < dx^2 / (4 D) for the diffusion and dt < dx / (K A^m) for the stream
+  power (n = 1); the script stops if the dt of a stretch does not meet the first, and logs the
+  largest K A^m S^(n-1) dt / dx. loop = "route; z[core] += (U - max(...)) dt". Also written:
+  process.csv (per step: the number of core nodes where stream power is the greater, and the
+  number whose greater process differs from the step before) and, for the final surface,
+  esp_over_U.npy and ehill_over_U.npy (K A^m S^n / U and -D del^2 z / U, all nodes, 0 off the core).
+  The default, --erosion sum, is the model described above, unchanged.
 
 Every step appends one row to history.csv:
   step, t [yr], dt [yr], mean z [m] and max z [m] over core nodes, the max, the 99th
@@ -80,6 +98,8 @@ def parse():
     p.add_argument("--init", default="flat", choices=("tilt", "flat"))
     p.add_argument("--checkpoint-every", type=int, default=200)
     p.add_argument("--resume", type=int, default=0, choices=(0, 1))
+    p.add_argument("--erosion", default="sum", choices=("sum", "max"),
+                   help="sum: the two equations above; max: U - max(K A^m S^n, -D del^2 z)")
     p.add_argument("--start-from", default=None,
                    help="a z.npy of the same shape to start from instead of the roughness")
     return p.parse_args()
@@ -124,6 +144,33 @@ def main():
     sp = FastscapeEroder(g, K_sp=a.K, m_sp=a.m, n_sp=a.n)
     df = LinearDiffuser(g, linear_diffusivity=a.D, deposit=bool(a.deposit))
     core = g.core_nodes
+    emax = a.erosion == "max"
+    if emax:
+        assert not a.deposit, "--erosion max deposits nothing: use --deposit 0"
+        for _, dt, _ in schedule:
+            assert dt < a.dx ** 2 / (4 * a.D), "forward Euler diffusion needs dt < dx^2 / (4 D)"
+        z2 = z.reshape(g.shape)
+        proc_path = os.path.join(out, "process.csv")
+        if a.resume and os.path.exists(proc_path) and step > 0:
+            rows = open(proc_path).read().splitlines()
+            open(proc_path, "w").write("\n".join(
+                [rows[0]] + [r for r in rows[1:] if int(r.split(",")[0]) <= step]) + "\n")
+        else:
+            open(proc_path, "w").write("step,t_yr,n_stream_power_greater,n_changed_process,"
+                                       "max_courant_stream_power\n")
+        proc = open(proc_path, "a")
+        was_sp = None
+
+        def rates():
+            """K A^m S^n and -D del^2 z [m/yr] at every node, from z and the routing as they are."""
+            zz = z2.copy()
+            zz[-1, :], zz[:, 0], zz[:, -1] = zz[-2, :], zz[:, 1], zz[:, -2]   # closed: no flux
+            lap = np.zeros(g.shape)
+            lap[1:-1, 1:-1] = (zz[2:, 1:-1] + zz[:-2, 1:-1] + zz[1:-1, 2:] + zz[1:-1, :-2]
+                               - 4 * zz[1:-1, 1:-1]) / a.dx ** 2
+            ka = a.K * g.at_node["drainage_area"] ** a.m
+            s = np.maximum(g.at_node["topographic__steepest_slope"], 0.)
+            return ka * s ** a.n, -a.D * lap.ravel(), ka * s ** (a.n - 1)
     last_pits, n_pit_steps = True, 0
     hist = open(hist_path, "a")
     wall = time.time()
@@ -134,6 +181,8 @@ def main():
         json.dump(dict(t=t, step=step, wall_s=wall0 + time.time() - wall), open(ck_j + ".tmp", "w"))
         os.replace(ck_j + ".tmp", ck_j)
         hist.flush()
+        if emax:
+            proc.flush()
 
     ls_z, ls_j = (os.path.join(out, "z_last_stretch_start." + e) for e in ("npy", "json"))
     for k, (t_end, dt, finder) in enumerate(schedule):
@@ -143,8 +192,9 @@ def main():
             json.dump(dict(t=t, schedule_last=[t_end, dt]), open(ls_j, "w"))
         while t < t_end - 1e-6 * dt:
             z_old = z[core].copy()
-            z[core] += a.U * dt
-            df.run_one_step(dt)
+            if not emax:
+                z[core] += a.U * dt
+                df.run_one_step(dt)
             fa.flow_director.run_one_step()
             npits = int((g.at_node["flow__sink_flag"][core]).sum())
             pits = npits > 0
@@ -153,7 +203,16 @@ def main():
                                and (pits or last_pits))
             last_pits = pits
             n_pit_steps += pits
-            sp.run_one_step(dt)
+            if emax:
+                e_sp, e_h, cel = rates()
+                is_sp = e_sp[core] >= e_h[core]
+                z[core] += (a.U - np.where(is_sp, e_sp[core], e_h[core])) * dt
+                proc.write("%d,%.1f,%d,%d,%.4f\n" % (
+                    step + 1, t + dt, is_sp.sum(), -1 if was_sp is None else (is_sp != was_sp).sum(),
+                    (cel[core].max() if a.n == 1 else np.nan) * dt / a.dx))
+                was_sp = is_sp
+            else:
+                sp.run_one_step(dt)
             t += dt
             step += 1
             r = np.abs(z[core] - z_old) / (a.U * dt)
@@ -175,19 +234,29 @@ def main():
             (z.reshape(g.shape) - np.load(ls_z)) / (a.U * (t - t_ls)))
     np.save(os.path.join(out, "area.npy"), g.at_node["drainage_area"].reshape(g.shape))
     np.save(os.path.join(out, "receiver.npy"), g.at_node["flow__receiver_node"].reshape(g.shape))
+    if emax:
+        proc.close()
+        e_sp, e_h, _ = rates()
+        for nm, e in (("esp_over_U", e_sp), ("ehill_over_U", e_h)):
+            e = np.where(g.status_at_node == g.BC_NODE_IS_CORE, e / a.U, 0.)
+            np.save(os.path.join(out, nm + ".npy"), e.reshape(g.shape))
     params = dict(
-        name=a.name, equation=("dz/dt = U - K A^m S^n + D del^2 z" if a.deposit else
+        name=a.name, equation=("dz/dt = U - max(K A^m S^n, -D del^2 z)" if emax else
+                               "dz/dt = U - K A^m S^n + D del^2 z" if a.deposit else
                                "dz/dt = U - K A^m S^n + min(D del^2 z, 0)"),
         U_m_per_yr=a.U, K=a.K, K_units="m^(1-2m)/yr", D_m2_per_yr=a.D, m=a.m, n=a.n,
         dx_m=a.dx, nrows=a.nrows, ncols=a.ncols, seed=a.seed, deposit=bool(a.deposit),
         schedule_tend_yr_dt_yr_finder=schedule, t_end_yr=t, steps=step,
-        diffuser_substep_yr=float(df._dt), init=a.init,
+        diffuser_substep_yr=None if emax else float(df._dt), init=a.init, erosion=a.erosion,
         steps_with_pits_this_process=int(n_pit_steps), start_from=a.start_from,
         boundaries="south row open at z = 0; east, north, west closed",
         initial_surface=("numpy RandomState(seed).rand(n_nodes) / 1000 [m]" if a.init == "flat" else
                          "0.01 * y + 0.1 * numpy default_rng(seed).random(n_nodes) [m], open row 0"),
-        components="FlowAccumulator(D8, DepressionFinderAndRouter); FastscapeEroder; LinearDiffuser",
-        loop="z[core] += U dt; diffuse(dt); route; erode(dt)",
+        components=("FlowAccumulator(D8, DepressionFinderAndRouter); the two rates and the forward "
+                    "Euler step are run_lem.py's own" if emax else
+                    "FlowAccumulator(D8, DepressionFinderAndRouter); FastscapeEroder; LinearDiffuser"),
+        loop=("route; z[core] += (U - max(K A^m S^n, -D del^2 z)) dt, both rates from the routed "
+              "surface" if emax else "z[core] += U dt; diffuse(dt); route; erode(dt)"),
         array_orientation="z.npy row 0 is the south (open) row; node spacing dx",
         landlab=landlab.__version__, numpy=np.__version__, python=sys.version.split()[0],
         dzdt_over_U_window_yr=[t_ls, t],
