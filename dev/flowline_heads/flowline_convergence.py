@@ -143,8 +143,7 @@ def main(dem_path, outdir):
             ii = np.clip(np.rint((yc[0] - line.y) / dx).astype(int), 0, nr - 1)
             count[np.unique(ii * nc + jj)] += 1
             ds = np.diff(line.s)
-            inside += np.bincount(ii * nc + jj, 0.5 * (np.r_[0.0, ds] + np.r_[ds, 0.0]),
-                                  minlength=nr * nc)
+            np.add.at(inside, ii * nc + jj, 0.5 * (np.r_[0.0, ds] + np.r_[ds, 0.0]))
             if line.status in (cg.STALLED, cg.UNFINISHED):
                 lost[ii[-1] * nc + jj[-1]] += 1
         if (b // BATCH) % 10 == 0:
