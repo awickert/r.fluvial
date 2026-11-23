@@ -25,15 +25,15 @@ northwest at 45 degrees), PAD around the field heads.
     python3 dev/flowline_heads/curvature_chi_contours.py DEM SMOOTHED HEADS RASTERS0
 
 Columns: SIGMA [m]; l_c [m] and `a`, as read; share of the DEM concave (Laplacian >= 0); fluvial (F >= 1/2); both; of the fluvial cells, share concave; of the concave cells, share fluvial.
-    0     100 lines  0.482  0.034  0.029  0.858  0.060
-    1     100 lines  0.443  0.030  0.026  0.868  0.058
-    2     100 lines  0.421  0.027  0.023  0.876  0.056
-    4  79.4328 lines  0.431  0.033  0.029  0.887  0.067
-    8  63.0957 lines  0.469  0.052  0.048  0.918  0.102
-   16  63.0957 lines  0.503  0.073  0.071  0.979  0.142
-   32  63.0957 lines  0.505  0.118  0.117  0.993  0.232
-   48  50.1187 lines  0.504  0.224  0.220  0.982  0.437
-   64  63.0957 lines  0.502  0.237  0.230  0.971  0.458
-   96  79.4328 lines  0.505  0.312  0.290  0.930  0.574
-  128  79.4328 lines  0.486  0.443  0.366  0.824  0.752
+    0     100 lines  0.482  0.031  0.027  0.863  0.056
+    1  79.4328 lines  0.443  0.031  0.027  0.858  0.060
+    2  79.4328 lines  0.421  0.028  0.025  0.866  0.059
+    4  79.4328 lines  0.431  0.030  0.027  0.893  0.062
+    8  50.1187 lines  0.469  0.060  0.054  0.912  0.116
+   16  50.1187 lines  0.503  0.084  0.082  0.977  0.163
+   32  63.0957 lines  0.505  0.104  0.103  0.994  0.204
+   48  50.1187 lines  0.504  0.197  0.195  0.988  0.387
+   64  50.1187 lines  0.502  0.271  0.259  0.956  0.516
+   96  79.4328 lines  0.505  0.281  0.264  0.939  0.523
+  128  63.0957 lines  0.486  0.482  0.385  0.799  0.791
 figure: dev/flowline_heads/mbr/zero_curvature/curvature_chi_contours.png

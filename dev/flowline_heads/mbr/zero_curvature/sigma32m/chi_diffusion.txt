@@ -20,21 +20,21 @@ One l_c for the landscape, a from D8: least total misfit over the 264 same-area 
   Same-area cells (264): cross-over minus head [m]: 25th 4, median 24, 75th 57; within 10, 20, 30 m: 0.15 0.30 0.41; D8 area there [m^2]: 213, 272, 2685
 
 Field heads, a from lines: 53 paths, each with its own l_c.
-  l_c [m]: 25th 15.8, median 50.1, 75th 126; paths with l_c = 0 (ordinary chi fits best): 0
-  k_s, the slope of the one line: 25th 0.1046, median 0.2018, 75th 0.3198
-  RMS misfit of the one line, crest to end [m]: 25th 0.54, median 0.80, 75th 1.40; with ordinary chi: 3.38, 4.55, 6.14
-  cross-over minus head [m]: 25th -28, median -6, 75th 25; within 10, 20, 30 m: 0.13 0.28 0.51; D8 area at the cross-over [m^2]: 66, 144, 837
-  U / D = k_s / l_c [1/m] against minus the crest Laplacian (53 paths with both positive): ratio 25th 0.47, median 0.66, 75th 1.19; rank correlation 0.04
-  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 8, 75th 58; within 10 m: 0.57
+  l_c [m]: 25th 15.8, median 39.8, 75th 126; paths with l_c = 0 (ordinary chi fits best): 0
+  k_s, the slope of the one line: 25th 0.1073, median 0.1984, 75th 0.3209
+  RMS misfit of the one line, crest to end [m]: 25th 0.55, median 0.81, 75th 1.38; with ordinary chi: 3.38, 4.55, 6.14
+  cross-over minus head [m]: 25th -31, median -7, 75th 27; within 10, 20, 30 m: 0.15 0.26 0.47; D8 area at the cross-over [m^2]: 65, 146, 837
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (53 paths with both positive): ratio 25th 0.54, median 0.73, 75th 1.43; rank correlation 0.01
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 10, 75th 59; within 10 m: 0.57
 
 Same-area cells, a from lines: 264 paths, each with its own l_c.
-  l_c [m]: 25th 5.01, median 15.8, 75th 79.4; paths with l_c = 0 (ordinary chi fits best): 2
-  k_s, the slope of the one line: 25th 0.0662, median 0.1029, 75th 0.2471
-  RMS misfit of the one line, crest to end [m]: 25th 0.71, median 1.07, 75th 1.58; with ordinary chi: 2.16, 3.61, 5.93
-  cross-over minus head [m]: 25th -89, median -52, 75th 11; within 10, 20, 30 m: 0.08 0.19 0.29; D8 area at the cross-over [m^2]: 19, 52, 329
-  U / D = k_s / l_c [1/m] against minus the crest Laplacian (260 paths with both positive): ratio 25th 0.76, median 1.30, 75th 2.24; rank correlation 0.55
-  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 19; within 10 m: 0.68
+  l_c [m]: 25th 4.75, median 12.6, 75th 63.1; paths with l_c = 0 (ordinary chi fits best): 2
+  k_s, the slope of the one line: 25th 0.0662, median 0.1012, 75th 0.2581
+  RMS misfit of the one line, crest to end [m]: 25th 0.68, median 1.07, 75th 1.60; with ordinary chi: 2.16, 3.61, 5.93
+  cross-over minus head [m]: 25th -89, median -54, 75th 10; within 10, 20, 30 m: 0.09 0.19 0.27; D8 area at the cross-over [m^2]: 19, 51, 321
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (260 paths with both positive): ratio 25th 0.80, median 1.55, 75th 2.61; rank correlation 0.56
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 19; within 10 m: 0.66
 
 One l_c for the landscape, a from lines: least total misfit over the 264 same-area paths at l_c = 63.1 m (over the field-head paths it would be 63.1 m). Applied unchanged:
-  Field heads (53): cross-over minus head [m]: 25th 7, median 28, 75th 49; within 10, 20, 30 m: 0.13 0.26 0.43; D8 area there [m^2]: 119, 179, 554
-  Same-area cells (264): cross-over minus head [m]: 25th -22, median 17, 75th 48; within 10, 20, 30 m: 0.14 0.28 0.42; D8 area there [m^2]: 114, 189, 282
+  Field heads (53): cross-over minus head [m]: 25th 7, median 30, 75th 54; within 10, 20, 30 m: 0.15 0.30 0.43; D8 area there [m^2]: 126, 250, 738
+  Same-area cells (264): cross-over minus head [m]: 25th -16, median 18, 75th 49; within 10, 20, 30 m: 0.14 0.27 0.39; D8 area there [m^2]: 131, 213, 374

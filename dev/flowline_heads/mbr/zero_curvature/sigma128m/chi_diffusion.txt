@@ -20,21 +20,21 @@ One l_c for the landscape, a from D8: least total misfit over the 265 same-area 
   Same-area cells (265): cross-over minus head [m]: 25th 2, median 57, 75th 95; within 10, 20, 30 m: 0.06 0.13 0.20; D8 area there [m^2]: 141, 141, 141
 
 Field heads, a from lines: 53 paths, each with its own l_c.
-  l_c [m]: 25th 79.4, median 100, 75th 126; paths with l_c = 0 (ordinary chi fits best): 0
-  k_s, the slope of the one line: 25th 0.0527, median 0.0602, 75th 0.0749
-  RMS misfit of the one line, crest to end [m]: 25th 0.42, median 0.59, 75th 0.72; with ordinary chi: 2.85, 3.51, 4.48
-  cross-over minus head [m]: 25th 15, median 86, 75th 164; within 10, 20, 30 m: 0.06 0.11 0.13; D8 area at the cross-over [m^2]: 137, 184, 353
-  U / D = k_s / l_c [1/m] against minus the crest Laplacian (53 paths with both positive): ratio 25th 0.80, median 0.96, 75th 1.44; rank correlation 0.35
+  l_c [m]: 25th 63.1, median 79.4, 75th 126; paths with l_c = 0 (ordinary chi fits best): 0
+  k_s, the slope of the one line: 25th 0.0515, median 0.0602, 75th 0.0753
+  RMS misfit of the one line, crest to end [m]: 25th 0.41, median 0.58, 75th 0.74; with ordinary chi: 2.85, 3.51, 4.48
+  cross-over minus head [m]: 25th 8, median 89, 75th 157; within 10, 20, 30 m: 0.08 0.09 0.15; D8 area at the cross-over [m^2]: 131, 182, 417
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (53 paths with both positive): ratio 25th 0.85, median 1.11, 75th 1.61; rank correlation 0.32
   as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 0; within 10 m: 0.92
 
 Same-area cells, a from lines: 265 paths, each with its own l_c.
-  l_c [m]: 25th 20, median 50.1, 75th 100; paths with l_c = 0 (ordinary chi fits best): 2
-  k_s, the slope of the one line: 25th 0.0360, median 0.0524, 75th 0.0766
-  RMS misfit of the one line, crest to end [m]: 25th 0.36, median 0.58, 75th 0.84; with ordinary chi: 1.41, 2.55, 3.61
-  cross-over minus head [m]: 25th -76, median 14, 75th 107; within 10, 20, 30 m: 0.04 0.12 0.19; D8 area at the cross-over [m^2]: 42, 112, 215
-  U / D = k_s / l_c [1/m] against minus the crest Laplacian (254 paths with both positive): ratio 25th 0.83, median 1.48, 75th 2.05; rank correlation 0.56
-  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 10; within 10 m: 0.75
+  l_c [m]: 25th 20, median 39.8, 75th 100; paths with l_c = 0 (ordinary chi fits best): 2
+  k_s, the slope of the one line: 25th 0.0351, median 0.0529, 75th 0.0738
+  RMS misfit of the one line, crest to end [m]: 25th 0.36, median 0.57, 75th 0.82; with ordinary chi: 1.41, 2.55, 3.61
+  cross-over minus head [m]: 25th -77, median 9, 75th 107; within 10, 20, 30 m: 0.05 0.13 0.15; D8 area at the cross-over [m^2]: 41, 108, 203
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (254 paths with both positive): ratio 25th 0.91, median 1.73, 75th 2.35; rank correlation 0.54
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 8; within 10 m: 0.75
 
-One l_c for the landscape, a from lines: least total misfit over the 265 same-area paths at l_c = 79.4 m (over the field-head paths it would be 126 m). Applied unchanged:
-  Field heads (53): cross-over minus head [m]: 25th 40, median 86, 75th 131; within 10, 20, 30 m: 0.04 0.09 0.09; D8 area there [m^2]: 141, 165, 217
-  Same-area cells (265): cross-over minus head [m]: 25th 4, median 58, 75th 112; within 10, 20, 30 m: 0.08 0.14 0.21; D8 area there [m^2]: 122, 149, 187
+One l_c for the landscape, a from lines: least total misfit over the 265 same-area paths at l_c = 63.1 m (over the field-head paths it would be 100 m). Applied unchanged:
+  Field heads (53): cross-over minus head [m]: 25th 30, median 75, 75th 125; within 10, 20, 30 m: 0.04 0.09 0.15; D8 area there [m^2]: 132, 156, 193
+  Same-area cells (265): cross-over minus head [m]: 25th -7, median 45, 75th 98; within 10, 20, 30 m: 0.09 0.19 0.25; D8 area there [m^2]: 109, 138, 168

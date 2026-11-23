@@ -20,21 +20,21 @@ One l_c for the landscape, a from D8: least total misfit over the 264 same-area 
   Same-area cells (264): cross-over minus head [m]: 25th 41, median 94, 75th 138; within 10, 20, 30 m: 0.05 0.09 0.16; D8 area there [m^2]: 190, 190, 380
 
 Field heads, a from lines: 53 paths, each with its own l_c.
-  l_c [m]: 25th 50.1, median 100, 75th 251; paths with l_c = 0 (ordinary chi fits best): 0
-  k_s, the slope of the one line: 25th 0.0549, median 0.0827, 75th 0.1131
-  RMS misfit of the one line, crest to end [m]: 25th 0.60, median 0.75, 75th 1.09; with ordinary chi: 2.87, 4.07, 4.86
-  cross-over minus head [m]: 25th 39, median 87, 75th 130; within 10, 20, 30 m: 0.06 0.09 0.11; D8 area at the cross-over [m^2]: 121, 172, 1299
-  U / D = k_s / l_c [1/m] against minus the crest Laplacian (53 paths with both positive): ratio 25th 0.46, median 0.65, 75th 1.06; rank correlation 0.44
-  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 73; within 10 m: 0.70
+  l_c [m]: 25th 39.8, median 100, 75th 200; paths with l_c = 0 (ordinary chi fits best): 0
+  k_s, the slope of the one line: 25th 0.0536, median 0.0840, 75th 0.1157
+  RMS misfit of the one line, crest to end [m]: 25th 0.60, median 0.73, 75th 1.07; with ordinary chi: 2.87, 4.07, 4.86
+  cross-over minus head [m]: 25th 27, median 84, 75th 127; within 10, 20, 30 m: 0.06 0.11 0.19; D8 area at the cross-over [m^2]: 112, 181, 1299
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (53 paths with both positive): ratio 25th 0.51, median 0.72, 75th 1.08; rank correlation 0.46
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 85; within 10 m: 0.72
 
 Same-area cells, a from lines: 264 paths, each with its own l_c.
-  l_c [m]: 25th 15.8, median 39.8, 75th 100; paths with l_c = 0 (ordinary chi fits best): 2
-  k_s, the slope of the one line: 25th 0.0390, median 0.0644, 75th 0.0957
-  RMS misfit of the one line, crest to end [m]: 25th 0.41, median 0.66, 75th 0.98; with ordinary chi: 1.45, 2.85, 4.12
-  cross-over minus head [m]: 25th -76, median -8, 75th 87; within 10, 20, 30 m: 0.06 0.11 0.17; D8 area at the cross-over [m^2]: 33, 106, 188
-  U / D = k_s / l_c [1/m] against minus the crest Laplacian (254 paths with both positive): ratio 25th 0.83, median 1.41, 75th 2.09; rank correlation 0.45
-  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 14; within 10 m: 0.73
+  l_c [m]: 25th 12.6, median 39.8, 75th 100; paths with l_c = 0 (ordinary chi fits best): 2
+  k_s, the slope of the one line: 25th 0.0388, median 0.0648, 75th 0.0956
+  RMS misfit of the one line, crest to end [m]: 25th 0.41, median 0.66, 75th 0.97; with ordinary chi: 1.45, 2.85, 4.12
+  cross-over minus head [m]: 25th -74, median -8, 75th 88; within 10, 20, 30 m: 0.06 0.11 0.18; D8 area at the cross-over [m^2]: 34, 101, 196
+  U / D = k_s / l_c [1/m] against minus the crest Laplacian (254 paths with both positive): ratio 25th 0.91, median 1.54, 75th 2.41; rank correlation 0.44
+  as the path is cut at A_end = 5000, 10000, 20000, 50000 m^2: range of the cross-over's position [m]: 25th 0, median 0, 75th 18; within 10 m: 0.73
 
-One l_c for the landscape, a from lines: least total misfit over the 264 same-area paths at l_c = 79.4 m (over the field-head paths it would be 200 m). Applied unchanged:
-  Field heads (53): cross-over minus head [m]: 25th 55, median 77, 75th 106; within 10, 20, 30 m: 0.04 0.08 0.08; D8 area there [m^2]: 146, 169, 215
-  Same-area cells (264): cross-over minus head [m]: 25th 22, median 61, 75th 116; within 10, 20, 30 m: 0.08 0.16 0.23; D8 area there [m^2]: 130, 161, 208
+One l_c for the landscape, a from lines: least total misfit over the 264 same-area paths at l_c = 79.4 m (over the field-head paths it would be 158 m). Applied unchanged:
+  Field heads (53): cross-over minus head [m]: 25th 57, median 80, 75th 106; within 10, 20, 30 m: 0.04 0.08 0.09; D8 area there [m^2]: 157, 180, 242
+  Same-area cells (264): cross-over minus head [m]: 25th 25, median 66, 75th 125; within 10, 20, 30 m: 0.05 0.11 0.22; D8 area there [m^2]: 142, 173, 231

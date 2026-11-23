@@ -7,7 +7,7 @@ directory of the DEM itself (SIGMA 0).
 
 For each SIGMA in zero_curvature_heads.SIGMAS: the rasters of the smoothed
 DEM are SMOOTHED/sigma<SIGMA>m/rasters.npz. If flowline_convergence.py has
-been run into that directory (filled, a_d8, a_line, a_lost .npy) they are
+been run into that directory (filled, a_d8, a_len, a_line, a_lost .npy; a is from a_len) they are
 packed from it and chi_diffusion.py runs with a from D8 and from the traced
 lines; if not, the smoothed DEM is pit-filled here (rivernetworkx.dreich.fill,
 as flowline_convergence.py) and it runs with a from D8 only. chi_diffusion.py's
@@ -26,40 +26,40 @@ the northwest at 45 degrees).
 
     python3 dev/flowline_heads/chi_diffusion_smoothed.py SMOOTHED HEADS RASTERS0
 
-SIGMA 0 m: one l_c for the landscape (a from lines) = 100 m; cells with F >= 1/2: 0.0336 of the DEM
-SIGMA 1 m: one l_c for the landscape (a from lines) = 100 m; cells with F >= 1/2: 0.0296 of the DEM
-SIGMA 2 m: one l_c for the landscape (a from lines) = 100 m; cells with F >= 1/2: 0.0269 of the DEM
-SIGMA 4 m: one l_c for the landscape (a from lines) = 79.4328 m; cells with F >= 1/2: 0.0327 of the DEM
-SIGMA 8 m: one l_c for the landscape (a from lines) = 63.0957 m; cells with F >= 1/2: 0.0521 of the DEM
-SIGMA 16 m: one l_c for the landscape (a from lines) = 63.0957 m; cells with F >= 1/2: 0.0730 of the DEM
-SIGMA 32 m: one l_c for the landscape (a from lines) = 63.0957 m; cells with F >= 1/2: 0.1182 of the DEM
-SIGMA 48 m: one l_c for the landscape (a from lines) = 50.1187 m; cells with F >= 1/2: 0.2240 of the DEM
-SIGMA 64 m: one l_c for the landscape (a from lines) = 63.0957 m; cells with F >= 1/2: 0.2371 of the DEM
-SIGMA 96 m: one l_c for the landscape (a from lines) = 79.4328 m; cells with F >= 1/2: 0.3117 of the DEM
-SIGMA 128 m: one l_c for the landscape (a from lines) = 79.4328 m; cells with F >= 1/2: 0.4433 of the DEM
+SIGMA 0 m: one l_c for the landscape (a from lines) = 100 m; cells with F >= 1/2: 0.0314 of the DEM
+SIGMA 1 m: one l_c for the landscape (a from lines) = 79.4328 m; cells with F >= 1/2: 0.0310 of the DEM
+SIGMA 2 m: one l_c for the landscape (a from lines) = 79.4328 m; cells with F >= 1/2: 0.0285 of the DEM
+SIGMA 4 m: one l_c for the landscape (a from lines) = 79.4328 m; cells with F >= 1/2: 0.0298 of the DEM
+SIGMA 8 m: one l_c for the landscape (a from lines) = 50.1187 m; cells with F >= 1/2: 0.0597 of the DEM
+SIGMA 16 m: one l_c for the landscape (a from lines) = 50.1187 m; cells with F >= 1/2: 0.0844 of the DEM
+SIGMA 32 m: one l_c for the landscape (a from lines) = 63.0957 m; cells with F >= 1/2: 0.1041 of the DEM
+SIGMA 48 m: one l_c for the landscape (a from lines) = 50.1187 m; cells with F >= 1/2: 0.1976 of the DEM
+SIGMA 64 m: one l_c for the landscape (a from lines) = 50.1187 m; cells with F >= 1/2: 0.2709 of the DEM
+SIGMA 96 m: one l_c for the landscape (a from lines) = 79.4328 m; cells with F >= 1/2: 0.2811 of the DEM
+SIGMA 128 m: one l_c for the landscape (a from lines) = 63.0957 m; cells with F >= 1/2: 0.4813 of the DEM
 figure: dev/flowline_heads/mbr/zero_curvature/chi_diffusion_map.png
 figure: dev/flowline_heads/mbr/zero_curvature/chi_diffusion_contours.png
 
 Read back from each chi_diffusion.txt. Per `a`: one l_c for the landscape [m] (from the same-area paths); for the field-head paths with that l_c, cross-over minus head [m] 25th, median, 75th and the share within 10, 20, 30 m; the same share for the same-area paths; per-path fits of the field heads: median l_c [m], median RMS misfit [m] against ordinary chi's, median U/D over crest Laplacian.
 sigma     0  a D8     l_c     316 | heads 53:   -43   -24    -9 | within 0.25 0.36 0.58 | same-area 0.16 0.30 0.42 | per path: l_c 631, RMS 1.26 vs 8.31, U/D ratio 0.07
-sigma     0  a lines  l_c     100 | heads 53:   -52   -31   -17 | within 0.11 0.32 0.49 | same-area 0.13 0.21 0.34 | per path: l_c 200, RMS 1.41 vs 8.31, U/D ratio 0.18
+sigma     0  a lines  l_c     100 | heads 53:   -52   -30   -17 | within 0.13 0.32 0.49 | same-area 0.13 0.23 0.33 | per path: l_c 200, RMS 1.42 vs 8.31, U/D ratio 0.20
 sigma     1  a D8     l_c     251 | heads 53:   -48   -24    -9 | within 0.25 0.38 0.53 | same-area 0.16 0.32 0.42 | per path: l_c 501, RMS 1.40 vs 8.09, U/D ratio 0.09
-sigma     1  a lines  l_c     100 | heads 53:   -43   -25   -10 | within 0.23 0.45 0.60 | same-area 0.16 0.31 0.43 | per path: l_c 158, RMS 1.32 vs 8.09, U/D ratio 0.21
+sigma     1  a lines  l_c    79.4 | heads 53:   -44   -27   -12 | within 0.21 0.43 0.60 | same-area 0.14 0.28 0.40 | per path: l_c 158, RMS 1.35 vs 8.09, U/D ratio 0.23
 sigma     2  a D8     l_c     126 | heads 53:   -50   -26   -10 | within 0.25 0.36 0.57 | same-area 0.12 0.28 0.39 | per path: l_c 316, RMS 1.33 vs 8.01, U/D ratio 0.10
-sigma     2  a lines  l_c     100 | heads 53:   -37   -18    -3 | within 0.28 0.53 0.70 | same-area 0.22 0.39 0.51 | per path: l_c 126, RMS 1.25 vs 8.01, U/D ratio 0.23
+sigma     2  a lines  l_c    79.4 | heads 53:   -39   -18    -5 | within 0.26 0.51 0.66 | same-area 0.20 0.36 0.47 | per path: l_c 126, RMS 1.25 vs 8.01, U/D ratio 0.26
 sigma     4  a D8     l_c     100 | heads 53:   -44   -28    -8 | within 0.21 0.30 0.51 | same-area 0.19 0.36 0.47 | per path: l_c 316, RMS 1.37 vs 7.81, U/D ratio 0.11
-sigma     4  a lines  l_c    79.4 | heads 53:   -32   -18    -2 | within 0.19 0.40 0.64 | same-area 0.25 0.44 0.57 | per path: l_c 126, RMS 1.10 vs 7.81, U/D ratio 0.26
+sigma     4  a lines  l_c    79.4 | heads 53:   -29   -16     0 | within 0.25 0.49 0.66 | same-area 0.27 0.46 0.59 | per path: l_c 126, RMS 1.12 vs 7.81, U/D ratio 0.28
 sigma     8  a D8     l_c    63.1 | heads 53:   -49    -9    24 | within 0.17 0.26 0.42 | same-area 0.16 0.27 0.38 | per path: l_c 158, RMS 1.24 vs 7.52, U/D ratio 0.18
-sigma     8  a lines  l_c    63.1 | heads 53:   -31    -6    20 | within 0.23 0.34 0.60 | same-area 0.19 0.33 0.51 | per path: l_c 79.4, RMS 1.08 vs 7.52, U/D ratio 0.35
+sigma     8  a lines  l_c    50.1 | heads 53:   -33   -10    16 | within 0.21 0.40 0.62 | same-area 0.17 0.34 0.50 | per path: l_c 79.4, RMS 1.07 vs 7.52, U/D ratio 0.40
 sigma    16  a D8     l_c    50.1 | heads 53:   -44     8    45 | within 0.08 0.28 0.32 | same-area 0.16 0.26 0.35 | per path: l_c 158, RMS 1.04 vs 6.28, U/D ratio 0.27
-sigma    16  a lines  l_c    63.1 | heads 53:   -20     5    25 | within 0.17 0.45 0.55 | same-area 0.15 0.26 0.47 | per path: l_c 79.4, RMS 1.03 vs 6.28, U/D ratio 0.49
+sigma    16  a lines  l_c    50.1 | heads 53:   -24    -1    21 | within 0.17 0.45 0.57 | same-area 0.15 0.26 0.43 | per path: l_c 79.4, RMS 1.04 vs 6.28, U/D ratio 0.60
 sigma    32  a D8     l_c    79.4 | heads 53:     7    43    71 | within 0.09 0.19 0.30 | same-area 0.15 0.30 0.41 | per path: l_c 79.4, RMS 0.70 vs 4.55, U/D ratio 0.58
-sigma    32  a lines  l_c    63.1 | heads 53:     7    28    49 | within 0.13 0.26 0.43 | same-area 0.14 0.28 0.42 | per path: l_c 50.1, RMS 0.80 vs 4.55, U/D ratio 0.66
+sigma    32  a lines  l_c    63.1 | heads 53:     7    30    54 | within 0.15 0.30 0.43 | same-area 0.14 0.27 0.39 | per path: l_c 39.8, RMS 0.81 vs 4.55, U/D ratio 0.73
 sigma    48  a D8     l_c    63.1 | heads 53:     4    52    65 | within 0.09 0.21 0.26 | same-area 0.15 0.28 0.41 | per path: l_c 63.1, RMS 0.78 vs 4.40, U/D ratio 0.74
-sigma    48  a lines  l_c    50.1 | heads 53:    13    33    51 | within 0.13 0.32 0.43 | same-area 0.17 0.34 0.47 | per path: l_c 39.8, RMS 0.81 vs 4.40, U/D ratio 1.00
+sigma    48  a lines  l_c    50.1 | heads 53:    17    39    59 | within 0.13 0.28 0.34 | same-area 0.17 0.30 0.46 | per path: l_c 31.6, RMS 0.80 vs 4.40, U/D ratio 1.03
 sigma    64  a D8     l_c    63.1 | heads 53:    33    50    81 | within 0.08 0.19 0.19 | same-area 0.11 0.19 0.26 | per path: l_c 126, RMS 1.12 vs 5.02, U/D ratio 0.45
-sigma    64  a lines  l_c    63.1 | heads 53:    37    52    62 | within 0.08 0.11 0.15 | same-area 0.13 0.25 0.36 | per path: l_c 39.8, RMS 1.02 vs 5.02, U/D ratio 0.87
+sigma    64  a lines  l_c    50.1 | heads 53:    25    42    55 | within 0.11 0.17 0.30 | same-area 0.15 0.25 0.40 | per path: l_c 39.8, RMS 0.98 vs 5.02, U/D ratio 1.02
 sigma    96  a D8     l_c    79.4 | heads 53:    60    90   134 | within 0.04 0.08 0.08 | same-area 0.05 0.09 0.16 | per path: l_c 63.1, RMS 0.70 vs 4.07, U/D ratio 0.76
-sigma    96  a lines  l_c    79.4 | heads 53:    55    77   106 | within 0.04 0.08 0.08 | same-area 0.08 0.16 0.23 | per path: l_c 100, RMS 0.75 vs 4.07, U/D ratio 0.65
+sigma    96  a lines  l_c    79.4 | heads 53:    57    80   106 | within 0.04 0.08 0.09 | same-area 0.05 0.11 0.22 | per path: l_c 100, RMS 0.73 vs 4.07, U/D ratio 0.72
 sigma   128  a D8     l_c    50.1 | heads 53:     6    60   105 | within 0.09 0.15 0.21 | same-area 0.06 0.13 0.20 | per path: l_c 79.4, RMS 0.58 vs 3.51, U/D ratio 1.39
-sigma   128  a lines  l_c    79.4 | heads 53:    40    86   131 | within 0.04 0.09 0.09 | same-area 0.08 0.14 0.21 | per path: l_c 100, RMS 0.59 vs 3.51, U/D ratio 0.96
+sigma   128  a lines  l_c    63.1 | heads 53:    30    75   125 | within 0.04 0.09 0.15 | same-area 0.09 0.19 0.25 | per path: l_c 79.4, RMS 0.58 vs 3.51, U/D ratio 1.11
