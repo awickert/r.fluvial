@@ -1,0 +1,59 @@
+One limiting gradient S_c and one length lam per height band against the
+Ames limestone, and the hillslope chi that follows. (Andy, 24 November 2026:
+"Fit one per band, yes. Try that.")
+
+The rule is that of chi_roering.py: G = S_c R(a / lam),
+R(x) = (sqrt(1 + x^2) - 1) / x. Cells, height h against the Ames plane, the
+bands of BAND and the bins of a are those of caprock_hillslope.py (convex
+cells on the hillslope side of the 50/50 line of LC, a >= A_MIN, >= EDGE from
+the edge). Four rules are fitted to the table of MEDIAN gradient by band and
+a bin (cells of the table with >= N_MIN DEM cells; least squares in log G,
+each cell of the table counted once):
+    linear, one U/D            G = (U/D) a
+    linear, U/D per band
+    Roering, one S_c and lam   lam searched over LAM_GRID
+    Roering, S_c and lam per band
+Printed: each rule's parameters; its RMS misfit to the table [log10 G]; and,
+per band, the check nothing was fitted to: the rule's crest curvature
+(U/D, or S_c / (2 lam)) over the band's median -lap z.
+
+Then the hillslope chi with NOTHING fitted to the path: for each field head
+with a full path (as chi_roering.py), from the head up to the crest,
+    z_pred - z_head = sum of dx * G_rule(h, a)
+with each step taking its upstream cell. Printed per rule: predicted over
+observed relief (crest minus head), and the RMS of z_pred - z along the
+hillslope. Paths with a cell in a band that has no fit are left out of every
+rule and counted.
+
+Choices (Claude's; proposals): those of caprock_hillslope.py; LAM_GRID; a
+band is fitted if it has >= 3 cells of the table.
+
+    python3 dev/flowline_heads/chi_roering_bands.py RASTERS DEM AMES HEADS LC OUT
+
+RASTERS dev/flowline_heads/mbr/zero_curvature/sigma2m; l_c = 79.4328 m. Cells used: 2137926. Height bands of 8 m with a fit (>= 3 cells of the table): 11, from -64 to +24 m; cells of the table in them: 72.
+
+One U/D: 0.00534 1/m. One S_c and lam: S_c 0.239, lam 1.78 m (U/D = S_c / (2 lam) = 0.06713 1/m).
+RMS misfit to the table [log10 G]: linear, one U/D 0.645; linear, U/D per band 0.575; Roering, one S_c and lam 0.280; Roering, S_c and lam per band 0.082
+
+Per band. Columns: h [m]; cells; median -lap z [1/m]; linear U/D [1/m] and its ratio to -lap z; Roering S_c, lam [m], S_c / (2 lam) [1/m] and its ratio to -lap z; RMS misfit to the band's row of the table [log10 G], linear and Roering.
+ -64 -56    42160   0.0072    0.00102  0.14   0.049       1  0.02437  3.38   0.704 0.158
+ -56 -48   127280   0.0132    0.00338  0.26   0.189    4.47  0.02120  1.60   0.614 0.174
+ -48 -40   196351   0.0149    0.00507  0.34   0.244    1.26  0.09707  6.53   0.597 0.046
+ -40 -32   136739   0.0193    0.00757  0.39   0.360       1  0.17995  9.32   0.641 0.080
+ -32 -24   216195   0.0243    0.00985  0.41   0.468       1  0.23418  9.65   0.632 0.065
+ -24 -16   301738   0.0241    0.00943  0.39   0.490    2.82  0.08693  3.61   0.548 0.013
+ -16  -8   376714   0.0155    0.00493  0.32   0.236    1.12  0.10509  6.78   0.587 0.022
+  -8  +0   294825   0.0193    0.00623  0.32   0.324    2.82  0.05740  2.97   0.553 0.020
+  +0  +8   313085   0.0098    0.00372  0.38   0.208    4.47  0.02331  2.39   0.513 0.013
+  +8 +16   100323   0.0134    0.00885  0.66   0.229       2  0.05741  4.28   0.392 0.033
+ +16 +24    30569   0.0186    0.01421  0.76   0.312    3.98  0.03915  2.11   0.248 0.012
+bands with lam at an end of its grid (1 or 10000 m): 3
+
+Hillslope chi from the head up to the crest, nothing fitted to the path: 51 field-head paths (2 more left out: a cell in a band without a fit). Observed relief crest minus head [m]: 25th 13.2, median 17.9, 75th 21.9.
+Columns: rule; predicted over observed relief, 25th, median, 75th; share of paths within a factor 1.5; RMS of z_pred - z along the hillslope [m], 25th, median, 75th.
+  linear, one U/D                 1.22  1.90  3.72   0.33    5.44 14.92 55.47
+  linear, U/D per band            1.20  1.95  3.63   0.31    4.60 15.34 56.86
+  Roering, one S_c and lam        0.92  1.02  1.12   0.98    0.98  1.31  1.67
+  Roering, S_c and lam per band   0.90  1.00  1.09   0.94    0.81  1.26  1.71
+
+Figure: dev/flowline_heads/mbr/chi_roering_bands.png
