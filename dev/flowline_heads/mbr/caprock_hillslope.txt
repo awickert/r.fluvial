@@ -1,0 +1,43 @@
+Is the poor fit of the hillslope chi_h at Mid Bailey Run a break in D at
+the cap rock? (Andy, 24 November 2026: "The hillslope chi values seem to not
+do so well. Could this be about the break in D?")
+
+With linear diffusion at steady state the hillslope gradient is G = (U/D) a,
+and the curvature is -lap z = U/D, so both G / a and -lap z estimate U/D
+[1/m] cell by cell. A break in D at a contact predicts that each is a step
+function of height h against the Ames plane (caprock_elevation.py) and does
+NOT depend on a inside a height band (G ~ a^1 there). A flux law that is not
+linear in gradient predicts a dependence on a at every height.
+
+Inputs as caprock_elevation.py, with RASTERS holding a_len (the 2 m smoothed,
+pit-filled DEM and its traced lines) and LC the landscape l_c. Cells used:
+convex (five-point Laplacian < 0), on the hillslope side of the 50/50 line
+(a (A/A_0)^m < l_c), a >= A_MIN, and >= EDGE from the DEM's edge.
+Printed, by height band of BAND: cells; median gradient; median -lap z;
+median G / a; the exponent p of G ~ a^p (least squares on the medians of the
+a bins of that band with >= N_MIN cells; 1 for linear diffusion); then the
+table of median G by height band and a bin.
+
+Choices (Claude's; proposals): BAND 8 m, a bins by factors of 2 from A_MIN
+4 m, N_MIN 300, EDGE 50 m.
+
+    python3 dev/flowline_heads/caprock_hillslope.py RASTERS DEM AMES LC OUT
+
+RASTERS dev/flowline_heads/mbr/zero_curvature/sigma2m; l_c = 79.4328 m. Cells used: 2137926 (0.483 of the DEM).
+
+By height band. Columns: h [m]; cells; median gradient G; median -lap z [1/m]; median G / a [1/m]; p of G ~ a^p; then median G in the a bins from 4, 8, 16, 32, 64, 128, 256 m (blank: fewer than 300 cells).
+ -64 -56    42160  0.053   0.0072   0.0041  -0.15  0.046 0.055 0.059 0.062 0.059 0.039 0.022
+ -56 -48   127280  0.186   0.0132   0.0067   0.04  0.075 0.141 0.214 0.267 0.239 0.166 0.082
+ -48 -40   196351  0.254   0.0149   0.0077   0.01  0.181 0.233 0.257 0.267 0.254 0.226 0.201
+ -40 -32   136739  0.382   0.0193   0.0131  -0.06  0.299 0.392 0.457 0.386 0.313 0.321 0.265
+ -32 -24   216195  0.508   0.0243   0.0179  -0.05  0.413 0.466 0.524 0.534 0.463 0.386 0.362
+ -24 -16   301738  0.446   0.0241   0.0163   0.09  0.296 0.388 0.450 0.480 0.473 0.468 0.469
+ -16  -8   376714  0.233   0.0155   0.0094   0.03  0.186 0.219 0.240 0.246 0.231 0.221 0.223
+  -8  +0   294825  0.281   0.0193   0.0127   0.09  0.200 0.256 0.286 0.327 0.326 0.302 0.298
+  +0  +8   313085  0.172   0.0098   0.0071   0.15  0.102 0.136 0.173 0.196 0.203 0.204 0.197
+  +8 +16   100323  0.206   0.0134   0.0144   0.09  0.156 0.199 0.231 0.226 0.197            
+ +16 +24    30569  0.225   0.0186   0.0191   0.27  0.159 0.222 0.273 0.277                  
+ +24 +32     1947  0.116   0.0155   0.0151    nan  0.101 0.124                              
+all heights: p = 0.05 over the a bins; median -lap z 0.0165; median G / a 0.0110
+
+Figure: dev/flowline_heads/mbr/caprock_hillslope.png
