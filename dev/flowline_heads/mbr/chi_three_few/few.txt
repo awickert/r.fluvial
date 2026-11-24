@@ -1,0 +1,271 @@
+The three chi integrals of chi_three_integrals.py along several drainages,
+side by side. (Andy, 24 November 2026: "Pick a representative drainage or a
+few and show the same integrals as for the model: chi, hillslope chi, and
+combined chi.")
+
+The drainages are the field heads whose D8 area at the snapped cell is
+nearest each of QUANTILES of that area over all field heads with a full path
+(Claude's choice; a proposal). Each is run through chi_three_integrals.main
+(its own table, csv and figures go to OUT_q<quantile>), and one figure,
+OUT.png, has a row per drainage: the long profile; elevation against the
+channel chi over the channel alone (head to lower end); against the hillslope
+chi_h over the hillslope alone (crest to head); against the
+channel-hillslope chi_D over the whole path. Each of the last three has its
+one least-squares line, slope, and RMS misfit. l_c is the one value for the
+landscape (argument LC), fitted to no path here.
+
+    python3 dev/flowline_heads/chi_three_integrals_few.py RASTERS DEM HEADS LC OUT
+
+RASTERS dev/flowline_heads/mbr/zero_curvature/sigma2m; l_c = 79.4328 m; A_0 = 1000 m^2; m = 0.525
+Heads with a full path: 53 of 53; D8 area at the snapped head, 25th, median, 75th: 684, 1579, 2138 m^2.
+Quantile of that area asked for: 0.1.
+Chosen: head 39 (row of HEADS, from 0) at 401769.8, 4364627.0; snapped cell A = 316 m^2.
+Path: 233 cells, 279 m from crest to lower end; crest 280.3 m, head 269.8 m, lower end 227.2 m (A = 106208 m^2).
+Head 216 m and cross-over (first cell from the crest with a (A/A_0)^m >= l_c) 216 m upstream of the lower end; A at the cross-over 316 m^2.
+
+Totals at the crest: chi = 588.4 m; chi_h = 43500.0 m; chi_D = 86.0 m. Share of chi_D accumulated above the cross-over: 0.25; of the relief: 0.20.
+One line z ~ chi over the whole path (least squares, unweighted):
+  chi  : slope 0.1139, RMS misfit 11.12 m
+  chi_h: slope 0.001019, RMS misfit 10.98 m
+  chi_D: slope 0.6242, RMS misfit 2.70 m
+  above the cross-over alone: chi slope 0.0207, RMS 0.57 m; chi_h slope 0.4153, RMS 0.71 m; chi_D slope 0.4724, RMS 0.58 m
+  below the cross-over alone: chi slope 0.5602, RMS 2.18 m; chi_h slope 0.0007217, RMS 7.35 m; chi_D slope 0.761, RMS 1.50 m
+
+Every 10 m (x upstream of the lower end [m]; z [m]; A [m^2]; a [m]; the three integrands [-]; chi, chi_h, chi_D [m]); H = head, X = cross-over:
+ 279.2  280.28        1     10.0    37.5837    0.1259    0.1255    588.35  43500.01    85.96 
+ 269.2  278.35       11     16.0    10.6726    0.2014    0.1977    405.35  43498.74    84.70 
+ 259.2  276.49       21     28.0     7.6004    0.3525    0.3369    314.92  43496.28    82.32 
+ 249.2  275.20       31     20.0     6.1949    0.2518    0.2420    245.93  43493.53    79.69 
+ 238.6  274.14       40     33.0     5.4190    0.4154    0.3859    184.21  43490.26    76.61 
+ 228.7  272.66       47     36.0     4.9791    0.4532    0.4154    132.52  43487.20    73.72 
+ 219.0  270.69      220    102.0     2.2143    1.2841    0.8128     95.86  43479.59    67.67 
+ 215.6  269.77      316    231.0     1.8309    2.9081    1.1235     88.62  43474.17    64.60 HX
+ 208.8  268.01      596   1003.0     1.3122   12.6270    1.1887     77.91  43435.53    56.59 
+ 199.1  264.69     1185     51.0     0.9147    0.6421    0.3773     67.59  43312.50    47.38 
+ 189.2  261.89     1192     36.0     0.9119    0.4532    0.3027     58.55  43308.05    44.46 
+ 178.5  259.69     1395     50.0     0.8397    0.6295    0.3598     49.19  43301.78    40.74 
+ 167.9  255.52     1404     52.0     0.8368    0.6546    0.3673     40.26  43297.59    38.04 
+ 158.0  249.78     2325   3513.0     0.6421   44.2261    0.6329     33.04  43260.36    32.70 
+ 147.9  247.03     9891  12264.0     0.3003  154.3947    0.2997     29.49  42123.42    29.18 
+ 138.4  244.57    10780   2592.0     0.2870   32.6314    0.2845     26.71  40738.36    26.41 
+ 128.0  242.27    12362   7326.0     0.2671   92.2289    0.2663     23.82  39266.22    23.53 
+ 118.9  240.43    13538  17187.0     0.2546  216.3716    0.2543     21.43  37993.58    21.14 
+ 109.0  238.70    15505  18120.0     0.2371  228.1174    0.2369     18.95  35773.65    18.67 
+  98.1  236.98    15880   8564.0     0.2342  107.8144    0.2337     16.39  33404.30    16.11 
+  88.0  235.28    16363   9280.0     0.2305  116.8283    0.2301     14.05  31718.90    13.77 
+  78.4  234.46    29737  16530.0     0.1685  208.1004    0.1683     12.27  28003.60    11.99 
+  68.1  233.17    31828  35179.0     0.1626  442.8775    0.1625     10.56  24260.96    10.29 
+  58.0  232.19    33013  34896.0     0.1595  439.3147    0.1594      8.94  19847.00     8.66 
+  48.6  231.38    34283  39132.0     0.1563  492.6428    0.1563      7.44  16223.93     7.16 
+  38.9  230.49    34853  39730.0     0.1550  500.1712    0.1549      5.93  12370.63     5.66 
+  28.7  229.64    35601  36079.0     0.1533  454.2078    0.1532      4.35   8085.10     4.08 
+  18.2  229.02    36237   8384.0     0.1519  105.5483    0.1516      2.76   3522.01     2.49 
+   8.8  228.24    36402  31812.0     0.1515  400.4895    0.1514      1.33   3411.61     1.33 
+   0.0  227.20   106208 106208.0     0.0864 1337.0799    0.0863      0.00      0.00     0.00 
+
+The channel alone, head to lower end (176 cells, 216 m along the path, A 316 to 106208 m^2): one line z ~ chi, chi measured from the lower cell of the part: slope 0.5602, intercept 228.23 m (that cell 227.20 m), RMS misfit 2.18 m, R^2 0.9718.
+The hillslope alone, crest to head (58 cells, 64 m along the path, A 1 to 316 m^2): one line z ~ chi_h, chi_h measured from the lower cell of the part: slope 0.4153, intercept 267.83 m (that cell 269.77 m), RMS misfit 0.71 m, R^2 0.9355.
+Residual of the one line z ~ chi_D over the whole path (slope 0.6242; elevation minus the line) [m]: min -3.14 at 262 m upstream of the lower end, max +6.94 at 199 m; RMS 2.70; crest to head: mean -1.97, RMS 2.24; head to lower end: mean +0.66, RMS 2.84.
+
+All cells: dev/flowline_heads/mbr/chi_three_few/few_q10.csv; figures: dev/flowline_heads/mbr/chi_three_few/few_q10.png, dev/flowline_heads/mbr/chi_three_few/few_q10_parts.png, dev/flowline_heads/mbr/chi_three_few/few_q10_residual.png
+RASTERS dev/flowline_heads/mbr/zero_curvature/sigma2m; l_c = 79.4328 m; A_0 = 1000 m^2; m = 0.525
+Heads with a full path: 53 of 53; D8 area at the snapped head, 25th, median, 75th: 684, 1579, 2138 m^2.
+Quantile of that area asked for: 0.25.
+Chosen: head 15 (row of HEADS, from 0) at 400762.0, 4366158.0; snapped cell A = 684 m^2.
+Path: 114 cells, 138 m from crest to lower end; crest 291.6 m, head 280.4 m, lower end 251.6 m (A = 98645 m^2).
+Head 79 m and cross-over (first cell from the crest with a (A/A_0)^m >= l_c) 85 m upstream of the lower end; A at the cross-over 632 m^2.
+
+Totals at the crest: chi = 412.1 m; chi_h = 2725.4 m; chi_D = 59.8 m. Share of chi_D accumulated above the cross-over: 0.36; of the relief: 0.24.
+One line z ~ chi over the whole path (least squares, unweighted):
+  chi  : slope 0.113, RMS misfit 8.14 m
+  chi_h: slope 0.01349, RMS misfit 7.37 m
+  chi_D: slope 0.6584, RMS misfit 2.46 m
+  above the cross-over alone: chi slope 0.02653, RMS 0.79 m; chi_h slope 0.3273, RMS 0.58 m; chi_D slope 0.3896, RMS 0.48 m
+  below the cross-over alone: chi slope 0.5475, RMS 1.12 m; chi_h slope 0.009021, RMS 4.90 m; chi_D slope 0.8662, RMS 1.54 m
+
+Every 10 m (x upstream of the lower end [m]; z [m]; A [m^2]; a [m]; the three integrands [-]; chi, chi_h, chi_D [m]); H = head, X = cross-over:
+ 138.3  291.56        1     18.0    37.5837    0.2266    0.2252    412.07   2725.40    59.78 
+ 128.3  289.04       11     20.0    10.6726    0.2518    0.2460    229.07   2722.96    57.38 
+ 117.2  287.47      105     39.0     3.2649    0.4910    0.4268    153.68   2719.28    53.96 
+ 107.3  286.23      112     32.0     3.1562    0.4029    0.3573    121.83   2715.08    50.25 
+  97.4  284.79      119     59.0     3.0573    0.7428    0.5976     91.01   2710.40    46.20 
+  87.3  282.90      552    102.0     1.3661    1.2841    0.6619     63.89   2702.02    39.93 
+  84.5  282.10      632    106.0     1.2724    1.3345    0.6513     60.04   2698.49    38.09 X
+  78.8  280.44      684     82.0     1.2207    1.0323    0.5593     52.90   2692.08    34.72 H
+  77.4  280.01      685     90.0     1.2197    1.1330    0.5874     51.18   2690.62    33.93 
+  67.9  276.84     1169   1530.0     0.9213   19.2616    0.8792     40.66   2617.92    26.47 
+  58.0  271.85     1246     17.0     0.8909    0.2140    0.1726     31.68   2572.64    22.37 
+  48.0  266.23     1513     30.0     0.8046    0.3777    0.2570     23.04   2565.74    19.96 
+  37.5  262.03     4580   5584.0     0.4498   70.2984    0.4470     15.53   2404.71    14.61 
+  27.2  259.11     5121   5778.0     0.4242   72.7407    0.4218     11.05   1705.74    10.16 
+  18.0  257.08     5590   4404.0     0.4051   55.4431    0.4022      7.22   1005.45     6.35 
+   8.0  254.13     5717   3032.0     0.4004   38.1706    0.3962      3.20    653.41     3.19 
+   0.0  251.64    98645  97089.0     0.0898 1222.2785    0.0898      0.00      0.00     0.00 
+
+The channel alone, head to lower end (67 cells, 79 m along the path, A 684 to 98645 m^2): one line z ~ chi, chi measured from the lower cell of the part: slope 0.5785, intercept 252.68 m (that cell 251.64 m), RMS misfit 0.72 m, R^2 0.9932.
+The hillslope alone, crest to head (48 cells, 59 m along the path, A 1 to 684 m^2): one line z ~ chi_h, chi_h measured from the lower cell of the part: slope 0.3039, intercept 279.74 m (that cell 280.44 m), RMS misfit 0.62 m, R^2 0.9561.
+Residual of the one line z ~ chi_D over the whole path (slope 0.6584; elevation minus the line) [m]: min -2.61 at 126 m upstream of the lower end, max +5.97 at 65 m; RMS 2.46; crest to head: mean -0.35, RMS 2.13; head to lower end: mean +0.31, RMS 2.69.
+
+All cells: dev/flowline_heads/mbr/chi_three_few/few_q25.csv; figures: dev/flowline_heads/mbr/chi_three_few/few_q25.png, dev/flowline_heads/mbr/chi_three_few/few_q25_parts.png, dev/flowline_heads/mbr/chi_three_few/few_q25_residual.png
+RASTERS dev/flowline_heads/mbr/zero_curvature/sigma2m; l_c = 79.4328 m; A_0 = 1000 m^2; m = 0.525
+Heads with a full path: 53 of 53; D8 area at the snapped head, 25th, median, 75th: 684, 1579, 2138 m^2.
+Quantile of that area asked for: 0.5.
+Chosen: head 3 (row of HEADS, from 0) at 401371.0, 4365342.0; snapped cell A = 1579 m^2.
+Path: 163 cells, 191 m from crest to lower end; crest 276.6 m, head 255.8 m, lower end 231.0 m (A = 135084 m^2).
+Head 124 m and cross-over (first cell from the crest with a (A/A_0)^m >= l_c) 138 m upstream of the lower end; A at the cross-over 981 m^2.
+
+Totals at the crest: chi = 306.3 m; chi_h = 8707.5 m; chi_D = 73.0 m. Share of chi_D accumulated above the cross-over: 0.21; of the relief: 0.36.
+One line z ~ chi over the whole path (least squares, unweighted):
+  chi  : slope 0.2243, RMS misfit 6.35 m
+  chi_h: slope 0.004279, RMS misfit 6.82 m
+  chi_D: slope 0.5655, RMS misfit 1.49 m
+  above the cross-over alone: chi slope 0.08012, RMS 2.00 m; chi_h slope 0.6539, RMS 2.03 m; chi_D slope 0.9122, RMS 1.76 m
+  below the cross-over alone: chi slope 0.5098, RMS 0.51 m; chi_h slope 0.002919, RMS 2.53 m; chi_D slope 0.5285, RMS 0.32 m
+
+Every 10 m (x upstream of the lower end [m]; z [m]; A [m^2]; a [m]; the three integrands [-]; chi, chi_h, chi_D [m]); H = head, X = cross-over:
+ 191.4  276.59        1      1.0    37.5837    0.0126    0.0126    306.32   8707.55    73.05 
+ 181.0  274.06       47     14.0     4.9791    0.1762    0.1702    152.09   8707.04    72.55 
+ 170.6  268.98      165     24.0     2.5753    0.3021    0.2704    114.43   8704.99    70.62 
+ 160.3  266.45      263     48.0     2.0162    0.6043    0.4649     91.90   8701.53    67.63 
+ 151.1  264.56      552     67.0     1.3661    0.8435    0.5215     76.76   8695.34    63.29 
+ 140.7  261.30      895     74.0     1.0600    0.9316    0.4958     64.21   8687.73    58.56 
+ 138.3  260.38      981     87.0     1.0101    1.0953    0.5255     61.68   8685.41    57.35 X
+ 130.4  257.75     1279    526.0     0.8788    6.6219    0.7758     54.23   8664.66    52.21 
+ 124.0  255.83     1579    536.0     0.7868    6.7478    0.7046     48.82   8597.97    47.28 H
+ 121.0  254.93     1677    288.0     0.7623    3.6257    0.6299     46.49   8584.07    45.31 
+ 110.6  251.58     3270   3609.0     0.5369   45.4346    0.5306     39.05   8352.83    38.34 
+ 100.1  248.27     3494   2657.0     0.5185   33.4497    0.5106     33.55   7868.55    32.90 
+  91.1  246.25     6458   8130.0     0.3756  102.3507    0.3742     29.69   7284.68    29.08 
+  80.6  244.31     6922   8584.0     0.3621  108.0662    0.3609     25.81   6438.72    25.22 
+  71.1  242.30     7274   2828.0     0.3528   35.6024    0.3494     22.42   5670.64    21.87 
+  60.0  239.90     7709   9762.0     0.3422  122.8963    0.3413     18.57   4921.68    18.10 
+  50.4  238.21     8114   8924.0     0.3332  112.3465    0.3322     15.30   4123.70    14.89 
+  40.7  236.68     8737   4200.0     0.3205   52.8749    0.3185     12.14   3009.03    11.73 
+  30.8  235.30     9442    132.0     0.3077    1.6618    0.2596      9.01   2775.38     8.65 
+  20.1  233.56    10309   1718.0     0.2938   21.6283    0.2899      5.81   1625.09     5.52 
+  11.1  232.15    10700   3373.0     0.2881   42.4636    0.2862      3.18    982.17     2.98 
+   1.0  231.01    11002     42.3     0.2839    0.5328    0.1852      0.28      0.53     0.19 
+   0.0  230.97   135084 135084.0     0.0761 1700.6073    0.0761      0.00      0.00     0.00 
+
+The channel alone, head to lower end (101 cells, 124 m along the path, A 1579 to 135084 m^2): one line z ~ chi, chi measured from the lower cell of the part: slope 0.5311, intercept 230.42 m (that cell 230.97 m), RMS misfit 0.23 m, R^2 0.9990.
+The hillslope alone, crest to head (63 cells, 67 m along the path, A 1 to 1579 m^2): one line z ~ chi_h, chi_h measured from the lower cell of the part: slope 0.2065, intercept 247.00 m (that cell 255.83 m), RMS misfit 3.88 m, R^2 0.6034.
+Residual of the one line z ~ chi_D over the whole path (slope 0.5655; elevation minus the line) [m]: min -2.12 at 136 m upstream of the lower end, max +5.34 at 191 m; RMS 1.49; crest to head: mean -0.10, RMS 2.34; head to lower end: mean +0.06, RMS 0.40.
+
+All cells: dev/flowline_heads/mbr/chi_three_few/few_q50.csv; figures: dev/flowline_heads/mbr/chi_three_few/few_q50.png, dev/flowline_heads/mbr/chi_three_few/few_q50_parts.png, dev/flowline_heads/mbr/chi_three_few/few_q50_residual.png
+RASTERS dev/flowline_heads/mbr/zero_curvature/sigma2m; l_c = 79.4328 m; A_0 = 1000 m^2; m = 0.525
+Heads with a full path: 53 of 53; D8 area at the snapped head, 25th, median, 75th: 684, 1579, 2138 m^2.
+Quantile of that area asked for: 0.75.
+Chosen: head 52 (row of HEADS, from 0) at 400774.0, 4366484.0; snapped cell A = 2138 m^2.
+Path: 235 cells, 280 m from crest to lower end; crest 301.3 m, head 282.7 m, lower end 259.6 m (A = 50008 m^2).
+Head 187 m and cross-over (first cell from the crest with a (A/A_0)^m >= l_c) 209 m upstream of the lower end; A at the cross-over 333 m^2.
+
+Totals at the crest: chi = 682.0 m; chi_h = 46281.9 m; chi_D = 114.1 m. Share of chi_D accumulated above the cross-over: 0.39; of the relief: 0.34.
+One line z ~ chi over the whole path (least squares, unweighted):
+  chi  : slope 0.07323, RMS misfit 7.03 m
+  chi_h: slope 0.0007753, RMS misfit 7.91 m
+  chi_D: slope 0.3408, RMS misfit 1.73 m
+  above the cross-over alone: chi slope 0.02682, RMS 0.99 m; chi_h slope 0.2228, RMS 1.67 m; chi_D slope 0.2845, RMS 1.50 m
+  below the cross-over alone: chi slope 0.405, RMS 0.61 m; chi_h slope 0.0005357, RMS 4.29 m; chi_D slope 0.4215, RMS 0.41 m
+
+Every 10 m (x upstream of the lower end [m]; z [m]; A [m^2]; a [m]; the three integrands [-]; chi, chi_h, chi_D [m]); H = head, X = cross-over:
+ 279.6  301.25        1      1.0    37.5837    0.0126    0.0126    681.96  46281.94   114.09 
+ 269.1  299.65        9      6.0    11.8583    0.0755    0.0751    482.17  46281.24   113.39 
+ 259.2  297.67       16     22.0     8.7667    0.2770    0.2685    380.07  46279.31   111.51 
+ 249.3  295.48       23     36.0     7.2459    0.4532    0.4265    300.42  46275.61   107.99 
+ 239.4  292.85       30     62.0     6.3025    0.7805    0.6945    233.00  46269.59   102.50 
+ 229.5  290.93       37    246.0     5.6454    3.0970    1.9999    173.56  46255.24    91.43 
+ 218.2  288.71       45     86.0     5.0941    1.0827    0.8929    112.57  46235.73    76.95 
+ 208.9  286.95      333    221.0     1.7812    2.7822    1.0860     75.57  46225.99    69.85 X
+ 199.1  285.39     1534    258.0     0.7988    3.2480    0.6411     62.87  46150.19    59.61 
+ 189.1  283.25     1584    268.0     0.7855    3.3739    0.6371     54.99  46129.46    53.97 
+ 187.1  282.69     2138    296.0     0.6710    3.7264    0.5686     53.53  46122.67    52.76 H
+ 178.7  280.31     2854    210.0     0.5766    2.6437    0.4734     48.35  46009.39    47.90 
+ 169.3  277.91     3765   5047.0     0.4986   63.5380    0.4947     43.37  45534.43    43.11 
+ 159.3  276.10     6309   6857.0     0.3802   86.3245    0.3785     38.93  44704.64    38.70 
+ 149.2  274.71     7034   8024.0     0.3591  101.0162    0.3578     35.20  43753.45    34.98 
+ 138.7  273.02     7254    582.0     0.3533    7.3269    0.3371     31.46  42883.85    31.29 
+ 129.5  271.98     7754   9991.0     0.3412  125.7793    0.3403     28.23  42007.08    28.09 
+ 119.2  270.52     8239   9570.0     0.3305  120.4792    0.3296     24.78  40866.14    24.64 
+ 109.0  268.81     8845  10519.0     0.3184  132.4264    0.3176     21.45  39924.81    21.39 
+  99.6  267.41    16360  21854.0     0.2305  275.1256    0.2304     18.58  39231.14    18.57 
+  89.5  266.69    17745  24990.0     0.2209  314.6056    0.2208     16.30  36818.18    16.29 
+  79.3  266.08    21142  23280.0     0.2015  293.0779    0.2014     14.11  34155.16    14.11 
+  68.4  265.39    21793  16606.0     0.1983  209.0572    0.1981     11.95  30946.07    11.95 
+  58.9  264.16    21905  22346.0     0.1978  281.3196    0.1977     10.07  28006.45    10.07 
+  49.3  263.21    22684  29444.0     0.1942  370.6781    0.1941      8.18  24910.70     8.18 
+  39.2  262.46    25083  30278.0     0.1842  381.1775    0.1841      6.24  21559.85     6.24 
+  28.7  261.78    28918  34898.0     0.1710  439.3399    0.1709      4.40  17234.35     4.40 
+  19.5  261.02    30418  33415.0     0.1665  420.6701    0.1664      2.84  13190.60     2.84 
+   9.1  259.90    48198  78325.6     0.1307  986.0615    0.1307      1.18   6670.57     1.18 
+   0.0  259.58    50008  48452.0     0.1282  609.9747    0.1282      0.00      0.00     0.00 
+
+The channel alone, head to lower end (162 cells, 187 m along the path, A 2138 to 50008 m^2): one line z ~ chi, chi measured from the lower cell of the part: slope 0.4226, intercept 259.83 m (that cell 259.58 m), RMS misfit 0.22 m, R^2 0.9988.
+The hillslope alone, crest to head (74 cells, 92 m along the path, A 1 to 2138 m^2): one line z ~ chi_h, chi_h measured from the lower cell of the part: slope 0.09545, intercept 280.86 m (that cell 282.69 m), RMS misfit 2.75 m, R^2 0.7682.
+Residual of the one line z ~ chi_D over the whole path (slope 0.3408; elevation minus the line) [m]: min -3.69 at 241 m upstream of the lower end, max +3.60 at 196 m; RMS 1.73; crest to head: mean +0.06, RMS 2.44; head to lower end: mean -0.01, RMS 1.30.
+
+All cells: dev/flowline_heads/mbr/chi_three_few/few_q75.csv; figures: dev/flowline_heads/mbr/chi_three_few/few_q75.png, dev/flowline_heads/mbr/chi_three_few/few_q75_parts.png, dev/flowline_heads/mbr/chi_three_few/few_q75_residual.png
+RASTERS dev/flowline_heads/mbr/zero_curvature/sigma2m; l_c = 79.4328 m; A_0 = 1000 m^2; m = 0.525
+Heads with a full path: 53 of 53; D8 area at the snapped head, 25th, median, 75th: 684, 1579, 2138 m^2.
+Quantile of that area asked for: 0.9.
+Chosen: head 47 (row of HEADS, from 0) at 400980.0, 4366113.0; snapped cell A = 3411 m^2.
+Path: 251 cells, 306 m from crest to lower end; crest 302.7 m, head 277.0 m, lower end 248.4 m (A = 55874 m^2).
+Head 191 m and cross-over (first cell from the crest with a (A/A_0)^m >= l_c) 230 m upstream of the lower end; A at the cross-over 588 m^2.
+
+Totals at the crest: chi = 448.1 m; chi_h = 67604.1 m; chi_D = 95.2 m. Share of chi_D accumulated above the cross-over: 0.34; of the relief: 0.31.
+One line z ~ chi over the whole path (least squares, unweighted):
+  chi  : slope 0.184, RMS misfit 9.52 m
+  chi_h: slope 0.0006711, RMS misfit 10.82 m
+  chi_D: slope 0.5628, RMS misfit 2.20 m
+  above the cross-over alone: chi slope 0.05298, RMS 2.04 m; chi_h slope 0.3468, RMS 1.27 m; chi_D slope 0.4878, RMS 0.87 m
+  below the cross-over alone: chi slope 0.6166, RMS 1.66 m; chi_h slope 0.0004648, RMS 6.57 m; chi_D slope 0.674, RMS 1.20 m
+
+Every 10 m (x upstream of the lower end [m]; z [m]; A [m^2]; a [m]; the three integrands [-]; chi, chi_h, chi_D [m]); H = head, X = cross-over:
+ 305.5  302.65        1     10.0    37.5837    0.1259    0.1255    448.14  67604.15    95.18 
+ 294.4  299.97       23     18.0     7.2459    0.2266    0.2197    251.11  67602.19    93.25 
+ 285.4  297.62       65     30.0     4.1997    0.3777    0.3465    191.07  67599.33    90.53 
+ 274.9  295.01       96     54.0     3.4222    0.6798    0.5672    152.25  67594.51    86.26 
+ 264.2  292.55      158     61.0     2.6345    0.7679    0.5946    122.02  67587.73    80.74 
+ 254.3  290.37      567     62.0     1.3470    0.7805    0.4942    104.04  67580.40    75.68 
+ 244.4  288.46      574     73.0     1.3384    0.9190    0.5449     90.74  67572.12    70.60 
+ 235.0  286.69      583     76.0     1.3275    0.9568    0.5560     78.19  67563.90    65.64 
+ 230.0  285.73      588    106.0     1.3215    1.3345    0.6640     71.56  67558.76    62.75 X
+ 224.6  284.69     1397    188.0     0.8390    2.3668    0.6194     65.40  67548.95    59.13 
+ 214.5  282.55     1642    170.0     0.7708    2.1402    0.5667     57.25  67522.17    52.91 
+ 204.9  280.31     2891    696.0     0.5727    8.7621    0.5376     50.73  67447.99    47.23 
+ 195.0  277.91     3350   2553.0     0.5301   32.1404    0.5215     45.13  67426.50    43.56 
+ 190.7  277.01     3411    224.0     0.5251    2.8200    0.4427     42.89  67326.83    41.41 H
+ 185.1  275.57     3441    910.0     0.5227   11.4562    0.4999     39.93  67312.12    38.97 
+ 175.0  272.58     4858   4496.0     0.4361   56.6013    0.4328     35.27  66872.23    34.38 
+ 164.2  269.62    12368  12998.0     0.2670  163.6352    0.2666     30.97  66260.74    30.94 
+ 154.9  267.81    12879  16060.0     0.2614  202.1835    0.2611     28.52  64686.90    28.50 
+ 145.1  265.43    13074  15320.0     0.2593  192.8674    0.2590     25.96  62988.17    25.94 
+ 134.4  262.90    13288   8272.0     0.2571  104.1383    0.2565     23.21  61076.40    23.19 
+ 124.8  261.10    16657  19950.0     0.2284  251.1557    0.2282     20.80  59353.63    20.79 
+ 114.4  259.19    17415  23382.0     0.2231  294.3620    0.2229     18.44  56851.18    18.43 
+ 105.3  257.39    17727  27920.0     0.2210  351.4921    0.2209     16.42  54825.99    16.42 
+  94.6  255.69    22205  26744.0     0.1964  336.6871    0.1963     14.21  51732.49    14.21 
+  84.2  254.28    23103  32120.0     0.1923  404.3670    0.1923     12.18  48198.10    12.17 
+  74.3  253.30    33537  43093.0     0.1582  542.5089    0.1581     10.37  44130.32    10.37 
+  64.6  252.47    37819  48371.0     0.1485  608.9550    0.1485      8.86  39706.81     8.85 
+  54.9  251.93    42471  51395.0     0.1397  647.0249    0.1397      7.44  34529.06     7.44 
+  45.3  251.59    43661  55803.0     0.1377  702.5184    0.1377      6.10  28595.72     6.10 
+  34.6  250.71    44641  54798.0     0.1361  689.8662    0.1361      4.64  22210.04     4.64 
+  24.6  250.14    45607  57208.0     0.1346  720.2063    0.1346      3.28  15736.58     3.28 
+  14.9  249.41    45846  40718.0     0.1342  512.6094    0.1342      1.98   9944.35     1.98 
+   5.4  248.75    46918  45332.0     0.1326  570.6962    0.1326      0.72   3572.26     0.72 
+   0.0  248.35    55874  55874.0     0.1210  703.4122    0.1210      0.00      0.00     0.00 
+
+The channel alone, head to lower end (159 cells, 191 m along the path, A 3411 to 55874 m^2): one line z ~ chi, chi measured from the lower cell of the part: slope 0.707, intercept 246.91 m (that cell 248.35 m), RMS misfit 0.82 m, R^2 0.9900.
+The hillslope alone, crest to head (93 cells, 115 m along the path, A 1 to 3411 m^2): one line z ~ chi_h, chi_h measured from the lower cell of the part: slope 0.09759, intercept 267.50 m (that cell 277.01 m), RMS misfit 3.95 m, R^2 0.6981.
+Residual of the one line z ~ chi_D over the whole path (slope 0.5628; elevation minus the line) [m]: min -2.95 at 275 m upstream of the lower end, max +4.45 at 202 m; RMS 2.20; crest to head: mean +0.11, RMS 2.55; head to lower end: mean -0.04, RMS 1.99.
+
+All cells: dev/flowline_heads/mbr/chi_three_few/few_q90.csv; figures: dev/flowline_heads/mbr/chi_three_few/few_q90.png, dev/flowline_heads/mbr/chi_three_few/few_q90_parts.png, dev/flowline_heads/mbr/chi_three_few/few_q90_residual.png
+
+Summary. Columns: quantile; head; A at the head [m^2]; path [m]; relief [m]; cross-over minus head [m, + downstream]; then slope and RMS [m] of one line for chi (channel alone), chi_h (hillslope alone), chi_D (whole path).
+ 0.1  39     316   279  53.1    +0   0.5602 2.18   0.4153 0.71   0.6242 2.70
+0.25  15     684   138  39.9    -6   0.5785 0.72   0.3039 0.62   0.6584 2.46
+ 0.5   3    1579   191  45.6   -14   0.5311 0.23   0.2065 3.88   0.5655 1.49
+0.75  52    2138   280  41.7   -22   0.4226 0.22   0.09545 2.75   0.3408 1.73
+ 0.9  47    3411   306  54.3   -39   0.707 0.82   0.09759 3.95   0.5628 2.20
+
+Figure: dev/flowline_heads/mbr/chi_three_few/few.png

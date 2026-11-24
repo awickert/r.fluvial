@@ -22,7 +22,7 @@ chi_diffusion.py (SNAP = head_profiles.SNAP_DISTS[0]; SNAP 0, from
 chi_three_integrals_known.py, takes the cell at the coordinate). The drainage is the
 field head whose D8 area at the snapped cell is nearest the median over all
 field heads with a full path (Claude's choice of "characteristic"; a
-proposal). Rasters are those of the smoothed, pit-filled DEM in RASTERS.
+proposal), or nearest another QUANTILE of it (optional last argument). Rasters are those of the smoothed, pit-filled DEM in RASTERS.
 
 Printed: the path; one line z ~ each chi over the whole path (slope and RMS
 misfit; nothing else is fitted, and l_c is not fitted to this path); the
@@ -34,7 +34,7 @@ Royden, 2013), and the hillslope chi_h from the crest to the head. A third,
 OUT_residual.png, is elevation minus the one line z ~ chi_D fitted over the
 whole path, against distance and against chi_D.
 
-    python3 dev/flowline_heads/chi_three_integrals.py RASTERS DEM HEADS LC OUT
+    python3 dev/flowline_heads/chi_three_integrals.py RASTERS DEM HEADS LC OUT [QUANTILE]
 """
 import os
 import sys
@@ -57,7 +57,7 @@ EVERY = 10.0   # m, spacing of the printed table
 
 
 def main(rasters, dem_path, heads_path, lc, out, snap=hp.SNAP_DISTS[0], ks_known=None,
-         site='Mid Bailey Run'):
+         site='Mid Bailey Run', quantile=0.5):
     lc = float(lc)
     gt = gdal.Open(dem_path).GetGeoTransform()
     dx = gt[1]
@@ -88,7 +88,7 @@ def main(rasters, dem_path, heads_path, lc, out, snap=hp.SNAP_DISTS[0], ks_known
         if area[path].max() >= hs.A_ENDS[-1]:
             cands.append((k, path, k0))
     ah = np.array([area[p[k0]] for _, p, k0 in cands])
-    pick = int(np.argmin(np.abs(np.log(ah / np.median(ah)))))
+    pick = int(np.argmin(np.abs(np.log(ah / np.quantile(ah, quantile)))))
     k, path, k0 = cands[pick]
     e = int(np.argmax(area[path] >= hs.A_ENDS[-1])) + 1
     p = path[:e]
@@ -96,6 +96,7 @@ def main(rasters, dem_path, heads_path, lc, out, snap=hp.SNAP_DISTS[0], ks_known
     print('Heads with a full path: %d of %d; D8 area at the snapped head, 25th, '
           'median, 75th: %.0f, %.0f, %.0f m^2.' % ((len(cands), len(field))
                                                     + tuple(np.percentile(ah, [25, 50, 75]))))
+    print('Quantile of that area asked for: %g.' % quantile)
     print('Chosen: head %d (row of HEADS, from 0) at %.1f, %.1f; snapped cell A = '
           '%.0f m^2.' % (k, field[k, 0], field[k, 1], ah[pick]))
 
@@ -242,9 +243,12 @@ def main(rasters, dem_path, heads_path, lc, out, snap=hp.SNAP_DISTS[0], ks_known
                  '(slope %.4g, $l_c$ = %g m)' % (site, k, q[0], lc), fontsize=10)
     fig.tight_layout()
     fig.savefig(out + '_residual.png', dpi=150)
+    ret = dict(k=k, s=s, z=z_n[p], A=area[p], a=a[p], chi=chi, chi_h=chi_h, chi_D=chi_D,
+               k0=k0, cross=cross, lc=lc, site=site)
     print('\nAll cells: %s.csv; figures: %s.png, %s_parts.png, %s_residual.png' % (out, out, out, out))
 
+    return ret
 
 if __name__ == '__main__':
     print(__doc__)
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:6], **({'quantile': float(sys.argv[6])} if len(sys.argv) > 6 else {}))
