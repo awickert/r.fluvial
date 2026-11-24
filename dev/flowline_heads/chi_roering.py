@@ -10,7 +10,7 @@ R -> x / 2 for small x (linear diffusion, S = (U/D) a) and -> 1 for large x
 (S = S_c). Then
     hillslope:          z - z_head = S_c * chi_R,
                         chi_R = sum of dx * R(a / lam)                   [m]
-one shape parameter, lam, and the slope of the line is S_c: the analogue of
+one shape parameter, lam, and the slope of the line is S_c: the analog of
 chi_h, to which it reduces as lam -> infinity (slope U/D = S_c / (2 lam)).
 With the channel blended in as chi_D does (gradients add harmonically;
 k_s = U / (K A_0^m), r = S_c / k_s):
