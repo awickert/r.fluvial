@@ -1,0 +1,53 @@
+A chi integral for hillslopes with a limiting gradient (Roering et al.,
+1999), in place of linear diffusion. (Andy, 24 November 2026: "Test an
+alternative chi integral with a Roering-like nonlinear diffusion rule.")
+
+The rule: the flux is q = D S / (1 - (S / S_c)^2). At steady state q = U a
+(a the specific catchment area), so with x = a / lam,
+lam = S_c D / (2 U) [m],
+    S = S_c R(x),   R(x) = (sqrt(1 + x^2) - 1) / x.
+R -> x / 2 for small x (linear diffusion, S = (U/D) a) and -> 1 for large x
+(S = S_c). Then
+    hillslope:          z - z_head = S_c * chi_R,
+                        chi_R = sum of dx * R(a / lam)                   [m]
+one shape parameter, lam, and the slope of the line is S_c: the analogue of
+chi_h, to which it reduces as lam -> infinity (slope U/D = S_c / (2 lam)).
+With the channel blended in as chi_D does (gradients add harmonically;
+k_s = U / (K A_0^m), r = S_c / k_s):
+    channel-hillslope:  z - z_end = S_c * chi_RD,
+                        chi_RD = sum of dx / [ r (A / A_0)^m + 1 / R(a / lam) ]
+two shape parameters, lam and r.
+
+What is done, for every head with a full path (crest to the first cell of
+A >= the last of hillslope_channel_split.A_ENDS; heads snapped as
+chi_diffusion.py; a = a_len / cell; steps take their upstream cell):
+ 1. the hillslope alone, crest to head (paths with at least MIN_CELLS cells
+    there): one line z ~ chi_h (no shape parameter) against one line
+    z ~ chi_R with lam searched over LAM_GRID (the last value, infinity, IS
+    chi_h): RMS misfit, the best lam, S_c;
+ 2. the check nothing was fitted to (and then the reverse: lam set from the
+    crest Laplacian, leaving chi_R no free shape parameter): the rule's curvature at the crest,
+    U/D = S_c / (2 lam), over minus the crest Laplacian (of the DEM after a
+    Gaussian of hillslope_channel_split.SIGMA, as chi_diffusion.py), beside
+    the same for the linear fit (slope of z ~ sum of a dx);
+ 3. the whole path: one line z ~ chi_RD with lam and r searched over
+    LAM_GRID (finite values) x R_GRID, against z ~ chi_D with l_c searched
+    over chi_diffusion.LC_GRID. chi_RD has one shape parameter more.
+The figure shows QUANTILES of head area as chi_three_integrals_few.py.
+
+Choices (Claude's; proposals): LAM_GRID, R_GRID, MIN_CELLS 6.
+
+    python3 dev/flowline_heads/chi_roering.py RASTERS DEM HEADS OUT [SNAP]
+
+RASTERS dev/flowline_heads/mbr/zero_curvature/sigma2m; A_0 = 1000 m^2; m = 0.525; heads 53, with a full path 53; SNAP 10 m.
+
+1. The hillslope alone, crest to head: 53 paths with at least 6 cells there.
+   RMS misfit [m] of one line, 25th, median, 75th: chi_h (linear) 1.01 2.70 3.60; chi_R (best lam) 0.25 0.45 0.76; ratio chi_R / chi_h per path 0.12 0.23 0.36
+   best lam: infinite (linear diffusion fits best) on 0 paths; at the smallest grid value (1 m) on 29; finite: 25th 1, median 1, 75th 5.01 m
+   S_c (slope of the line; paths with finite lam): 25th 0.221, median 0.247, 75th 0.284
+2. Crest curvature the fit implies over minus the crest Laplacian (53 paths with a convex crest): linear, U/D = slope of z ~ sum of a dx: 25th 0.07, median 0.13, 75th 0.28; Roering, U/D = S_c / (2 lam): 2.20, 3.63, 4.90
+   With lam NOT searched but set by the crest (S_c / (2 lam) = minus the crest Laplacian, nearest grid value; no free shape parameter, as chi_h): RMS misfit [m] 0.41 0.75 1.12; ratio to chi_h per path 0.20 0.34 0.49; lam 5.01, 6.31, 15.8 m; S_c 0.254, 0.287, 0.355; paths with lam at an end of the finite grid: 0
+3. The whole path (53 paths): RMS misfit [m] of one line: chi_D (best l_c) 0.94 1.25 1.62; chi_RD (best lam and r) 0.68 0.91 1.22; ratio per path 0.67 0.78 0.97
+   chi_RD: lam 25th 7.94, median 31.6, 75th 100 m; r = S_c / k_s 0.316, 0.562, 2.37; S_c 0.343, 0.525, 1.405; paths with lam or r at an end of its grid: 11
+
+Per path: dev/flowline_heads/mbr/chi_roering.csv; figure: dev/flowline_heads/mbr/chi_roering.png
